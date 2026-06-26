@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.AuthResponse;
+import com.wallet.wandroid.network.ApiResponse;
 import com.wallet.wandroid.util.TokenManager;
 import java.io.IOException;
 import java.util.HashMap;
@@ -90,19 +91,21 @@ public class TokenAuthenticator implements Authenticator {
         body.put("token", expiredToken);
         body.put("refreshToken", refreshToken);
 
-        Call<AuthResponse> call = refreshService.refreshToken(body);
+        Call<ApiResponse<AuthResponse>> call = refreshService.refreshToken(body);
         try {
-            retrofit2.Response<AuthResponse> res = call.execute();
+            retrofit2.Response<ApiResponse<AuthResponse>> res = call.execute();
             if (res.isSuccessful() && res.body() != null && res.body().success) {
-                AuthResponse newAuth = res.body();
-                tokenManager.saveSession(
-                        newAuth.token,
-                        newAuth.refreshToken,
-                        newAuth.user != null ? newAuth.user.id : tokenManager.getUserId(),
-                        newAuth.user != null ? newAuth.user.email : tokenManager.getUserEmail(),
-                        newAuth.user != null ? newAuth.user.fullName : tokenManager.getUserName()
-                );
-                return newAuth.token;
+                AuthResponse newAuth = res.body().data;
+                if (newAuth != null) {
+                    tokenManager.saveSession(
+                            newAuth.accessToken,
+                            newAuth.refreshToken,
+                            newAuth.userId != null ? newAuth.userId : tokenManager.getUserId(),
+                            newAuth.email != null ? newAuth.email : tokenManager.getUserEmail(),
+                            newAuth.fullName != null ? newAuth.fullName : tokenManager.getUserName()
+                    );
+                    return newAuth.accessToken;
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();

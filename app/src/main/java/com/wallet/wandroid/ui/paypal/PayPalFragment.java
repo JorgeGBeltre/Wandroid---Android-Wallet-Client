@@ -11,6 +11,8 @@ import androidx.fragment.app.Fragment;
 import com.wallet.wandroid.databinding.FragmentPaypalBinding;
 import com.wallet.wandroid.network.*;
 import com.wallet.wandroid.util.TokenManager;
+import dagger.hilt.android.AndroidEntryPoint;
+import javax.inject.Inject;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -22,13 +24,18 @@ import retrofit2.Response;
  * 3. App opens that URL in a WebView
  * 4. When PayPal redirects to our return_url, we capture the order
  */
+@AndroidEntryPoint
 public class PayPalFragment extends Fragment {
     private static final String RETURN_URL = "https://yourapp.com/paypal/success";
     private static final String CANCEL_URL = "https://yourapp.com/paypal/cancel";
 
     private FragmentPaypalBinding binding;
-    private ApiService api;
-    private TokenManager tokenManager;
+
+    @Inject
+    ApiService api;
+
+    @Inject
+    TokenManager tokenManager;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -38,8 +45,6 @@ public class PayPalFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        api = RetrofitClient.getInstance().getApi();
-        tokenManager = TokenManager.getInstance(requireContext());
         binding.webView.setVisibility(View.GONE);
 
         binding.btnPayWithPaypal.setOnClickListener(v -> {
@@ -67,20 +72,21 @@ public class PayPalFragment extends Fragment {
         req.returnUrl = RETURN_URL;
         req.cancelUrl = CANCEL_URL;
 
-        api.createPayPalOrder(tokenManager.getBearerToken(), req).enqueue(new Callback<PayPalOrderResponse>() {
+        api.createPayPalOrder(req).enqueue(new Callback<ApiResponse<PayPalOrderResponse>>() {
             @Override
-            public void onResponse(@NonNull Call<PayPalOrderResponse> call, @NonNull Response<PayPalOrderResponse> response) {
+            public void onResponse(@NonNull Call<ApiResponse<PayPalOrderResponse>> call, @NonNull Response<ApiResponse<PayPalOrderResponse>> response) {
                 binding.progressBar.setVisibility(View.GONE);
-                if (response.isSuccessful() && response.body() != null) {
-                    String approvalUrl = response.body().approvalUrl;
-                    String orderId = response.body().orderId;
+                if (response.isSuccessful() && response.body() != null && response.body().success) {
+                    PayPalOrderResponse order = response.body().data;
+                    String approvalUrl = order.approvalUrl;
+                    String orderId = order.orderId;
                     openPayPalWebView(approvalUrl, orderId);
                 } else {
                     Toast.makeText(requireContext(), "Could not create PayPal order", Toast.LENGTH_SHORT).show();
                 }
             }
             @Override
-            public void onFailure(@NonNull Call<PayPalOrderResponse> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<ApiResponse<PayPalOrderResponse>> call, @NonNull Throwable t) {
                 binding.progressBar.setVisibility(View.GONE);
                 Toast.makeText(requireContext(), "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
@@ -116,21 +122,26 @@ public class PayPalFragment extends Fragment {
 
     private void capturePayPalOrder(String orderId) {
         binding.progressBar.setVisibility(View.VISIBLE);
-        api.capturePayPalOrder(tokenManager.getBearerToken(), new PayPalCaptureRequest(orderId))
-                .enqueue(new Callback<PayPalCaptureResponse>() {
+        api.capturePayPalOrder(new PayPalCaptureRequest(orderId))
+                .enqueue(new Callback<ApiResponse<PayPalCaptureResponse>>() {
                     @Override
-                    public void onResponse(@NonNull Call<PayPalCaptureResponse> call, @NonNull Response<PayPalCaptureResponse> response) {
+                    public void onResponse(@NonNull Call<ApiResponse<PayPalCaptureResponse>> call, @NonNull Response<ApiResponse<PayPalCaptureResponse>> response) {
                         binding.progressBar.setVisibility(View.GONE);
                         if (response.isSuccessful() && response.body() != null && response.body().success) {
-                            Toast.makeText(requireContext(),
-                                    String.format("Payment captured! $%.2f %s", response.body().amount, response.body().currency),
-                                    Toast.LENGTH_LONG).show();
+                            PayPalCaptureResponse capture = response.body().data;
+                            if (capture != null && capture.success) {
+                                Toast.makeText(requireContext(),
+                                        String.format("Payment captured! $%.2f %s", capture.amount, capture.currency),
+                                        Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(requireContext(), "Payment capture failed", Toast.LENGTH_SHORT).show();
+                            }
                         } else {
                             Toast.makeText(requireContext(), "Payment capture failed", Toast.LENGTH_SHORT).show();
                         }
                     }
                     @Override
-                    public void onFailure(@NonNull Call<PayPalCaptureResponse> call, @NonNull Throwable t) {
+                    public void onFailure(@NonNull Call<ApiResponse<PayPalCaptureResponse>> call, @NonNull Throwable t) {
                         binding.progressBar.setVisibility(View.GONE);
                         Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }

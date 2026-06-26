@@ -2,44 +2,35 @@ package com.wallet.wandroid.data.repository;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.MediatorLiveData;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.domain.model.User;
 import com.wallet.wandroid.domain.repository.AuthRepository;
-import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.AuthResponse;
-import com.wallet.wandroid.network.GoogleLoginRequest;
-import com.wallet.wandroid.network.LoginRequest;
-import com.wallet.wandroid.network.RegisterRequest;
-import com.wallet.wandroid.network.UserDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
-import java.io.IOException;
+import com.wallet.wandroid.data.remote.AuthRemoteDataSource;
 import java.util.concurrent.Executor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 @Singleton
 public class AuthRepositoryImpl implements AuthRepository {
-    private final ApiService api;
+    private final AuthRemoteDataSource remoteDataSource;
     private final TokenManager tokenManager;
     private final Executor executor;
 
     @Inject
-    public AuthRepositoryImpl(ApiService api, TokenManager tokenManager, Executor executor) {
-        this.api = api;
+    public AuthRepositoryImpl(AuthRemoteDataSource remoteDataSource, TokenManager tokenManager, Executor executor) {
+        this.remoteDataSource = remoteDataSource;
         this.tokenManager = tokenManager;
         this.executor = executor;
     }
 
     @Override
     public LiveData<Resource<User>> login(String email, String password) {
-        MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
         if ("demo@wallet.com".equalsIgnoreCase(email) && "1234".equals(password)) {
+            MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
             User demoUser = new User("demo-user-id", "demo@wallet.com", "Demo User", "VERIFIED");
             tokenManager.saveSession(
                     DemoData.DEMO_TOKEN,
@@ -52,109 +43,84 @@ public class AuthRepositoryImpl implements AuthRepository {
             return liveData;
         }
 
-        api.login(new LoginRequest(email, password)).enqueue(new Callback<AuthResponse>() {
-            @Override
-            public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    AuthResponse auth = response.body();
-                    User user = mapUser(auth.user);
-                    tokenManager.saveSession(auth.token, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
-                    liveData.setValue(Resource.success(user));
-                } else {
-                    liveData.setValue(Resource.error("Error al iniciar sesión. Revisa tus credenciales.", null));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<AuthResponse> call, Throwable t) {
-                liveData.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+        LiveData<Resource<AuthResponse>> source = remoteDataSource.login(email, password);
+        MediatorLiveData<Resource<User>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                AuthResponse auth = resource.data;
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                mediator.setValue(Resource.success(user));
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     @Override
     public LiveData<Resource<User>> googleLogin(String firebaseIdToken) {
-        MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
-        api.googleLogin(new GoogleLoginRequest(firebaseIdToken)).enqueue(new Callback<AuthResponse>() {
-            @Override
-            public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    AuthResponse auth = response.body();
-                    User user = mapUser(auth.user);
-                    tokenManager.saveSession(auth.token, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
-                    liveData.setValue(Resource.success(user));
-                } else {
-                    liveData.setValue(Resource.error("Error de autenticación con el servidor.", null));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<AuthResponse> call, Throwable t) {
-                liveData.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+        LiveData<Resource<AuthResponse>> source = remoteDataSource.googleLogin(firebaseIdToken);
+        MediatorLiveData<Resource<User>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                AuthResponse auth = resource.data;
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                mediator.setValue(Resource.success(user));
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     @Override
     public LiveData<Resource<User>> register(String email, String password, String fullName) {
-        MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
-        api.register(new RegisterRequest(email, password, fullName)).enqueue(new Callback<AuthResponse>() {
-            @Override
-            public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    AuthResponse auth = response.body();
-                    User user = mapUser(auth.user);
-                    tokenManager.saveSession(auth.token, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
-                    liveData.setValue(Resource.success(user));
-                } else {
-                    liveData.setValue(Resource.error("Error al registrar el usuario.", null));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<AuthResponse> call, Throwable t) {
-                liveData.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+        LiveData<Resource<AuthResponse>> source = remoteDataSource.register(email, password, fullName);
+        MediatorLiveData<Resource<User>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                AuthResponse auth = resource.data;
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                mediator.setValue(Resource.success(user));
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     @Override
     public LiveData<Resource<Void>> logout() {
-        MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
         if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
             tokenManager.clearSession();
             liveData.setValue(Resource.success(null));
             return liveData;
         }
 
-        String bearer = tokenManager.getBearerToken();
-        api.logout(bearer).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
+        LiveData<Resource<Void>> source = remoteDataSource.logout();
+        MediatorLiveData<Resource<Void>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS) {
                 tokenManager.clearSession();
-                liveData.setValue(Resource.success(null));
-            }
-
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
+                mediator.setValue(Resource.success(null));
+            } else if (resource.status == Resource.Status.ERROR) {
                 tokenManager.clearSession();
-                liveData.setValue(Resource.success(null));
+                mediator.setValue(Resource.success(null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     @Override
@@ -180,12 +146,5 @@ public class AuthRepositoryImpl implements AuthRepository {
     @Override
     public String getCurrentUserName() {
         return tokenManager.getUserName();
-    }
-
-    private User mapUser(UserDto dto) {
-        if (dto == null) {
-            return new User("", "", "", "");
-        }
-        return new User(dto.id, dto.email, dto.fullName, dto.kycStatus);
     }
 }

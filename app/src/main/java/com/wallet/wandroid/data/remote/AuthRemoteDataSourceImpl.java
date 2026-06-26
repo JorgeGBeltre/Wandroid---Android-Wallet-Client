@@ -1,0 +1,154 @@
+package com.wallet.wandroid.data.remote;
+
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import com.google.gson.Gson;
+import com.wallet.wandroid.core.Resource;
+import com.wallet.wandroid.network.ApiService;
+import com.wallet.wandroid.network.ApiResponse;
+import com.wallet.wandroid.network.AuthResponse;
+import com.wallet.wandroid.network.LoginRequest;
+import com.wallet.wandroid.network.RegisterRequest;
+import com.wallet.wandroid.network.GoogleLoginRequest;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+@Singleton
+public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
+    private final ApiService apiService;
+    private final Gson gson = new Gson();
+
+    @Inject
+    public AuthRemoteDataSourceImpl(ApiService apiService) {
+        this.apiService = apiService;
+    }
+
+    @Override
+    public LiveData<Resource<AuthResponse>> login(String email, String password) {
+        MutableLiveData<Resource<AuthResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.login(new LoginRequest(email, password)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<AuthResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<AuthResponse>> googleLogin(String firebaseIdToken) {
+        MutableLiveData<Resource<AuthResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.googleLogin(new GoogleLoginRequest(firebaseIdToken)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<AuthResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<AuthResponse>> register(String email, String password, String fullName) {
+        MutableLiveData<Resource<AuthResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.register(new RegisterRequest(email, password, fullName)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<AuthResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<Void>> logout() {
+        MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.logout().enqueue(new Callback<ApiResponse<Void>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                if (response.isSuccessful()) {
+                    result.setValue(Resource.success(null));
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    private String parseError(Response<?> response) {
+        try {
+            if (response.errorBody() != null) {
+                String errorJson = response.errorBody().string();
+                ApiResponse<?> apiResponse = gson.fromJson(errorJson, ApiResponse.class);
+                if (apiResponse != null && apiResponse.message != null) {
+                    return apiResponse.message;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Ocurrió un error en el servidor (" + response.code() + ")";
+    }
+}

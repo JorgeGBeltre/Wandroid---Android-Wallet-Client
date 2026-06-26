@@ -1,13 +1,29 @@
 package com.wallet.wandroid.network;
 
 import com.google.gson.annotations.SerializedName;
-import java.util.List;
-
 
 public class AuthResponse {
+    @SerializedName("success")
     public boolean success;
-    public String message;
-    public String token;
+
+    @SerializedName("accessToken")
+    public String accessToken;
+
+    @SerializedName("refreshToken")
     public String refreshToken;
-    public UserDto user;
+
+    @SerializedName("email")
+    public String email;
+
+    @SerializedName("fullName")
+    public String fullName;
+
+    @SerializedName("errorMessage")
+    public String errorMessage;
+
+    @SerializedName("userId")
+    public String userId;
+
+    @SerializedName("kycStatus")
+    public String kycStatus;
 }
