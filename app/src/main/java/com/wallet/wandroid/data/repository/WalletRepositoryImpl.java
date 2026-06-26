@@ -7,29 +7,26 @@ import com.wallet.wandroid.data.local.WalletDao;
 import com.wallet.wandroid.data.local.WalletEntity;
 import com.wallet.wandroid.domain.model.Wallet;
 import com.wallet.wandroid.domain.repository.WalletRepository;
-import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.WalletDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
+import com.wallet.wandroid.data.remote.WalletRemoteDataSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 @Singleton
 public class WalletRepositoryImpl implements WalletRepository {
-    private final ApiService api;
+    private final WalletRemoteDataSource remoteDataSource;
     private final WalletDao walletDao;
     private final TokenManager tokenManager;
     private final Executor executor;
 
     @Inject
-    public WalletRepositoryImpl(ApiService api, WalletDao walletDao, TokenManager tokenManager, Executor executor) {
-        this.api = api;
+    public WalletRepositoryImpl(WalletRemoteDataSource remoteDataSource, WalletDao walletDao, TokenManager tokenManager, Executor executor) {
+        this.remoteDataSource = remoteDataSource;
         this.walletDao = walletDao;
         this.tokenManager = tokenManager;
         this.executor = executor;
@@ -57,31 +54,21 @@ public class WalletRepositoryImpl implements WalletRepository {
         });
 
         if (!tokenManager.isDemoMode() && (forceRefresh || dbSource.getValue() == null || dbSource.getValue().isEmpty())) {
-            api.getWallets(tokenManager.getBearerToken()).enqueue(new Callback<List<WalletDto>>() {
-                @Override
-                public void onResponse(Call<List<WalletDto>> call, Response<List<WalletDto>> response) {
-                    if (response.isSuccessful() && response.body() != null) {
-                        executor.execute(() -> {
-                            List<WalletEntity> entities = new ArrayList<>();
-                            for (WalletDto dto : response.body()) {
-                                entities.add(new WalletEntity(dto.id, dto.walletName, dto.publicAddress, dto.blockchainNetwork, dto.balance));
-                            }
-                            walletDao.deleteAll();
-                            walletDao.insertAll(entities);
-                        });
-                    } else {
-                        List<WalletEntity> currentVal = dbSource.getValue();
-                        if (currentVal == null || currentVal.isEmpty()) {
-                            result.postValue(Resource.error("Error al obtener billeteras del servidor", null));
+            LiveData<Resource<List<WalletDto>>> remoteSource = remoteDataSource.getWallets();
+            result.addSource(remoteSource, resource -> {
+                if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                    executor.execute(() -> {
+                        List<WalletEntity> entities = new ArrayList<>();
+                        for (WalletDto dto : resource.data) {
+                            entities.add(new WalletEntity(dto.id, dto.walletName, dto.publicAddress, dto.blockchainNetwork, dto.balance));
                         }
-                    }
-                }
-
-                @Override
-                public void onFailure(Call<List<WalletDto>> call, Throwable t) {
+                        walletDao.deleteAll();
+                        walletDao.insertAll(entities);
+                    });
+                } else if (resource.status == Resource.Status.ERROR) {
                     List<WalletEntity> currentVal = dbSource.getValue();
                     if (currentVal == null || currentVal.isEmpty()) {
-                        result.postValue(Resource.error("Sin conexión. No se pudieron cargar las billeteras.", t));
+                        result.setValue(Resource.error(resource.message, null));
                     }
                 }
             });

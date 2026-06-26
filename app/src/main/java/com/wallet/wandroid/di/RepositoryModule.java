@@ -1,5 +1,11 @@
 package com.wallet.wandroid.di;
 
+import com.wallet.wandroid.data.remote.AuthRemoteDataSource;
+import com.wallet.wandroid.data.remote.AuthRemoteDataSourceImpl;
+import com.wallet.wandroid.data.remote.WalletRemoteDataSource;
+import com.wallet.wandroid.data.remote.WalletRemoteDataSourceImpl;
+import com.wallet.wandroid.data.remote.CardRemoteDataSource;
+import com.wallet.wandroid.data.remote.CardRemoteDataSourceImpl;
 import com.wallet.wandroid.data.repository.AuthRepositoryImpl;
 import com.wallet.wandroid.data.repository.CardRepositoryImpl;
 import com.wallet.wandroid.data.repository.TransactionRepositoryImpl;
@@ -17,6 +23,18 @@ import javax.inject.Singleton;
 @Module
 @InstallIn(SingletonComponent.class)
 public abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    public abstract AuthRemoteDataSource bindAuthRemoteDataSource(AuthRemoteDataSourceImpl impl);
+
+    @Binds
+    @Singleton
+    public abstract WalletRemoteDataSource bindWalletRemoteDataSource(WalletRemoteDataSourceImpl impl);
+
+    @Binds
+    @Singleton
+    public abstract CardRemoteDataSource bindCardRemoteDataSource(CardRemoteDataSourceImpl impl);
 
     @Binds
     @Singleton

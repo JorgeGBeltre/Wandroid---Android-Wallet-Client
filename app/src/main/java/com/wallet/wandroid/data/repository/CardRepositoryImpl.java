@@ -9,29 +9,26 @@ import com.wallet.wandroid.data.local.CardEntity;
 import com.wallet.wandroid.domain.model.Card;
 import com.wallet.wandroid.domain.repository.CardRepository;
 import com.wallet.wandroid.network.AddCardRequest;
-import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.CardResponse;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
+import com.wallet.wandroid.data.remote.CardRemoteDataSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 @Singleton
 public class CardRepositoryImpl implements CardRepository {
-    private final ApiService api;
+    private final CardRemoteDataSource remoteDataSource;
     private final CardDao cardDao;
     private final TokenManager tokenManager;
     private final Executor executor;
 
     @Inject
-    public CardRepositoryImpl(ApiService api, CardDao cardDao, TokenManager tokenManager, Executor executor) {
-        this.api = api;
+    public CardRepositoryImpl(CardRemoteDataSource remoteDataSource, CardDao cardDao, TokenManager tokenManager, Executor executor) {
+        this.remoteDataSource = remoteDataSource;
         this.cardDao = cardDao;
         this.tokenManager = tokenManager;
         this.executor = executor;
@@ -60,32 +57,22 @@ public class CardRepositoryImpl implements CardRepository {
         });
 
         if (!tokenManager.isDemoMode() && (forceRefresh || dbSource.getValue() == null || dbSource.getValue().isEmpty())) {
-            api.getCards(tokenManager.getBearerToken()).enqueue(new Callback<List<CardResponse>>() {
-                @Override
-                public void onResponse(Call<List<CardResponse>> call, Response<List<CardResponse>> response) {
-                    if (response.isSuccessful() && response.body() != null) {
-                        executor.execute(() -> {
-                            List<CardEntity> entities = new ArrayList<>();
-                            for (CardResponse r : response.body()) {
-                                entities.add(new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                                        r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault));
-                            }
-                            cardDao.deleteAll();
-                            cardDao.insertAll(entities);
-                        });
-                    } else {
-                        List<CardEntity> currentVal = dbSource.getValue();
-                        if (currentVal == null || currentVal.isEmpty()) {
-                            result.postValue(Resource.error("Error al obtener tarjetas del servidor", null));
+            LiveData<Resource<List<CardResponse>>> remoteSource = remoteDataSource.getCards();
+            result.addSource(remoteSource, resource -> {
+                if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                    executor.execute(() -> {
+                        List<CardEntity> entities = new ArrayList<>();
+                        for (CardResponse r : resource.data) {
+                            entities.add(new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
+                                    r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault));
                         }
-                    }
-                }
-
-                @Override
-                public void onFailure(Call<List<CardResponse>> call, Throwable t) {
+                        cardDao.deleteAll();
+                        cardDao.insertAll(entities);
+                    });
+                } else if (resource.status == Resource.Status.ERROR) {
                     List<CardEntity> currentVal = dbSource.getValue();
                     if (currentVal == null || currentVal.isEmpty()) {
-                        result.postValue(Resource.error("Sin conexión. No se pudieron cargar las tarjetas.", t));
+                        result.setValue(Resource.error(resource.message, null));
                     }
                 }
             });
@@ -97,9 +84,6 @@ public class CardRepositoryImpl implements CardRepository {
     @Override
     public LiveData<Resource<Card>> addCard(String cardholderName, String cardNumber, String expirationMonth,
                                            String expirationYear, String cardType, String cardCategory) {
-        MutableLiveData<Resource<Card>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
         AddCardRequest request = new AddCardRequest();
         request.cardholderName = cardholderName;
         request.cardNumber = cardNumber;
@@ -109,6 +93,8 @@ public class CardRepositoryImpl implements CardRepository {
         request.cardCategory = cardCategory;
 
         if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<Card>> liveData = new MutableLiveData<>();
+            liveData.setValue(Resource.loading());
             executor.execute(() -> {
                 CardResponse r = DemoData.addCard(request);
                 CardEntity entity = new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
@@ -120,38 +106,32 @@ public class CardRepositoryImpl implements CardRepository {
             return liveData;
         }
 
-        api.addCard(tokenManager.getBearerToken(), request).enqueue(new Callback<CardResponse>() {
-            @Override
-            public void onResponse(Call<CardResponse> call, Response<CardResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    CardResponse r = response.body();
-                    executor.execute(() -> {
-                        CardEntity entity = new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                                r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault);
-                        cardDao.insert(entity);
-                        liveData.postValue(Resource.success(new Card(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                                r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault)));
-                    });
-                } else {
-                    liveData.setValue(Resource.error("Error al registrar la tarjeta en el servidor.", null));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<CardResponse> call, Throwable t) {
-                liveData.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+        LiveData<Resource<CardResponse>> source = remoteDataSource.addCard(request);
+        MediatorLiveData<Resource<Card>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                CardResponse r = resource.data;
+                executor.execute(() -> {
+                    CardEntity entity = new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
+                            r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault);
+                    cardDao.insert(entity);
+                    mediator.postValue(Resource.success(new Card(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
+                            r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault)));
+                });
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     @Override
     public LiveData<Resource<Void>> deleteCard(String cardId) {
-        MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
         if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
+            liveData.setValue(Resource.loading());
             executor.execute(() -> {
                 DemoData.deleteCard(cardId);
                 cardDao.deleteById(cardId);
@@ -160,34 +140,28 @@ public class CardRepositoryImpl implements CardRepository {
             return liveData;
         }
 
-        api.deleteCard(tokenManager.getBearerToken(), cardId).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (response.isSuccessful()) {
-                    executor.execute(() -> {
-                        cardDao.deleteById(cardId);
-                        liveData.postValue(Resource.success(null));
-                    });
-                } else {
-                    liveData.setValue(Resource.error("Error al eliminar la tarjeta en el servidor.", null));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                liveData.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+        LiveData<Resource<Void>> source = remoteDataSource.deleteCard(cardId);
+        MediatorLiveData<Resource<Void>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS) {
+                executor.execute(() -> {
+                    cardDao.deleteById(cardId);
+                    mediator.postValue(Resource.success(null));
+                });
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     @Override
     public LiveData<Resource<Void>> setDefaultCard(String cardId) {
-        MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
-        liveData.setValue(Resource.loading());
-
         if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
+            liveData.setValue(Resource.loading());
             executor.execute(() -> {
                 DemoData.setDefaultCard(cardId);
                 cardDao.setDefault(cardId);
@@ -196,26 +170,21 @@ public class CardRepositoryImpl implements CardRepository {
             return liveData;
         }
 
-        api.setDefaultCard(tokenManager.getBearerToken(), cardId).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (response.isSuccessful()) {
-                    executor.execute(() -> {
-                        cardDao.setDefault(cardId);
-                        liveData.postValue(Resource.success(null));
-                    });
-                } else {
-                    liveData.setValue(Resource.error("Error al actualizar tarjeta predeterminada en el servidor.", null));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                liveData.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+        LiveData<Resource<Void>> source = remoteDataSource.setDefaultCard(cardId);
+        MediatorLiveData<Resource<Void>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS) {
+                executor.execute(() -> {
+                    cardDao.setDefault(cardId);
+                    mediator.postValue(Resource.success(null));
+                });
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
             }
         });
 
-        return liveData;
+        return mediator;
     }
 
     private List<Card> mapEntities(List<CardEntity> entities) {

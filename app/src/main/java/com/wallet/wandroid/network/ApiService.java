@@ -6,83 +6,68 @@ import retrofit2.http.*;
 
 /**
  * Retrofit interface mapping every endpoint of the WalletApp .NET 8 backend.
- * Base URL: http://10.0.2.2:5001 (Android emulator → localhost)
+ * Base URL: http://10.0.2.2:5001/api/v1/ (Android emulator → localhost)
  */
 public interface ApiService {
 
     // ========== AUTH ==========
 
-    @POST("api/auth/register")
-    Call<AuthResponse> register(@Body RegisterRequest request);
+    @POST("api/v1/auth/register")
+    Call<ApiResponse<AuthResponse>> register(@Body RegisterRequest request);
 
-    @POST("api/auth/login")
-    Call<AuthResponse> login(@Body LoginRequest request);
+    @POST("api/v1/auth/login")
+    Call<ApiResponse<AuthResponse>> login(@Body LoginRequest request);
 
     /** Google Sign-In: pass the Firebase IdToken obtained on-device */
-    @POST("api/auth/google")
-    Call<AuthResponse> googleLogin(@Body GoogleLoginRequest request);
+    @POST("api/v1/auth/google")
+    Call<ApiResponse<AuthResponse>> googleLogin(@Body GoogleLoginRequest request);
 
-    @POST("api/auth/refresh")
-    Call<AuthResponse> refreshToken(@Body Object request);
+    @POST("api/v1/auth/refresh")
+    Call<ApiResponse<AuthResponse>> refreshToken(@Body Object request);
 
-    @POST("api/auth/logout")
-    Call<Void> logout(@Header("Authorization") String token);
+    @POST("api/v1/auth/logout")
+    Call<ApiResponse<Void>> logout();
 
     // ========== WALLET ==========
 
-    @GET("api/wallet")
-    Call<List<WalletDto>> getWallets(@Header("Authorization") String token);
+    @GET("api/v1/wallet")
+    Call<ApiResponse<List<WalletDto>>> getWallets();
 
     // ========== CARDS ==========
 
     /** Add a debit or credit card to the user's account */
-    @POST("api/cards")
-    Call<CardResponse> addCard(
-        @Header("Authorization") String token,
-        @Body AddCardRequest request
-    );
+    @POST("api/v1/cards")
+    Call<ApiResponse<CardResponse>> addCard(@Body AddCardRequest request);
 
     /** List all saved cards for the authenticated user */
-    @GET("api/cards")
-    Call<List<CardResponse>> getCards(@Header("Authorization") String token);
+    @GET("api/v1/cards")
+    Call<ApiResponse<List<CardResponse>>> getCards();
 
     /** Remove a card */
-    @DELETE("api/cards/{cardId}")
-    Call<Void> deleteCard(
-        @Header("Authorization") String token,
-        @Path("cardId") String cardId
-    );
+    @DELETE("api/v1/cards/{cardId}")
+    Call<ApiResponse<Void>> deleteCard(@Path("cardId") String cardId);
 
     /** Set a card as the default payment method */
-    @PATCH("api/cards/{cardId}/default")
-    Call<Void> setDefaultCard(
-        @Header("Authorization") String token,
-        @Path("cardId") String cardId
-    );
+    @PATCH("api/v1/cards/{cardId}/default")
+    Call<ApiResponse<Void>> setDefaultCard(@Path("cardId") String cardId);
 
     // ========== PAYPAL ==========
 
     /** Create a PayPal order — returns the approvalUrl to open in browser/WebView */
-    @POST("api/paypal/create-order")
-    Call<PayPalOrderResponse> createPayPalOrder(
-        @Header("Authorization") String token,
-        @Body PayPalCreateOrderRequest request
-    );
+    @POST("api/v1/paypal/create-order")
+    Call<ApiResponse<PayPalOrderResponse>> createPayPalOrder(@Body PayPalCreateOrderRequest request);
 
     /** Capture a PayPal order after the user has approved it */
-    @POST("api/paypal/capture-order")
-    Call<PayPalCaptureResponse> capturePayPalOrder(
-        @Header("Authorization") String token,
-        @Body PayPalCaptureRequest request
-    );
+    @POST("api/v1/paypal/capture-order")
+    Call<ApiResponse<PayPalCaptureResponse>> capturePayPalOrder(@Body PayPalCaptureRequest request);
 
     // ========== KYC ==========
 
     /** Get a one-time KYC SDK token from the backend to start identity verification */
-    @GET("api/kyc/token")
-    Call<KycTokenResponse> getKycToken(@Header("Authorization") String token);
+    @GET("api/v1/kyc/token")
+    Call<ApiResponse<KycTokenResponse>> getKycToken();
 
     /** Simulate webhook (dev/testing only) */
-    @POST("api/kyc/webhook-simulate")
-    Call<Void> simulateKycWebhook(@Body KycWebhookPayload payload);
+    @POST("api/v1/kyc/webhook-simulate")
+    Call<ApiResponse<Void>> simulateKycWebhook(@Body KycWebhookPayload payload);
 }
