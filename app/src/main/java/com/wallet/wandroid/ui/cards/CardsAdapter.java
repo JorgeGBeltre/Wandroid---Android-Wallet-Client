@@ -50,16 +50,28 @@ public class CardsAdapter extends RecyclerView.Adapter<CardsAdapter.CardViewHold
     static class CardViewHolder extends RecyclerView.ViewHolder {
         private final TextView tvCardName;
         private final TextView tvCardNumber;
+        private final TextView tvCardCategory;
+        private final TextView tvCardExpiry;
 
         public CardViewHolder(@NonNull View itemView) {
             super(itemView);
             tvCardName = itemView.findViewById(R.id.tvCardName);
             tvCardNumber = itemView.findViewById(R.id.tvCardNumber);
+            tvCardCategory = itemView.findViewById(R.id.tvCardCategory);
+            tvCardExpiry = itemView.findViewById(R.id.tvCardExpiry);
         }
 
         public void bind(Card card, OnCardClickListener listener) {
-            tvCardName.setText(card.getCardholderName());
+            tvCardName.setText(card.getCardholderName() != null ? card.getCardholderName().toUpperCase() : "");
             tvCardNumber.setText(card.getMaskedNumber());
+            if (tvCardCategory != null) {
+                tvCardCategory.setText(card.getCardCategory() != null ? card.getCardCategory().toUpperCase() : "DEBIT");
+            }
+            if (tvCardExpiry != null) {
+                String exp = (card.getExpirationMonth() != null ? card.getExpirationMonth() : "MM") 
+                        + "/" + (card.getExpirationYear() != null ? card.getExpirationYear() : "YY");
+                tvCardExpiry.setText(exp);
+            }
             itemView.setOnClickListener(v -> listener.onCardClick(card));
         }
     }

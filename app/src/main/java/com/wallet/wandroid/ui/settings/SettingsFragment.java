@@ -3,6 +3,7 @@ package com.wallet.wandroid.ui.settings;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.*;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -30,6 +31,12 @@ public class SettingsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         binding.tvUserEmail.setText(tokenManager.getUserEmail());
         binding.tvUserName.setText(tokenManager.getUserName());
+
+        if (binding.btnPersonalInfo != null) {
+            binding.btnPersonalInfo.setOnClickListener(v -> 
+                Toast.makeText(requireContext(), "Información personal en desarrollo", Toast.LENGTH_SHORT).show()
+            );
+        }
 
         binding.btnVerifyKyc.setOnClickListener(v ->
             startActivity(new Intent(requireContext(), KycActivity.class))

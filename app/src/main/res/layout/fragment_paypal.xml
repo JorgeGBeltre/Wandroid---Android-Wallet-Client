@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0E1A"
+    android:background="@color/background"
     android:padding="24dp">
+
+    <!-- Title Header -->
+    <TextView
+        android:id="@+id/tvPaypalTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Recargar con PayPal"
+        android:textColor="@color/textPrimary"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentStart="true"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="24dp"/>
 
     <LinearLayout
         android:id="@+id/llInput"
@@ -12,34 +27,53 @@
         android:orientation="vertical"
         android:layout_centerInParent="true">
 
-        <EditText
-            android:id="@+id/etAmount"
+        <!-- Amount input wrapped in TextInputLayout -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilAmount"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Monto (USD)"
-            android:inputType="numberDecimal"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9E9EC0"/>
+            android:layout_marginBottom="24dp"
+            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxStrokeColor="@color/accent"
+            app:hintTextColor="@color/accent"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            android:hint="Monto (USD)">
 
-        <Button
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                android:textColor="@color/textPrimary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPayWithPaypal"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Recargar con PayPal"
-            android:layout_marginTop="24dp"/>
+            android:text="RECARGAR CON PAYPAL"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <WebView
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone"/>
+        android:visibility="gone"
+        android:layout_below="@id/tvPaypalTitle"
+        android:layout_alignParentBottom="true"/>
 
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:visibility="gone"/>
+        android:visibility="gone"
+        android:indeterminateTint="@color/accent"/>
 
 </RelativeLayout>
