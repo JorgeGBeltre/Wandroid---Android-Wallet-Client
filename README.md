@@ -52,7 +52,7 @@ This project underwent a major architectural migration to elevate it from a lega
 
 ## Overview
 
-Wandroid leverages clean software boundaries. Lógica de negocio (Domain) contains zero Android references, ensuring complete isolation and testing capabilities. El repositorio (Data layer) acts as a mediator orchestrating local Room tables and remote HTTP endpoints.
+Wandroid leverages clean software boundaries. Business logic (Domain) contains zero Android references, ensuring complete isolation and testing capabilities. The repository (Data layer) acts as a mediator orchestrating local Room tables and remote HTTP endpoints.
 
 ---
 
@@ -73,35 +73,35 @@ Wandroid leverages clean software boundaries. Lógica de negocio (Domain) contai
 - **Secure Prefs** — Secure, hardware-backed token storage via `EncryptedSharedPreferences`.
 
 ### Testing
-- **JUnit 4 & Mockito** — Core business cases and ViewModel states validated with mocks and síncrono LiveData testing rules.
+- **JUnit 4 & Mockito** — Core business cases and ViewModel states validated with mocks and synchronous LiveData testing rules.
 
 ---
 
 ## Installation and Setup
 
-### Paso 1: Configurar Firebase
-1. Crea un proyecto en la consola de [Firebase](https://console.firebase.google.com/).
-2. Registra una app de Android con el Package Name `com.wallet.wandroid`.
-3. Descarga el archivo `google-services.json` y colócalo en: `Wandroid.Java/app/`.
+### Step 1: Configure Firebase
+1. Create a project in the [Firebase console](https://console.firebase.google.com/).
+2. Register an Android app with the package name `com.wallet.wandroid`.
+3. Download the `google-services.json` file and place it in: `Wandroid.Java/app/`.
 
-### Paso 2: Activar Google Sign-In
-1. En la consola de Firebase, ve a **Authentication** → **Sign-in method** y habilita **Google**.
-2. Copia el **ID de cliente web** que aparece.
-3. Pégalo en `Wandroid.Java/app/src/main/res/values/strings.xml` en el tag `<string name="web_client_id">TU_CLIENT_ID_WEB</string>`.
+### Step 2: Enable Google Sign-In
+1. In the Firebase console, go to **Authentication** → **Sign-in method** and enable **Google**.
+2. Copy the **Web client ID** that appears.
+3. Paste it in `Wandroid.Java/app/src/main/res/values/strings.xml` in the `<string name="web_client_id">YOUR_WEB_CLIENT_ID</string>` tag.
 
-### Paso 3: SHA-1 para Emulador / Debug
-Para que funcione Google Sign-In localmente, genera tu firma SHA-1 ejecutando:
+### Step 3: SHA-1 for Emulator / Debug
+To make Google Sign-In work locally, generate your SHA-1 signature by running:
 ```bash
-# En Android Studio:
+# In Android Studio:
 # Gradle -> app -> Tasks -> android -> signingReport
-# O por terminal:
+# Or via terminal:
 keytool -list -v -keystore "%USERPROFILE%\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android
 ```
-Copia el SHA-1 obtenido y agrégalo en la configuración de tu app de Android dentro de la consola de Firebase.
+Copy the obtained SHA-1 and add it to your Android app configuration in the Firebase console.
 
-### Paso 4: Configurar PayPal (Sandbox)
-1. Ve a [PayPal Developer Portal](https://developer.paypal.com/) y crea una app en el Dashboard (Sandbox).
-2. Pega las credenciales (Client ID y Secret) en el archivo de configuración del Backend (`src/WalletApp.API/appsettings.json` o mediante variables de entorno Docker).
+### Step 4: Configure PayPal (Sandbox)
+1. Go to [PayPal Developer Portal](https://developer.paypal.com/) and create an application in the Dashboard (Sandbox).
+2. Paste the credentials (Client ID and Secret) into the Backend configuration file (`src/WalletApp.API/appsettings.json` or via Docker environment variables).
 
 ---
 
@@ -113,18 +113,18 @@ Wandroid.Java/
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/wallet/wandroid/
-│   │   │   │   ├── core/           # Clases comunes y gestión de estados (Resource)
-│   │   │   │   ├── di/             # Módulos Hilt (Network, Database, Repositories)
-│   │   │   │   ├── domain/         # Capa de Dominio (Modelos, Interfaces, UseCases)
-│   │   │   │   ├── data/           # Capa de Datos (Room, Retrofit, Repositories Impl)
-│   │   │   │   ├── presentation/   # ViewModels de la aplicación
+│   │   │   │   ├── core/           # Common classes and state management (Resource)
+│   │   │   │   ├── di/             # Hilt Modules (Network, Database, Repositories)
+│   │   │   │   ├── domain/         # Domain Layer (Models, Interfaces, UseCases)
+│   │   │   │   ├── data/           # Data Layer (Room, Retrofit, Repositories Impl)
+│   │   │   │   ├── presentation/   # Application ViewModels
 │   │   │   │   ├── ui/             # Views (Activities, Fragments, Adapters)
 │   │   │   │   └── WalletApplication.java
 │   │   │   └── AndroidManifest.xml
-│   │   └── test/                   # Pruebas unitarias de UseCases y ViewModels
+│   │   └── test/                   # Unit tests for UseCases and ViewModels
 │   └── build.gradle
 ├── .github/workflows/
-│   └── ci.yml                      # Pipeline de Integración Continua en GitHub
+│   └── ci.yml                      # Continuous Integration pipeline in GitHub
 ├── build.gradle
 ├── settings.gradle
 └── README.md
@@ -135,7 +135,7 @@ Wandroid.Java/
 ## Core Components and Code Examples
 
 ### 1. State Wrapper — `Resource.java`
-Representa el estado reactivo del flujo de datos en la UI.
+Represents the reactive state of the data flow in the UI.
 ```java
 package com.wallet.wandroid.core;
 
@@ -152,7 +152,7 @@ public class Resource<T> {
 ```
 
 ### 2. Auto Token Refresh — `TokenAuthenticator.java`
-Intercepta respuestas 401, refresca síncronamente el JWT y reintenta la petición.
+Intercepts 401 responses, synchronously refreshes the JWT, and retries the request.
 ```java
 @Singleton
 public class TokenAuthenticator implements Authenticator {
@@ -161,14 +161,14 @@ public class TokenAuthenticator implements Authenticator {
     public Request authenticate(Route route, Response response) throws IOException {
         synchronized (this) {
             String currentToken = tokenManager.getToken();
-            // Refresca síncronamente contra la API
+            // Synchronously refreshes against the API
             String refreshedToken = refreshAccessToken(baseUrl, expiredToken, refreshToken);
             if (refreshedToken != null) {
                 return response.request().newBuilder()
                         .header("Authorization", "Bearer " + refreshedToken)
                         .build();
             }
-            // Redirige al Login si expira el refresh token
+            // Redirects to Login if the refresh token expires
             redirectToLogin();
             return null;
         }
@@ -177,7 +177,7 @@ public class TokenAuthenticator implements Authenticator {
 ```
 
 ### 3. Caching Offline-First — `WalletRepositoryImpl.java`
-Combina Room local y llamadas de Retrofit emitidas reactivamente mediante `MediatorLiveData`.
+Combines local Room and Retrofit calls emitted reactively using `MediatorLiveData`.
 ```java
 @Override
 public LiveData<Resource<List<Wallet>>> getWallets(boolean forceRefresh) {
@@ -215,26 +215,26 @@ public LiveData<Resource<List<Wallet>>> getWallets(boolean forceRefresh) {
 ```text
 You must annotate primary keys with @NonNull. "id" is nullable.
 ```
-**Causa:** Room no admite claves primarias que puedan ser nulas para cumplir con el estándar SQL de integridad.
-**Solución:** Asegurar que los identificadores de Room estén anotados con `@NonNull` de `androidx.annotation.NonNull`.
+**Cause:** Room does not support nullable primary keys to comply with SQL integrity standards.  
+**Solution:** Ensure that Room identifiers are annotated with `@NonNull` from `androidx.annotation.NonNull`.
 
-### Problemas de Google Sign-in (Error 12500 / 10)
-**Causa:** Firma SHA-1 no registrada en Firebase Console o `web_client_id` erróneo.
-**Solución:** Ejecuta `signingReport` en Android Studio, copia la firma SHA-1 en la sección "Tus apps" de Firebase Settings y descarga el archivo actualizado `google-services.json`.
+### Google Sign-in Issues (Error 12500 / 10)
+**Cause:** SHA-1 signature not registered in Firebase Console or incorrect `web_client_id`.  
+**Solution:** Run `signingReport` in Android Studio, copy the SHA-1 signature in the "Your apps" section of Firebase Settings, and download the updated `google-services.json` file.
 
 ---
 
 ## Unit Testing
 
-El proyecto contiene pruebas unitarias automatizadas para asegurar la integridad de la lógica de negocio.
+The project contains automated unit tests to ensure the integrity of the business logic.
 
-### Ejecución de Pruebas
-Ejecuta la suite de pruebas unitarias por consola con:
+### Running Tests
+Run the unit test suite via console with:
 ```bash
 .\gradlew.bat test --no-daemon
 ```
 
-### Ejemplo de Prueba — `LoginUseCaseTest.java`
+### Test Example — `LoginUseCaseTest.java`
 ```java
 public class LoginUseCaseTest {
     @Rule
@@ -270,38 +270,38 @@ public class LoginUseCaseTest {
 
 ## Complete Workflows
 
-### Flujo de Sincronización Offline-First
+### Offline-First Synchronization Workflow
 ```
 UI/Fragment                 HomeViewModel               WalletRepository            Room Database             Backend API
     │                             │                            │                          │                        │
     │────── loadWallets() ───────►│                            │                          │                        │
     │                             │────── executeUseCase ─────►│                          │                        │
-    │                             │                            │─── Observa localmente ──►│                        │
-    │                             │                            │◄── Retorna caché ────────│                        │
-    │◄───── Renderiza caché ──────│◄──────── Emite datos ──────│                          │                        │
+    │                             │                            │─── Observes locally ────►│                        │
+    │                             │                            │◄── Returns cache ────────│                        │
+    │◄───── Renders cache ────────│◄──────── Emits data ───────│                          │                        │
     │                             │                            │                                                   │
-    │                             │                            │──────── Solicitud GET (Network Async) ───────────►│
-    │                             │                            │◄─────── Retorna 200 OK (List<WalletDto>) ─────────│
-    │                             │                            │─── Guarda en segundo plano ──────────────────────►│
-    │                             │                            │    (Elimina antiguo & Inserta nuevo)              │
-    │                             │                            │◄── Room notifica automáticamente ─────────────────│
-    │◄───── Actualiza Pantalla ───│◄──────── Emite datos ──────│                                                   │
+    │                             │                            │──────── GET Request (Network Async) ─────────────►│
+    │                             │                            │◄─────── Returns 200 OK (List<WalletDto>) ─────────│
+    │                             │                            │─── Saves in background ──────────────────────────►│
+    │                             │                            │    (Deletes old & Inserts new)                    │
+    │                             │                            │◄── Room automatically notifies ───────────────────│
+    │◄───── Updates Screen ───────│◄──────── Emits data ───────│                                                   │
 ```
 
 ---
 
 ## Backend Integration
 
-Wandroid funciona en sincronía directa con el backend de contenedores Docker del ecosistema Wallet-App.
+Wandroid works in direct synchrony with the Docker container backend of the Wallet-App ecosystem.
 
-### Ejecutar Base de Datos y Servidor Local
-Para levantar PostgreSQL, Redis y la API localmente para pruebas de red móvil:
-1. Asegúrate de tener instalado [Docker Desktop](https://www.docker.com/products/docker-desktop/).
-2. Desde la raíz del directorio general de `Wallet-App` ejecuta:
+### Run Database and Local Server
+To spin up PostgreSQL, Redis, and the API locally for mobile network testing:
+1. Ensure you have [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed.
+2. From the root of the general `Wallet-App` directory, run:
    ```bash
    docker-compose up --build -d
    ```
-3. La base de datos y la API se ejecutarán en segundo plano, escuchando peticiones en los puertos mapeados del host.
+3. The database and API will run in the background, listening to requests on the mapped host ports.
 
 ---
 
