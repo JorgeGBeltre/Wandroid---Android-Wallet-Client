@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  # ─── WalletApp API ──────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: WalletApp.API/Dockerfile
+    container_name: walletapp-api
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=walletapp;Username=walletapp;Password=walletapp123
+      - JwtSettings__SecretKey=WalletApp_SuperSecretKey_2025_ChangeInProduction_MinLength32Chars!
+      - JwtSettings__Issuer=WalletApp
+      - JwtSettings__Audience=WalletAppClients
+      - Encryption__CardKey=WalletCardEncKey32Bytes!2025Prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - walletapp-network
+
+  # ─── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: walletapp-postgres
+    environment:
+      POSTGRES_DB: walletapp
+      POSTGRES_USER: walletapp
+      POSTGRES_PASSWORD: walletapp123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U walletapp -d walletapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - walletapp-network
+
+  # ─── Redis (Sessions / Cache / OTP Blacklist) ────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: walletapp-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass walletredis123
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - walletapp-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  walletapp-network:
+    driver: bridge

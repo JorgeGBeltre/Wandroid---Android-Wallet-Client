@@ -1,0 +1,117 @@
+package com.wallet.wandroid.ui.kyc;
+
+import android.os.Bundle;
+import android.view.*;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import com.wallet.wandroid.databinding.ActivityKycBinding;
+import com.wallet.wandroid.network.*;
+import com.wallet.wandroid.util.TokenManager;
+import java.util.concurrent.Executors;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * KYC Verification Activity (Opción 1 — Provider SDK Pattern):
+ * 1. Gets a session token from our backend
+ * 2. Launches the provider SDK (Sumsub/Veriff) — simulated here
+ * 3. After the user completes verification, provider fires a webhook to backend
+ */
+public class KycActivity extends AppCompatActivity {
+    private ActivityKycBinding binding;
+    private ApiService api;
+    private TokenManager tokenManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityKycBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        api = RetrofitClient.getInstance().getApi();
+        tokenManager = TokenManager.getInstance(this);
+
+        binding.btnStartKyc.setOnClickListener(v -> startKycProcess());
+    }
+
+    private void startKycProcess() {
+        binding.progressBar.setVisibility(View.VISIBLE);
+        binding.btnStartKyc.setEnabled(false);
+        binding.tvStatus.setText("Obteniendo token de sesión...");
+
+        api.getKycToken(tokenManager.getBearerToken()).enqueue(new Callback<KycTokenResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<KycTokenResponse> call, @NonNull Response<KycTokenResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String sdkToken = response.body().sdkToken;
+                    simulateProviderSdk(sdkToken);
+                } else {
+                    stopLoading("Error al obtener el token de KYC.");
+                }
+            }
+            @Override
+            public void onFailure(@NonNull Call<KycTokenResponse> call, @NonNull Throwable t) {
+                stopLoading("Error de red: " + t.getMessage());
+            }
+        });
+    }
+
+    /**
+     * MOCK: In production, replace this method with the real provider SDK call:
+     *   SumsubMobileSDK.Builder(this, sdkToken).withHandlers(...).build().launch();
+     */
+    private void simulateProviderSdk(String token) {
+        binding.tvStatus.setText("Iniciando escáner de documento (MRZ)...\nToken: " + token.substring(0, 20) + "...");
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                // Step 1: Scanning document
+                Thread.sleep(2000);
+                runOnUiThread(() -> binding.tvStatus.setText("✅ Documento escaneado. Iniciando Liveness check..."));
+
+                // Step 2: Liveness detection
+                Thread.sleep(3000);
+                runOnUiThread(() -> binding.tvStatus.setText("✅ Liveness detectado. Enviando al backend..."));
+
+                // Step 3: Simulate webhook
+                Thread.sleep(1000);
+                runOnUiThread(() -> notifyBackend());
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    private void notifyBackend() {
+        KycWebhookPayload payload = new KycWebhookPayload();
+        payload.userId = tokenManager.getUserId();
+        payload.status = "approved";
+        payload.reason = "Passed Liveness and MRZ";
+        payload.signature = "mock_sig";
+
+        api.simulateKycWebhook(payload).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> r) {
+                binding.progressBar.setVisibility(View.GONE);
+                binding.tvStatus.setText("🎉 ¡Identidad verificada exitosamente!\nEstado KYC: APROBADO");
+                binding.tvStatus.setTextColor(0xFF14B95B);
+                binding.btnStartKyc.setEnabled(false);
+            }
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                stopLoading("Error al confirmar con el servidor.");
+            }
+        });
+    }
+
+    private void stopLoading(String message) {
+        binding.progressBar.setVisibility(View.GONE);
+        binding.btnStartKyc.setEnabled(true);
+        binding.tvStatus.setText(message);
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+}

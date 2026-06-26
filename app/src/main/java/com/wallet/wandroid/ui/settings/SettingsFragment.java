@@ -1,0 +1,45 @@
+package com.wallet.wandroid.ui.settings;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.*;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import com.wallet.wandroid.databinding.FragmentSettingsBinding;
+import com.wallet.wandroid.ui.auth.LoginActivity;
+import com.wallet.wandroid.ui.kyc.KycActivity;
+import com.wallet.wandroid.util.TokenManager;
+import dagger.hilt.android.AndroidEntryPoint;
+import javax.inject.Inject;
+
+@AndroidEntryPoint
+public class SettingsFragment extends Fragment {
+    private FragmentSettingsBinding binding;
+    
+    @Inject
+    TokenManager tokenManager;
+
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = FragmentSettingsBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        binding.tvUserEmail.setText(tokenManager.getUserEmail());
+        binding.tvUserName.setText(tokenManager.getUserName());
+
+        binding.btnVerifyKyc.setOnClickListener(v ->
+            startActivity(new Intent(requireContext(), KycActivity.class))
+        );
+
+        binding.btnLogout.setOnClickListener(v -> {
+            tokenManager.clearSession();
+            Intent intent = new Intent(requireContext(), LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
+    }
+}

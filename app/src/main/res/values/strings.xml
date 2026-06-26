@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WalletApp</string>
+    <!--
+        IMPORTANT: Replace this with your real Web Client ID from the Firebase Console.
+        Go to: Firebase Console → Project Settings → General → Your Apps → Web App → OAuth 2.0 Client ID
+    -->
+    <string name="web_client_id">607294914006-ft83bje1017pfvts9ldk809avqcq2ft2.apps.googleusercontent.com</string>
+</resources>

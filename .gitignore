@@ -1,0 +1,35 @@
+# Built-in Android Studio / Gradle outputs
+build/
+app/build/
+.gradle/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Local configuration file (sdk path, etc.)
+local.properties
+
+# Log/Cache files
+*.log
+.caches/
+
+# Keystores & Signing
+*.jks
+*.keystore
+*.apk
+*.ap_
+
+# Android Studio / IntelliJ files
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+
+# Visual Studio / VS Code files
+.vs/
+.vscode/
+
+# OS generated files
+.DS_Store
+Thumbs.db

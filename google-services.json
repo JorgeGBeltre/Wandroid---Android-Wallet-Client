@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "607294914006",
+    "project_id": "wallet-d60d0",
+    "storage_bucket": "wallet-d60d0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:607294914006:android:ba8af8c450a969f5c4b877",
+        "android_client_info": {
+          "package_name": "com.wallet.wandroid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIGSYtPaYCq1w75ht2BHnnUU569d9xb8I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
