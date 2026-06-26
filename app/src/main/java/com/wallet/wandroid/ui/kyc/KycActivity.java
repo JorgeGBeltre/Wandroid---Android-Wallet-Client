@@ -38,6 +38,7 @@ public class KycActivity extends AppCompatActivity {
         binding = ActivityKycBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        binding.btnBack.setOnClickListener(v -> finish());
         binding.btnStartKyc.setOnClickListener(v -> startKycProcess());
     }
 

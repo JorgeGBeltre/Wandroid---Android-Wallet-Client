@@ -1,75 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="#161B2D">
+    android:background="@color/background">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Agregar Tarjeta"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
+        android:textColor="@color/textPrimary"
+        android:textSize="22sp"
         android:textStyle="bold"
         android:layout_marginBottom="24dp"/>
 
-    <EditText
-        android:id="@+id/etCardholderName"
+    <!-- Cardholder Name Field -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCardholderName"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Nombre en la tarjeta"
-        android:textColor="#FFFFFF"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="16dp"
+        app:boxBackgroundColor="@color/surfaceLight"
+        app:boxStrokeColor="@color/accent"
+        app:hintTextColor="@color/accent"
+        app:boxCornerRadiusTopStart="16dp"
+        app:boxCornerRadiusTopEnd="16dp"
+        app:boxCornerRadiusBottomStart="16dp"
+        app:boxCornerRadiusBottomEnd="16dp"
+        android:hint="Nombre en la tarjeta">
 
-    <EditText
-        android:id="@+id/etCardNumber"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etCardholderName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPersonName|textCapCharacters"
+            android:textColor="@color/textPrimary"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Card Number Field -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCardNumber"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Número de tarjeta"
-        android:inputType="number"
-        android:textColor="#FFFFFF"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="16dp"
+        app:boxBackgroundColor="@color/surfaceLight"
+        app:boxStrokeColor="@color/accent"
+        app:hintTextColor="@color/accent"
+        app:boxCornerRadiusTopStart="16dp"
+        app:boxCornerRadiusTopEnd="16dp"
+        app:boxCornerRadiusBottomStart="16dp"
+        app:boxCornerRadiusBottomEnd="16dp"
+        android:hint="Número de tarjeta">
 
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etCardNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:textColor="@color/textPrimary"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Expiry and CVV Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:layout_marginBottom="24dp">
 
-        <EditText
-            android:id="@+id/etExpiryMonth"
+        <!-- MM -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilExpiryMonth"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="MM"
-            android:inputType="number"
-            android:textColor="#FFFFFF"/>
+            android:layout_marginEnd="8dp"
+            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxStrokeColor="@color/accent"
+            app:hintTextColor="@color/accent"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            android:hint="MM">
 
-        <EditText
-            android:id="@+id/etExpiryYear"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etExpiryMonth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="2"
+                android:gravity="center"
+                android:textColor="@color/textPrimary"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- YY -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilExpiryYear"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="AA"
-            android:inputType="number"
-            android:textColor="#FFFFFF"/>
+            android:layout_marginEnd="8dp"
+            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxStrokeColor="@color/accent"
+            app:hintTextColor="@color/accent"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            android:hint="AA">
 
-        <EditText
-            android:id="@+id/etCvv"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etExpiryYear"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="2"
+                android:gravity="center"
+                android:textColor="@color/textPrimary"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- CVV -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilCvv"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="CVV"
-            android:inputType="number"
-            android:textColor="#FFFFFF"/>
+            android:layout_weight="1.2"
+            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxStrokeColor="@color/accent"
+            app:hintTextColor="@color/accent"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            android:hint="CVV">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etCvv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberPassword"
+                android:maxLength="4"
+                android:gravity="center"
+                android:textColor="@color/textPrimary"/>
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
-    <Button
+    <!-- Confirm button -->
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnAdd"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="AGREGAR"
-        android:layout_marginTop="24dp"/>
+        android:text="AGREGAR TARJETA"
+        android:textSize="16sp"
+        android:textStyle="bold"/>
 
 </LinearLayout>

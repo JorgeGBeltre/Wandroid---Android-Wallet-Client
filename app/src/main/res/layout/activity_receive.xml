@@ -24,7 +24,8 @@
             app:tint="@color/textPrimary"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Atrás"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -36,37 +37,114 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- QR Container Card -->
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="240dp"
-        android:layout_height="240dp"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="24dp"
-        android:layout_marginBottom="32dp">
+        app:cardElevation="4dp"
+        app:strokeWidth="0dp"
+        android:layout_marginBottom="24dp">
+        
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="24dp"
-            android:src="@mipmap/ic_launcher_round"/>
+            android:padding="32dp"
+            android:src="@mipmap/ic_launcher_round"
+            android:contentDescription="Código QR mock"/>
     </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Escanea este código QR"
+        android:text="Escanea este código QR para transferir"
         android:textColor="@color/textSecondary"
         android:textSize="16sp"
         android:layout_marginBottom="32dp"/>
 
+    <!-- Share and Download Actions (Figma Screen 19 Style) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="48dp">
+
+        <!-- Share -->
+        <LinearLayout
+            android:id="@+id/btnShareQr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="12dp"
+            android:layout_marginEnd="24dp">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@android:drawable/ic_menu_share"
+                app:tint="@color/accent"
+                android:background="@drawable/circle_bg_light"
+                android:padding="8dp"
+                android:contentDescription="Compartir"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Compartir"
+                android:textColor="@color/textSecondary"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Save -->
+        <LinearLayout
+            android:id="@+id/btnSaveQr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="12dp">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@android:drawable/ic_menu_save"
+                app:tint="@color/accent"
+                android:background="@drawable/circle_bg_light"
+                android:padding="8dp"
+                android:contentDescription="Guardar"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Guardar"
+                android:textColor="@color/textSecondary"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <!-- Copy Address Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCopyAddress"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="Copiar Dirección"
-        android:textColor="@color/textPrimary"
+        android:text="COPIAR DIRECCIÓN"
+        android:textColor="@color/accent"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:strokeColor="@color/divider"
+        app:strokeColor="@color/accent"
         app:strokeWidth="1.5dp"
         app:cornerRadius="16dp"/>
 

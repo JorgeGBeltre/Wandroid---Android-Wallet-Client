@@ -23,7 +23,8 @@
             app:tint="@color/textPrimary"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Atrás"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -35,32 +36,77 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Amount -->
+    <!-- Amount Section -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Monto a enviar"
         android:textColor="@color/textSecondary"
         android:textSize="14sp"
+        android:layout_gravity="center_horizontal"
         android:layout_marginBottom="8dp"/>
 
-    <EditText
-        android:id="@+id/etAmount"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@null"
-        android:hint="0.00"
-        android:inputType="numberDecimal"
-        android:textColor="@color/textPrimary"
-        android:textColorHint="@color/textMuted"
-        android:textSize="48sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_marginBottom="32dp"/>
+        android:orientation="horizontal"
+        android:layout_gravity="center_horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="32dp">
+
+        <EditText
+            android:id="@+id/etAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="120dp"
+            android:background="@null"
+            android:hint="0.00"
+            android:inputType="numberDecimal"
+            android:textColor="@color/textPrimary"
+            android:textColorHint="@color/textMuted"
+            android:textSize="48sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:contentDescription="Monto"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="USD"
+            android:textColor="@color/textSecondary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginStart="8dp"/>
+    </LinearLayout>
 
     <!-- Address/User Field -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilAddress"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:boxBackgroundColor="@color/surfaceLight"
+        app:boxStrokeColor="@color/accent"
+        app:hintTextColor="@color/accent"
+        app:boxCornerRadiusTopStart="16dp"
+        app:boxCornerRadiusTopEnd="16dp"
+        app:boxCornerRadiusBottomStart="16dp"
+        app:boxCornerRadiusBottomEnd="16dp"
+        android:hint="Dirección, Email o Usuario">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:textColor="@color/textPrimary"
+            android:textColorHint="@color/textMuted"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Note/Message Field -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilNote"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -72,13 +118,13 @@
         app:boxCornerRadiusTopEnd="16dp"
         app:boxCornerRadiusBottomStart="16dp"
         app:boxCornerRadiusBottomEnd="16dp"
-        android:hint="Dirección o email">
+        android:hint="Nota / Mensaje (Opcional)">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etAddress"
+            android:id="@+id/etNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textEmailAddress"
+            android:inputType="textShortMessage"
             android:textColor="@color/textPrimary"
             android:textColorHint="@color/textMuted"/>
     </com.google.android.material.textfield.TextInputLayout>
@@ -88,6 +134,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"/>
 
+    <!-- Confirm button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSend"
         android:layout_width="match_parent"
