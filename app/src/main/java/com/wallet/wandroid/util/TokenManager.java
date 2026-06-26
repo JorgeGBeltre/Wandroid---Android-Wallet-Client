@@ -101,10 +101,27 @@ public class TokenManager {
     public String getUserId() { return prefs.getString(KEY_USER_ID, null); }
     public String getUserEmail() { return prefs.getString(KEY_USER_EMAIL, null); }
     public String getUserName() { return prefs.getString(KEY_USER_NAME, null); }
+    private static final String KEY_SECRET_KEY = "user_totp_secret_key";
+
     public boolean isLoggedIn() { return getToken() != null; }
 
     /** True when the active session is the offline demo (see {@link DemoData}). */
     public boolean isDemoMode() { return DemoData.DEMO_TOKEN.equals(getToken()); }
+
+    /**
+     * Gets the existing local TOTP secret key or generates a new one securely if not found.
+     * Stored in encrypted shared preferences.
+     */
+    public synchronized String getOrCreateSecretKey() {
+        String secret = prefs.getString(KEY_SECRET_KEY, null);
+        if (secret == null) {
+            byte[] bytes = new byte[32];
+            new java.security.SecureRandom().nextBytes(bytes);
+            secret = CryptoUtils.bytesToHex(bytes);
+            prefs.edit().putString(KEY_SECRET_KEY, secret).apply();
+        }
+        return secret;
+    }
 
     public void clearSession() {
         prefs.edit().clear().apply();

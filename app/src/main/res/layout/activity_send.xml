@@ -79,6 +79,24 @@
             android:layout_marginStart="8dp"/>
     </LinearLayout>
 
+    <!-- Scan QR Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnScanQr"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="ESCANEAR CÓDIGO QR"
+        android:textColor="@color/accent"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:strokeColor="@color/accent"
+        app:strokeWidth="1.5dp"
+        app:cornerRadius="16dp"
+        android:layout_marginBottom="16dp"
+        app:icon="@android:drawable/ic_menu_camera"
+        app:iconGravity="textStart"
+        app:iconTint="@color/accent"/>
+
     <!-- Address/User Field -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilAddress"
