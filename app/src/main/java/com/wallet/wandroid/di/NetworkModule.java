@@ -1,0 +1,61 @@
+package com.wallet.wandroid.di;
+
+import com.wallet.wandroid.data.remote.AuthInterceptor;
+import com.wallet.wandroid.data.remote.TokenAuthenticator;
+import com.wallet.wandroid.network.ApiService;
+import dagger.Module;
+import dagger.Provides;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import java.util.concurrent.TimeUnit;
+import javax.inject.Singleton;
+import okhttp3.OkHttpClient;
+import okhttp3.logging.HttpLoggingInterceptor;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+
+@Module
+@InstallIn(SingletonComponent.class)
+public class NetworkModule {
+    private static final String BASE_URL = "http://10.0.0.182:5001/";
+
+    @Provides
+    @Singleton
+    public HttpLoggingInterceptor provideLoggingInterceptor() {
+        HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+        logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+        return logging;
+    }
+
+    @Provides
+    @Singleton
+    public OkHttpClient provideOkHttpClient(
+            HttpLoggingInterceptor loggingInterceptor,
+            AuthInterceptor authInterceptor,
+            TokenAuthenticator tokenAuthenticator) {
+        return new OkHttpClient.Builder()
+                .addInterceptor(loggingInterceptor)
+                .addInterceptor(authInterceptor)
+                .authenticator(tokenAuthenticator)
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .writeTimeout(30, TimeUnit.SECONDS)
+                .build();
+    }
+
+    @Provides
+    @Singleton
+    public Retrofit provideRetrofit(OkHttpClient okHttpClient) {
+        return new Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+    }
+
+    @Provides
+    @Singleton
+    public ApiService provideApiService(Retrofit retrofit) {
+        return retrofit.create(ApiService.class);
+    }
+}
