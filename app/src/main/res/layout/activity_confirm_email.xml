@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient_dark"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:text="Confirm your Email"
+        android:textColor="@color/white"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvSubtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="We have sent a confirmation email to the address\ndavidsmith@gmail.com"
+        android:textColor="@color/textSecondary"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+
+    <!-- OTP Input Fields Container -->
+    <LinearLayout
+        android:id="@+id/otpContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvSubtitle">
+
+        <TextView
+            android:id="@+id/tvOtp1"
+            android:layout_width="48dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="@drawable/otp_field_bg"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvOtp2"
+            android:layout_width="48dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="@drawable/otp_field_bg"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvOtp3"
+            android:layout_width="48dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="@drawable/otp_field_bg"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvOtp4"
+            android:layout_width="48dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="@drawable/otp_field_bg"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConfirm"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="32dp"
+        android:text="Confirm"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toBottomOf="@id/otpContainer" />
+
+    <LinearLayout
+        android:id="@+id/timerContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnConfirm">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@android:drawable/ic_menu_recent_history"
+            app:tint="@color/textSecondary" />
+
+        <TextView
+            android:id="@+id/tvTimer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="01:00"
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- Custom Numeric Keyboard -->
+    <GridLayout
+        android:id="@+id/keyboardGrid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:columnCount="3"
+        android:rowCount="4"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="1" />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="2" />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="3" />
+
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="4" />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="5" />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="6" />
+
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="7" />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="8" />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="9" />
+
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="." />
+        <TextView
+            style="@style/KeyboardKey"
+            android:text="0" />
+        <FrameLayout
+            style="@style/KeyboardKey">
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@android:drawable/ic_input_delete"
+                app:tint="@color/white" />
+        </FrameLayout>
+    </GridLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

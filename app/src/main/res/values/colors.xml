@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Color Palette from Flutter App -->
-    <color name="background">#FFFFFF</color>
-    <color name="surface">#F1F5F9</color>
-    <color name="surfaceLight">#F8FAFC</color>
-    <color name="accent">#583099</color>
-    <color name="accentDark">#3F1D73</color>
-    <color name="accentGlow">#13583099</color>
+    <!-- Premium Dark Theme Color Palette -->
+    <color name="background">#0F0C20</color>
+    <color name="surface">#1A1633</color>
+    <color name="surfaceLight">#26214B</color>
+    <color name="accent">#6C54FF</color>
+    <color name="accentDark">#4C39C9</color>
+    <color name="accentGlow">#226C54FF</color>
     <color name="goldAccent">#F5C11E</color>
     <color name="goldAccentDark">#D6A20E</color>
-    <color name="textPrimary">#0F172A</color>
-    <color name="textSecondary">#475569</color>
-    <color name="textMuted">#94A3B8</color>
-    <color name="error">#EF4444</color>
-    <color name="success">#10B981</color>
-    <color name="warning">#F59E0B</color>
-    <color name="divider">#E2E8F0</color>
+    <color name="textPrimary">#FFFFFF</color>
+    <color name="textSecondary">#A29EB3</color>
+    <color name="textMuted">#706C83</color>
+    <color name="divider">#2D284B</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
+    
+    <!-- Additional theme specific colors -->
+    <color name="glass_border">#1D2D284F</color>
+    <color name="success">#10B981</color>
+    <color name="error">#EF4444</color>
+    <color name="warning">#F59E0B</color>
 </resources>
+

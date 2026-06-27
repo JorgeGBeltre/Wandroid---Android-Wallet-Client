@@ -9,14 +9,14 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityMainBinding;
 import com.wallet.wandroid.ui.cards.CardsFragment;
+import com.wallet.wandroid.ui.explorer.ExplorerFragment;
 import com.wallet.wandroid.ui.home.HomeFragment;
-import com.wallet.wandroid.ui.paypal.PayPalFragment;
 import com.wallet.wandroid.ui.settings.SettingsFragment;
 import dagger.hilt.android.AndroidEntryPoint;
 
 /**
  * Main container Activity with a Bottom Navigation Bar.
- * Hosts: Home (balances), Cards, PayPal, and Settings.
+ * Hosts: Home (balances), Cards, Explorer, and Settings.
  */
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity {
@@ -40,8 +40,8 @@ public class MainActivity extends AppCompatActivity {
                 fragment = new HomeFragment();
             } else if (id == R.id.nav_cards) {
                 fragment = new CardsFragment();
-            } else if (id == R.id.nav_paypal) {
-                fragment = new PayPalFragment();
+            } else if (id == R.id.nav_explorer) {
+                fragment = new ExplorerFragment();
             } else if (id == R.id.nav_settings) {
                 fragment = new SettingsFragment();
             }

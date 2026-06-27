@@ -3,7 +3,6 @@ package com.wallet.wandroid.ui.receive;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
@@ -11,103 +10,95 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
-import com.wallet.wandroid.presentation.viewmodel.ReceiveViewModel;
+import com.wallet.wandroid.databinding.ActivityReceiveBinding;
+import com.wallet.wandroid.util.QrGenerator;
 import dagger.hilt.android.AndroidEntryPoint;
+import javax.inject.Inject;
 
 @AndroidEntryPoint
 public class ReceiveActivity extends AppCompatActivity {
+    private ActivityReceiveBinding binding;
 
-    private ReceiveViewModel viewModel;
-    private ImageView imgQr;
-    private TextView txtCountdown;
-    private String currentRetToken = "";
+    @Inject
+    QrGenerator qrGenerator;
+
+    private static final String ETH_ADDR = "0x7f8849b294333ea3770183d2d284f183923b6a88";
+    private static final String SOL_ADDR = "GhXPVx294333ea3770183d2d284f183923b6a88Sup1z";
+    private static final String BTC_ADDR = "bc1qw849b294333ea3770183d2d284f183923b6a88zq7ap";
+    private static final String DOGE_ADDR = "D8Krv849b294333ea3770183d2d284f183923b6a88W5j2";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_receive);
+        binding = ActivityReceiveBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        // Bind views
-        ImageView btnBack = findViewById(R.id.btnBack);
-        MaterialButton btnCopyAddress = findViewById(R.id.btnCopyAddress);
-        View btnShareQr = findViewById(R.id.btnShareQr);
-        View btnSaveQr = findViewById(R.id.btnSaveQr);
-        imgQr = findViewById(R.id.imgQr);
-        txtCountdown = findViewById(R.id.txtCountdown);
+        binding.btnBack.setOnClickListener(v -> finish());
 
-        // Initialize ViewModel
-        viewModel = new ViewModelProvider(this).get(ReceiveViewModel.class);
+        // Copy actions
+        binding.btnCopyEth.setOnClickListener(v -> copyToClipboard("Ethereum Address", ETH_ADDR));
+        binding.btnCopySol.setOnClickListener(v -> copyToClipboard("Solana Address", SOL_ADDR));
+        binding.btnCopyBtc.setOnClickListener(v -> copyToClipboard("Bitcoin Address", BTC_ADDR));
+        binding.btnCopyDoge.setOnClickListener(v -> copyToClipboard("Dogecoin Address", DOGE_ADDR));
 
-        // Set up observers
-        viewModel.getQrCodeBitmap().observe(this, bitmap -> {
-            if (bitmap != null && imgQr != null) {
-                imgQr.setImageBitmap(bitmap);
+        // QR actions
+        binding.btnQrEth.setOnClickListener(v -> showQrDialog("Ethereum", ETH_ADDR));
+        binding.btnQrSol.setOnClickListener(v -> showQrDialog("Solana", SOL_ADDR));
+        binding.btnQrBtc.setOnClickListener(v -> showQrDialog("Bitcoin", BTC_ADDR));
+        binding.btnQrDoge.setOnClickListener(v -> showQrDialog("Dogecoin", DOGE_ADDR));
+
+        binding.btnKrakenConnect.setOnClickListener(v -> {
+            Toast.makeText(this, "Opening Kraken Connection...", Toast.LENGTH_SHORT).show();
+            // We can also route this to KrakenConnectActivity
+            try {
+                Class<?> clazz = Class.forName("com.wallet.wandroid.ui.settings.KrakenConnectActivity");
+                startActivity(new android.content.Intent(this, clazz));
+            } catch (ClassNotFoundException e) {
+                // If not created yet
             }
         });
+    }
 
-        viewModel.getCountdownText().observe(this, text -> {
-            if (text != null && txtCountdown != null) {
-                txtCountdown.setText(text);
-            }
-        });
-
-        viewModel.getRetToken().observe(this, token -> {
-            if (token != null) {
-                currentRetToken = token;
-            }
-        });
-
-        // Click listeners
-        btnBack.setOnClickListener(v -> finish());
-
-        btnCopyAddress.setOnClickListener(v -> {
-            if (!currentRetToken.isEmpty()) {
-                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("Safetix Token", currentRetToken);
-                if (clipboard != null) {
-                    clipboard.setPrimaryClip(clip);
-                    Toast.makeText(this, "Token copiado al portapapeles", Toast.LENGTH_SHORT).show();
-                }
-            } else {
-                Toast.makeText(this, "Token no generado aún", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        if (btnShareQr != null) {
-            btnShareQr.setOnClickListener(v -> {
-                if (!currentRetToken.isEmpty()) {
-                    String shareText = "safetix://receive?ret=" + currentRetToken;
-                    Intent sendIntent = new Intent();
-                    sendIntent.setAction(Intent.ACTION_SEND);
-                    sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
-                    sendIntent.setType("text/plain");
-                    Intent shareIntent = Intent.createChooser(sendIntent, "Compartir enlace de pago");
-                    startActivity(shareIntent);
-                } else {
-                    Toast.makeText(this, "Nada que compartir aún", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        if (btnSaveQr != null) {
-            btnSaveQr.setOnClickListener(v -> 
-                Toast.makeText(this, "Código QR guardado en la galería (Simulado)", Toast.LENGTH_SHORT).show()
-            );
+    private void copyToClipboard(String label, String text) {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = ClipData.newPlainText(label, text);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(clip);
+            Toast.makeText(this, label + " copied to clipboard", Toast.LENGTH_SHORT).show();
         }
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        viewModel.startTokenRotation();
+    private void showQrDialog(String networkName, String address) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View view = getLayoutInflater().inflate(R.layout.dialog_qr_code, null);
+
+        TextView tvTitle = view.findViewById(R.id.tvQrTitle);
+        ImageView ivQr = view.findViewById(R.id.ivQrImage);
+        TextView tvAddress = view.findViewById(R.id.tvQrAddress);
+        MaterialButton btnCopy = view.findViewById(R.id.btnCopyAddressInDialog);
+
+        tvTitle.setText(networkName + " address");
+        tvAddress.setText(address);
+
+        // Generate QR code
+        Bitmap qrBitmap = qrGenerator.generateQrCode(address, 400);
+        ivQr.setImageBitmap(qrBitmap);
+
+        btnCopy.setOnClickListener(v -> {
+            copyToClipboard(networkName + " Address", address);
+            dialog.dismiss();
+        });
+
+        dialog.setContentView(view);
+        dialog.show();
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        viewModel.stopTokenRotation();
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
     }
 }
