@@ -1,16 +1,15 @@
 package com.wallet.wandroid.ui.send;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.EditText;
-import android.widget.ImageView;
+import android.view.View;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
-import com.wallet.wandroid.R;
+import com.wallet.wandroid.databinding.ActivitySendBinding;
 import com.wallet.wandroid.presentation.viewmodel.SendViewModel;
 import com.wallet.wandroid.util.BarcodeScannerManager;
 import dagger.hilt.android.AndroidEntryPoint;
@@ -18,48 +17,78 @@ import javax.inject.Inject;
 
 @AndroidEntryPoint
 public class SendActivity extends AppCompatActivity {
+    private ActivitySendBinding binding;
+    private SendViewModel viewModel;
+    private boolean isStepTwo = false;
 
     @Inject
     BarcodeScannerManager barcodeScannerManager;
 
-    private SendViewModel viewModel;
-    
-    private EditText etAmount;
-    private TextInputLayout tilAddress;
-    private TextInputEditText etAddress;
-    private TextInputEditText etNote;
-    private MaterialButton btnSend;
-    private MaterialButton btnScanQr;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_send);
+        binding = ActivitySendBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        // Bind views
-        ImageView btnBack = findViewById(R.id.btnBack);
-        btnSend = findViewById(R.id.btnSend);
-        btnScanQr = findViewById(R.id.btnScanQr);
-        etAmount = findViewById(R.id.etAmount);
-        tilAddress = findViewById(R.id.tilAddress);
-        etAddress = findViewById(R.id.etAddress);
-        etNote = findViewById(R.id.etNote);
-
-        // Initialize ViewModel
         viewModel = new ViewModelProvider(this).get(SendViewModel.class);
 
-        // Set up observers
+        binding.btnBack.setOnClickListener(v -> {
+            if (isStepTwo) {
+                // Return to step 1
+                isStepTwo = false;
+                binding.amountDetailsContainer.setVisibility(View.GONE);
+                binding.tvTitle.setText("Send to");
+                binding.btnAction.setText("Continue");
+            } else {
+                finish();
+            }
+        });
+
+        binding.btnPaste.setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null && clipboard.hasPrimaryClip()) {
+                ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
+                String pasteData = item.getText() != null ? item.getText().toString() : "";
+                binding.etAddress.setText(pasteData);
+                Toast.makeText(this, "Pasted from clipboard", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        binding.btnScanQr.setOnClickListener(v -> triggerQrScanner());
+
+        binding.btnAction.setOnClickListener(v -> {
+            if (!isStepTwo) {
+                String address = binding.etAddress.getText() != null ? binding.etAddress.getText().toString().trim() : "";
+                if (address.isEmpty()) {
+                    Toast.makeText(this, "Please enter recipient address or ENS", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // Transition to Step 2
+                isStepTwo = true;
+                binding.amountDetailsContainer.setVisibility(View.VISIBLE);
+                binding.tvTitle.setText("Enter amount");
+                binding.btnAction.setText("Send");
+            } else {
+                String address = binding.etAddress.getText() != null ? binding.etAddress.getText().toString().trim() : "";
+                String amount = binding.etAmount.getText() != null ? binding.etAmount.getText().toString().trim() : "";
+                String note = binding.etNote.getText() != null ? binding.etNote.getText().toString().trim() : "";
+                viewModel.prepareSend(address, amount, note);
+            }
+        });
+
+        setupObservers();
+    }
+
+    private void setupObservers() {
         viewModel.getRecipientToken().observe(this, token -> {
-            if (token != null && etAddress != null) {
-                etAddress.setText(token);
-                tilAddress.setError(null);
+            if (token != null) {
+                binding.etAddress.setText(token);
             }
         });
 
         viewModel.getValidationError().observe(this, error -> {
-            if (tilAddress != null) {
-                tilAddress.setError(error);
-            }
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
             }
@@ -69,39 +98,29 @@ public class SendActivity extends AppCompatActivity {
             if (resource != null) {
                 switch (resource.status) {
                     case LOADING:
-                        btnSend.setEnabled(false);
-                        btnSend.setText("PROCESANDO...");
+                        binding.progressBar.setVisibility(View.VISIBLE);
+                        binding.btnAction.setEnabled(false);
+                        binding.btnAction.setText("PROCESSING...");
                         break;
                     case SUCCESS:
-                        btnSend.setEnabled(true);
-                        btnSend.setText("CONFIRMAR ENVÍO");
+                        binding.progressBar.setVisibility(View.GONE);
+                        binding.btnAction.setEnabled(true);
+                        binding.btnAction.setText("Send");
                         Toast.makeText(this, "Transacción enviada con éxito!", Toast.LENGTH_LONG).show();
                         finish();
                         break;
                     case ERROR:
-                        btnSend.setEnabled(true);
-                        btnSend.setText("CONFIRMAR ENVÍO");
+                        binding.progressBar.setVisibility(View.GONE);
+                        binding.btnAction.setEnabled(true);
+                        binding.btnAction.setText("Send");
                         Toast.makeText(this, "Error: " + resource.message, Toast.LENGTH_LONG).show();
                         break;
                 }
             }
         });
-
-        // Click listeners
-        btnBack.setOnClickListener(v -> finish());
-
-        btnScanQr.setOnClickListener(v -> triggerQrScanner());
-
-        btnSend.setOnClickListener(v -> {
-            String address = etAddress.getText() != null ? etAddress.getText().toString().trim() : "";
-            String amount = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
-            String note = etNote.getText() != null ? etNote.getText().toString().trim() : "";
-            viewModel.prepareSend(address, amount, note);
-        });
     }
 
     private void triggerQrScanner() {
-        tilAddress.setError(null);
         barcodeScannerManager.startScan(this, "Escanea el código QR Safetix");
     }
 
@@ -118,9 +137,15 @@ public class SendActivity extends AppCompatActivity {
                 Toast.makeText(SendActivity.this, "Escaneo cancelado por el usuario", Toast.LENGTH_SHORT).show();
             }
         });
-        
+
         if (!handled) {
             super.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
     }
 }

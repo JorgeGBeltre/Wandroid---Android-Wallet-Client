@@ -1,245 +1,290 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fillViewport="true">
+    android:background="@drawable/bg_gradient_dark">
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Perfil"
-            android:textColor="@color/textPrimary"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp"/>
-
-        <!-- User Profile Header Card -->
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/surfaceLight"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp"
-            android:layout_marginBottom="32dp">
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:paddingBottom="80dp">
 
-            <LinearLayout
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Settings"
+                android:textColor="@color/white"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Profile Card -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp"
-                android:gravity="center">
+                android:layout_marginBottom="32dp"
+                app:cardCornerRadius="20dp">
 
-                <!-- Avatar Circle -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    app:cardCornerRadius="40dp"
-                    app:cardBackgroundColor="@color/accent"
-                    app:strokeWidth="0dp"
-                    android:layout_marginBottom="16dp">
-                    <ImageView
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="16dp"
+                    android:gravity="center_vertical">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/circle_icon_bg" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="16dp">
+
+                        <TextView
+                            android:id="@+id/tvUserName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="User Name"
+                            android:textColor="@color/white"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvUserEmail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="user@example.com"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="13sp"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Security Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Security"
+                android:textColor="@color/textSecondary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp"
+                android:layout_marginStart="4dp" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <!-- Recovery Phrase -->
+                    <LinearLayout
+                        android:id="@+id/btnRecoveryPhrase"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_partial_secure" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="Recovery phrase" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Passcode -->
+                    <LinearLayout
+                        android:id="@+id/btnPasscode"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_lock_lock" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="Passcode" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Two-factor authentication -->
+                    <LinearLayout
+                        android:id="@+id/btnTwoFactorAuth"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_menu_agenda" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="Two-factor authentication" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Biometrics / Face ID -->
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@drawable/ic_google"
-                        app:tint="@color/white"
-                        android:padding="20dp"
-                        android:contentDescription="Avatar"/>
-                </com.google.android.material.card.MaterialCardView>
+                        android:layout_height="56dp"
+                        android:paddingHorizontal="16dp">
+                        <ImageView
+                            android:id="@+id/ivBio"
+                            style="@style/SettingsOptionIcon"
+                            android:layout_centerVertical="true"
+                            android:src="@android:drawable/ic_menu_view" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:layout_toEndOf="@id/ivBio"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="16dp"
+                            android:text="Face ID / Biometrics" />
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switchBiometrics"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:checked="true"
+                            app:thumbTint="@color/accent"
+                            app:trackTint="@color/divider" />
+                    </RelativeLayout>
 
-                <TextView
-                    android:id="@+id/tvUserName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Usuario"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="22sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="4dp"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/tvUserEmail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="usuario@correo.com"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="14sp"/>
+            <!-- Account Details Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Account details"
+                android:textColor="@color/textSecondary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp"
+                android:layout_marginStart="4dp" />
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Settings Options Container -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Configuraciones"
-            android:textColor="@color/textSecondary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="12dp"
-            android:layout_marginStart="4dp"/>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/surfaceLight"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="8dp">
+                android:layout_marginBottom="32dp"
+                app:cardCornerRadius="20dp">
 
-                <!-- Personal Info Option (Mock) -->
                 <LinearLayout
-                    android:id="@+id/btnPersonalInfo"
                     android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:paddingHorizontal="16dp"
-                    android:clickable="true"
-                    android:focusable="true">
-                    
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@android:drawable/ic_menu_myplaces"
-                        app:tint="@color/accent"
-                        android:contentDescription="Personal Info Icon"/>
-                    
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Información Personal"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
-                    
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@android:drawable/ic_media_play"
-                        app:tint="@color/textMuted"
-                        android:rotation="0"
-                        android:contentDescription="Chevron"/>
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <!-- WalletConnect -->
+                    <LinearLayout
+                        android:id="@+id/btnWalletConnect"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_menu_compass" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="WalletConnect" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Kraken Connect -->
+                    <LinearLayout
+                        android:id="@+id/btnKrakenConnect"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_menu_directions" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="Kraken Connect" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- KYC Verification -->
+                    <LinearLayout
+                        android:id="@+id/btnVerifyKyc"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_menu_camera" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="KYC Verification" />
+                        <TextView
+                            android:id="@+id/tvKycStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Verified"
+                            android:textColor="@color/success"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:layout_marginEnd="8dp" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Developer settings -->
+                    <LinearLayout
+                        android:id="@+id/btnDeveloperSettings"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@android:drawable/ic_menu_manage" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="Developer settings" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/divider"
-                    android:layout_marginHorizontal="16dp"/>
+            <!-- Logout Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Log out"
+                android:textColor="@color/error"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/surfaceLight"
+                app:cornerRadius="16dp" />
 
-                <!-- KYC Verification Option (Functional) -->
-                <LinearLayout
-                    android:id="@+id/btnVerifyKyc"
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:paddingHorizontal="16dp"
-                    android:clickable="true"
-                    android:focusable="true">
-                    
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@android:drawable/ic_menu_camera"
-                        app:tint="@color/accent"
-                        android:contentDescription="KYC Icon"/>
-                    
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Verificación KYC"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Verificar"
-                        android:textColor="@color/white"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/circle_bg_light"
-                        android:backgroundTint="@color/accent"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:layout_marginEnd="8dp"/>
-                    
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@android:drawable/ic_media_play"
-                        app:tint="@color/textMuted"
-                        android:contentDescription="Chevron"/>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/divider"
-                    android:layout_marginHorizontal="16dp"/>
-
-                <!-- Logout Option (Functional) -->
-                <LinearLayout
-                    android:id="@+id/btnLogout"
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:paddingHorizontal="16dp"
-                    android:clickable="true"
-                    android:focusable="true">
-                    
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@android:drawable/ic_lock_power_off"
-                        app:tint="@color/error"
-                        android:contentDescription="Logout Icon"/>
-                    
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Cerrar Sesión"
-                        android:textColor="@color/error"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
-                    
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@android:drawable/ic_media_play"
-                        app:tint="@color/error"
-                        android:contentDescription="Chevron"/>
-                </LinearLayout>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-    </LinearLayout>
-</ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

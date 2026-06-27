@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import com.wallet.wandroid.ui.auth.LoginActivity;
+import com.wallet.wandroid.ui.auth.OnboardingActivity;
 import com.wallet.wandroid.ui.main.MainActivity;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
@@ -20,7 +21,12 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         Intent intent;
-        if (tokenManager.isLoggedIn()) {
+        android.content.SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+        boolean onboardingCompleted = prefs.getBoolean("onboarding_completed", false);
+
+        if (!onboardingCompleted) {
+            intent = new Intent(this, OnboardingActivity.class);
+        } else if (tokenManager.isLoggedIn()) {
             intent = new Intent(this, MainActivity.class);
         } else {
             intent = new Intent(this, LoginActivity.class);

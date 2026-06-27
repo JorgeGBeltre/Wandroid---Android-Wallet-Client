@@ -37,8 +37,10 @@ public class RegisterActivity extends AppCompatActivity {
                     case SUCCESS:
                         binding.progressBar.setVisibility(View.GONE);
                         Toast.makeText(this, "Registro exitoso", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(this, MainActivity.class));
-                        finishAffinity();
+                        Intent intent = new Intent(this, ConfirmEmailActivity.class);
+                        intent.putExtra("email", binding.etEmail.getText().toString().trim());
+                        startActivity(intent);
+                        finish();
                         break;
                     case ERROR:
                         binding.progressBar.setVisibility(View.GONE);

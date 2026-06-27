@@ -31,6 +31,10 @@
         </activity>
 
         <!-- Auth Flow -->
+        <activity android:name=".ui.auth.OnboardingActivity"
+            android:exported="false" />
+        <activity android:name=".ui.auth.ConfirmEmailActivity"
+            android:exported="false" />
         <activity android:name=".ui.auth.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -46,6 +50,20 @@
 
         <!-- Main Wallet App -->
         <activity android:name=".ui.main.MainActivity"
+            android:exported="false" />
+        <activity android:name=".ui.swap.SwapActivity"
+            android:exported="false" />
+        <activity android:name=".ui.walletconnect.WalletConnectActivity"
+            android:exported="false" />
+        <activity android:name=".ui.settings.RecoveryPhraseActivity"
+            android:exported="false" />
+        <activity android:name=".ui.settings.PasscodeActivity"
+            android:exported="false" />
+        <activity android:name=".ui.settings.TwoFactorAuthActivity"
+            android:exported="false" />
+        <activity android:name=".ui.settings.KrakenConnectActivity"
+            android:exported="false" />
+        <activity android:name=".ui.settings.DeveloperSettingsActivity"
             android:exported="false" />
 
         <!-- KYC Verification -->
