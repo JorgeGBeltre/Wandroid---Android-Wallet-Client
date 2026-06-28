@@ -3,24 +3,41 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_dark"
+    android:background="@drawable/bg_theme_window"
     android:fillViewport="true">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
+        android:layout_height="wrap_content">
 
-        <!-- Logo / App Icon -->
-        <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_marginTop="48dp"
-            android:layout_marginBottom="24dp"
-            android:src="@mipmap/ic_launcher_round"
-            android:contentDescription="Logo" />
+        <!-- Top Glow Overlay -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="350dp"
+            android:background="@drawable/bg_glow_overlay"
+            android:layout_alignParentTop="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="24dp"
+            android:layout_alignParentTop="true">
+
+            <!-- Logo / App Icon (Mockup style logo box) -->
+            <FrameLayout
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/logo_premium_bg">
+                <View
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/logo_center_square" />
+            </FrameLayout>
 
         <!-- App Name -->
         <TextView
@@ -48,7 +65,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxBackgroundColor="@color/inputBackground"
             app:boxStrokeColor="@color/accent"
             app:hintTextColor="@color/accent"
             app:boxCornerRadiusTopStart="16dp"
@@ -73,7 +90,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxBackgroundColor="@color/inputBackground"
             app:boxStrokeColor="@color/accent"
             app:hintTextColor="@color/accent"
             app:boxCornerRadiusTopStart="16dp"
@@ -190,5 +207,7 @@
                 android:padding="4dp"/>
         </LinearLayout>
 
-    </LinearLayout>
+        </LinearLayout>
+
+    </RelativeLayout>
 </ScrollView>

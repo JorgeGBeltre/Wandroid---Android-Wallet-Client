@@ -10,9 +10,10 @@
     app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutCardBackground"
         android:layout_width="match_parent"
         android:layout_height="200dp"
-        android:background="@drawable/card_gradient_bg"
+        android:background="@drawable/card_gradient_purple"
         android:padding="24dp">
 
         <!-- Top Left: Card Brand Category (Visa, MasterCard, etc.) -->

@@ -137,18 +137,18 @@ public class OnboardingActivity extends AppCompatActivity {
             int position = getArguments() != null ? getArguments().getInt("position") : 0;
             switch (position) {
                 case 0:
-                    binding.tvTitle.setText("Safe and Secure\nCryptocurrency wallet");
-                    binding.tvSubtitle.setText("Secure way of sending and receiving\ncryptocurrency");
+                    binding.tvTitle.setText("Your keys, your crypto");
+                    binding.tvSubtitle.setText("Self-custodial storage secured by hardware-grade encryption. Only you ever hold the keys.");
                     binding.ivGraphic.setImageResource(R.drawable.ic_onboarding_safe);
                     break;
                 case 1:
-                    binding.tvTitle.setText("Transfer your assets\neasily");
-                    binding.tvSubtitle.setText("Save your cryptocurrency instantly to your\nwallet!");
+                    binding.tvTitle.setText("Send & receive in seconds");
+                    binding.tvSubtitle.setText("Move crypto and fiat across chains instantly — with addresses you can actually read.");
                     binding.ivGraphic.setImageResource(R.drawable.ic_onboarding_transfer);
                     break;
                 case 2:
-                    binding.tvTitle.setText("Grow and swap your\ncrypto assets");
-                    binding.tvSubtitle.setText("Grow and swap your crypto assets\neffortlessly with the user-friendly features.");
+                    binding.tvTitle.setText("Put your assets to work");
+                    binding.tvSubtitle.setText("Earn yield with vetted DeFi protocols. Staking, lending and more, all in one place.");
                     binding.ivGraphic.setImageResource(R.drawable.ic_onboarding_grow);
                     break;
             }

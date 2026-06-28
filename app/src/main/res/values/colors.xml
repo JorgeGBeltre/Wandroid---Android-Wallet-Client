@@ -4,6 +4,7 @@
     <color name="background">#0F0C20</color>
     <color name="surface">#1A1633</color>
     <color name="surfaceLight">#26214B</color>
+    <color name="inputBackground">#221D40</color>
     <color name="accent">#6C54FF</color>
     <color name="accentDark">#4C39C9</color>
     <color name="accentGlow">#226C54FF</color>
