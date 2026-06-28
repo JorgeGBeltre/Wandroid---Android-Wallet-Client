@@ -15,7 +15,7 @@
         <!-- Text color for status bar to ensure contrast (dark theme = light text) -->
         <item name="android:windowLightStatusBar">false</item>
         
-        <item name="android:windowBackground">@drawable/bg_gradient_dark</item>
+        <item name="android:windowBackground">@drawable/bg_theme_window</item>
         
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/textPrimary</item>
@@ -29,7 +29,7 @@
     </style>
 
     <style name="Widget.App.Button" parent="Widget.MaterialComponents.Button">
-        <item name="cornerRadius">24dp</item>
+        <item name="cornerRadius">18dp</item>
         <item name="backgroundTint">@color/accent</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:insetTop">0dp</item>

@@ -39,7 +39,7 @@ public class CardsAdapter extends RecyclerView.Adapter<CardsAdapter.CardViewHold
     @Override
     public void onBindViewHolder(@NonNull CardViewHolder holder, int position) {
         Card card = cards.get(position);
-        holder.bind(card, listener);
+        holder.bind(card, listener, position);
     }
 
     @Override
@@ -52,6 +52,7 @@ public class CardsAdapter extends RecyclerView.Adapter<CardsAdapter.CardViewHold
         private final TextView tvCardNumber;
         private final TextView tvCardCategory;
         private final TextView tvCardExpiry;
+        private final View layoutCardBackground;
 
         public CardViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -59,9 +60,10 @@ public class CardsAdapter extends RecyclerView.Adapter<CardsAdapter.CardViewHold
             tvCardNumber = itemView.findViewById(R.id.tvCardNumber);
             tvCardCategory = itemView.findViewById(R.id.tvCardCategory);
             tvCardExpiry = itemView.findViewById(R.id.tvCardExpiry);
+            layoutCardBackground = itemView.findViewById(R.id.layoutCardBackground);
         }
 
-        public void bind(Card card, OnCardClickListener listener) {
+        public void bind(Card card, OnCardClickListener listener, int position) {
             tvCardName.setText(card.getCardholderName() != null ? card.getCardholderName().toUpperCase() : "");
             tvCardNumber.setText(card.getMaskedNumber());
             if (tvCardCategory != null) {
@@ -71,6 +73,17 @@ public class CardsAdapter extends RecyclerView.Adapter<CardsAdapter.CardViewHold
                 String exp = (card.getExpirationMonth() != null ? card.getExpirationMonth() : "MM") 
                         + "/" + (card.getExpirationYear() != null ? card.getExpirationYear() : "YY");
                 tvCardExpiry.setText(exp);
+            }
+            if (layoutCardBackground != null) {
+                int bgRes;
+                if (position % 3 == 0) {
+                    bgRes = R.drawable.card_gradient_purple;
+                } else if (position % 3 == 1) {
+                    bgRes = R.drawable.card_gradient_dark;
+                } else {
+                    bgRes = R.drawable.card_gradient_magenta;
+                }
+                layoutCardBackground.setBackgroundResource(bgRes);
             }
             itemView.setOnClickListener(v -> listener.onCardClick(card));
         }
