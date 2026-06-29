@@ -17,8 +17,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
+import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.FragmentHomeBinding;
+import com.wallet.wandroid.domain.model.AssetBalance;
 import com.wallet.wandroid.domain.model.Wallet;
+import com.wallet.wandroid.domain.model.WalletBalance;
 import com.wallet.wandroid.presentation.viewmodel.HomeViewModel;
 import com.wallet.wandroid.ui.receive.ReceiveActivity;
 import com.wallet.wandroid.ui.send.SendActivity;
@@ -70,7 +73,7 @@ public class HomeFragment extends Fragment {
 
         setupObservers();
         viewModel.loadWallets(false);
-        renderAssetsList();
+        viewModel.loadBalance();
     }
 
     private void setupObservers() {
@@ -91,27 +94,32 @@ public class HomeFragment extends Fragment {
                 }
             }
         });
+
+        viewModel.getBalanceState().observe(getViewLifecycleOwner(), resource -> {
+            if (resource != null && resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                bindBalance(resource.data);
+            }
+        });
     }
 
     private void bindWallets(List<Wallet> wallets) {
         if (wallets != null && !wallets.isEmpty()) {
-            Wallet primary = wallets.get(0);
-            binding.tvBalance.setText(String.format("%.2f USD", primary.getBalance() * 3200)); // scale to simulated USD
-            binding.tvWalletName.setText(primary.getWalletName());
+            binding.tvWalletName.setText(wallets.get(0).getWalletName());
         }
     }
 
-    private void renderAssetsList() {
+    private void bindBalance(WalletBalance balance) {
+        binding.tvBalance.setText(String.format("%.2f USD", balance.getTotalUsd()));
+        renderAssets(balance.getAssets());
+    }
+
+    private void renderAssets(List<AssetBalance> assets) {
         LinearLayout assetsContainer = binding.assetsContainer;
         assetsContainer.removeAllViews();
-
-        String[] names = {"Avalanche", "Bitcoin", "Dogecoin", "Ethereum", "Polygon", "Solana"};
-        String[] tickers = {"AVAX", "BTC", "DOGE", "ETH", "POL", "SOL"};
-        String[] changes = {"+5.73%", "+0.64%", "+1.28%", "+0.63%", "-0.87%", "+6.08%"};
-        boolean[] isPositive = {true, true, true, true, false, true};
+        if (assets == null) return;
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (int i = 0; i < names.length; i++) {
+        for (AssetBalance asset : assets) {
             View itemView = inflater.inflate(R.layout.item_asset, assetsContainer, false);
 
             ImageView ivIcon = itemView.findViewById(R.id.ivAssetIcon);
@@ -120,18 +128,22 @@ public class HomeFragment extends Fragment {
             TextView tvBalanceUsd = itemView.findViewById(R.id.tvAssetBalanceUsd);
             TextView tvBalanceTokens = itemView.findViewById(R.id.tvAssetBalanceTokens);
 
-            tvName.setText(names[i]);
-            tvChange.setText(changes[i]);
-            tvChange.setTextColor(getResources().getColor(isPositive[i] ? R.color.success : R.color.error));
-            tvBalanceUsd.setText("$0.00");
-            tvBalanceTokens.setText("0 " + tickers[i]);
+            tvName.setText(asset.getName());
+            tvChange.setText(asset.getSymbol());
+            tvChange.setTextColor(getResources().getColor(R.color.textSecondary));
+            tvBalanceUsd.setText(String.format("$%.2f", asset.getUsdValue()));
+            tvBalanceTokens.setText(String.format("%s %s", trimAmount(asset.getBalance()), asset.getSymbol()));
 
-            // Set system indicators as mock icons
             ivIcon.setImageResource(android.R.drawable.ic_menu_compass);
             ivIcon.setColorFilter(getResources().getColor(R.color.white));
 
             assetsContainer.addView(itemView);
         }
+    }
+
+    private String trimAmount(double value) {
+        // Show up to 6 decimals without trailing zeros (crypto-friendly).
+        return new java.math.BigDecimal(String.valueOf(value)).stripTrailingZeros().toPlainString();
     }
 
     private void showWalletSelectorDialog() {
