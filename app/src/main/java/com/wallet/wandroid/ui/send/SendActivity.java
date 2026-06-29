@@ -7,11 +7,13 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivitySendBinding;
 import com.wallet.wandroid.presentation.viewmodel.SendViewModel;
 import com.wallet.wandroid.util.BarcodeScannerManager;
@@ -24,6 +26,12 @@ public class SendActivity extends AppCompatActivity {
     private SendViewModel viewModel;
     private boolean isStepTwo = false;
 
+    // Display labels shown in the picker, parallel to the backend network codes below.
+    private static final String[] NETWORK_LABELS =
+            {"Solana (Devnet)", "Ethereum (Sepolia)", "Bitcoin (Testnet)"};
+    private static final String[] NETWORK_CODES =
+            {"SOL_DEVNET", "ETH_SEPOLIA", "BTC_TESTNET"};
+
     @Inject
     BarcodeScannerManager barcodeScannerManager;
 
@@ -34,6 +42,12 @@ public class SendActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         viewModel = new ViewModelProvider(this).get(SendViewModel.class);
+
+        // Network picker (the sender chooses which chain to transfer on).
+        ArrayAdapter<String> networkAdapter =
+                new ArrayAdapter<>(this, R.layout.item_spinner_network, NETWORK_LABELS);
+        networkAdapter.setDropDownViewResource(R.layout.item_spinner_network);
+        binding.spinnerNetwork.setAdapter(networkAdapter);
 
         binding.btnBack.setOnClickListener(v -> {
             if (isStepTwo) {
@@ -77,6 +91,11 @@ public class SendActivity extends AppCompatActivity {
                 String address = binding.etAddress.getText() != null ? binding.etAddress.getText().toString().trim() : "";
                 String amount = binding.etAmount.getText() != null ? binding.etAmount.getText().toString().trim() : "";
                 String note = binding.etNote.getText() != null ? binding.etNote.getText().toString().trim() : "";
+
+                int pos = binding.spinnerNetwork.getSelectedItemPosition();
+                if (pos >= 0 && pos < NETWORK_CODES.length) {
+                    viewModel.setNetwork(NETWORK_CODES[pos]);
+                }
                 viewModel.prepareSend(address, amount, note);
             }
         });
