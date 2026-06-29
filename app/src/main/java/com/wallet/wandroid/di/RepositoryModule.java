@@ -8,6 +8,8 @@ import com.wallet.wandroid.data.remote.CardRemoteDataSource;
 import com.wallet.wandroid.data.remote.CardRemoteDataSourceImpl;
 import com.wallet.wandroid.data.remote.RetRemoteDataSource;
 import com.wallet.wandroid.data.remote.RetRemoteDataSourceImpl;
+import com.wallet.wandroid.data.remote.TransactionRemoteDataSource;
+import com.wallet.wandroid.data.remote.TransactionRemoteDataSourceImpl;
 import com.wallet.wandroid.data.repository.AuthRepositoryImpl;
 import com.wallet.wandroid.data.repository.CardRepositoryImpl;
 import com.wallet.wandroid.data.repository.TransactionRepositoryImpl;
@@ -41,6 +43,10 @@ public abstract class RepositoryModule {
     @Binds
     @Singleton
     public abstract RetRemoteDataSource bindRetRemoteDataSource(RetRemoteDataSourceImpl impl);
+
+    @Binds
+    @Singleton
+    public abstract TransactionRemoteDataSource bindTransactionRemoteDataSource(TransactionRemoteDataSourceImpl impl);
 
     @Binds
     @Singleton

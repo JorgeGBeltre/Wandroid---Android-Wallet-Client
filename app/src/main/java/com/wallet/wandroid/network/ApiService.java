@@ -33,6 +33,14 @@ public interface ApiService {
     @GET("api/v1/wallet")
     Call<ApiResponse<List<WalletDto>>> getWallets();
 
+    /** Aggregated balances (total USD + per-asset) computed by the backend from on-chain reads. */
+    @GET("api/v1/wallet/balance")
+    Call<ApiResponse<WalletBalanceResponse>> getBalance();
+
+    /** Crypto transaction history for the authenticated user. */
+    @GET("api/v1/wallet/transactions")
+    Call<ApiResponse<List<TransactionDto>>> getTransactions();
+
     // ========== SAFETIX RET (P2P transfer) ==========
 
     /** Receiver publishes its current rotating Entry Token (RET) — called on every 30s rotation. */

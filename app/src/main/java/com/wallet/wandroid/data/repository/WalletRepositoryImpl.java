@@ -2,11 +2,16 @@ package com.wallet.wandroid.data.repository;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.data.local.WalletDao;
 import com.wallet.wandroid.data.local.WalletEntity;
+import com.wallet.wandroid.domain.model.AssetBalance;
 import com.wallet.wandroid.domain.model.Wallet;
+import com.wallet.wandroid.domain.model.WalletBalance;
 import com.wallet.wandroid.domain.repository.WalletRepository;
+import com.wallet.wandroid.network.AssetBalanceDto;
+import com.wallet.wandroid.network.WalletBalanceResponse;
 import com.wallet.wandroid.network.WalletDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
@@ -75,6 +80,55 @@ public class WalletRepositoryImpl implements WalletRepository {
         }
 
         return result;
+    }
+
+    @Override
+    public LiveData<Resource<WalletBalance>> getBalance() {
+        // Demo mode has no real session — synthesize balances from the demo wallets.
+        if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<WalletBalance>> demo = new MutableLiveData<>();
+            List<AssetBalance> assets = new ArrayList<>();
+            double total = 0;
+            for (WalletDto w : DemoData.wallets()) {
+                assets.add(new AssetBalance(w.blockchainNetwork, w.walletName, w.balance, w.balance));
+                total += w.balance;
+            }
+            demo.setValue(Resource.success(new WalletBalance(total, assets)));
+            return demo;
+        }
+
+        MediatorLiveData<Resource<WalletBalance>> result = new MediatorLiveData<>();
+        result.setValue(Resource.loading());
+
+        LiveData<Resource<WalletBalanceResponse>> remote = remoteDataSource.getBalance();
+        result.addSource(remote, res -> {
+            if (res == null) return;
+            switch (res.status) {
+                case SUCCESS:
+                    result.setValue(Resource.success(mapBalance(res.data)));
+                    result.removeSource(remote);
+                    break;
+                case ERROR:
+                    result.setValue(Resource.error(res.message, res.exception));
+                    result.removeSource(remote);
+                    break;
+                default:
+                    break;
+            }
+        });
+
+        return result;
+    }
+
+    private WalletBalance mapBalance(WalletBalanceResponse dto) {
+        List<AssetBalance> assets = new ArrayList<>();
+        double total = dto != null ? dto.totalUsdValue : 0;
+        if (dto != null && dto.assets != null) {
+            for (AssetBalanceDto a : dto.assets) {
+                assets.add(new AssetBalance(a.symbol, a.name, a.balance, a.usdValue));
+            }
+        }
+        return new WalletBalance(total, assets);
     }
 
     private List<Wallet> mapEntities(List<WalletEntity> entities) {

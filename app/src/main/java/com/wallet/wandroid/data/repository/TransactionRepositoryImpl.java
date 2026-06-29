@@ -5,8 +5,10 @@ import androidx.lifecycle.MediatorLiveData;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.data.local.TransactionDao;
 import com.wallet.wandroid.data.local.TransactionEntity;
+import com.wallet.wandroid.data.remote.TransactionRemoteDataSource;
 import com.wallet.wandroid.domain.model.Transaction;
 import com.wallet.wandroid.domain.repository.TransactionRepository;
+import com.wallet.wandroid.network.TransactionDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
 import java.util.ArrayList;
@@ -17,12 +19,15 @@ import javax.inject.Singleton;
 
 @Singleton
 public class TransactionRepositoryImpl implements TransactionRepository {
+    private final TransactionRemoteDataSource remoteDataSource;
     private final TransactionDao transactionDao;
     private final TokenManager tokenManager;
     private final Executor executor;
 
     @Inject
-    public TransactionRepositoryImpl(TransactionDao transactionDao, TokenManager tokenManager, Executor executor) {
+    public TransactionRepositoryImpl(TransactionRemoteDataSource remoteDataSource, TransactionDao transactionDao,
+                                     TokenManager tokenManager, Executor executor) {
+        this.remoteDataSource = remoteDataSource;
         this.transactionDao = transactionDao;
         this.tokenManager = tokenManager;
         this.executor = executor;
@@ -50,7 +55,57 @@ public class TransactionRepositoryImpl implements TransactionRepository {
             }
         });
 
+        if (!tokenManager.isDemoMode() && (forceRefresh || dbSource.getValue() == null || dbSource.getValue().isEmpty())) {
+            LiveData<Resource<List<TransactionDto>>> remoteSource = remoteDataSource.getTransactions();
+            result.addSource(remoteSource, resource -> {
+                if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                    executor.execute(() -> {
+                        List<TransactionEntity> entities = new ArrayList<>();
+                        for (TransactionDto dto : resource.data) {
+                            entities.add(mapDtoToEntity(dto));
+                        }
+                        transactionDao.deleteAll();
+                        transactionDao.insertAll(entities);
+                    });
+                } else if (resource.status == Resource.Status.ERROR) {
+                    List<TransactionEntity> currentVal = dbSource.getValue();
+                    if (currentVal == null || currentVal.isEmpty()) {
+                        result.setValue(Resource.error(resource.message, null));
+                    }
+                }
+            });
+        }
+
         return result;
+    }
+
+    private TransactionEntity mapDtoToEntity(TransactionDto dto) {
+        String symbol = symbolFor(dto.blockchainNetwork);
+        // History currently returns the user's outgoing transfers only.
+        String title = "Enviado " + symbol;
+        String subtitle = shortAddress(dto.toAddress) + " · " + (dto.status != null ? dto.status : "");
+        String amount = "-" + trimAmount(dto.amount) + " " + symbol;
+        return new TransactionEntity(dto.id, title, subtitle, amount, false, 0L);
+    }
+
+    private String symbolFor(String network) {
+        if (network == null) return "";
+        switch (network) {
+            case "SOL_DEVNET": return "SOL";
+            case "ETH_SEPOLIA": return "ETH";
+            case "BTC_TESTNET": return "BTC";
+            default: return network;
+        }
+    }
+
+    private String shortAddress(String address) {
+        if (address == null) return "";
+        if (address.length() <= 12) return address;
+        return address.substring(0, 6) + "…" + address.substring(address.length() - 4);
+    }
+
+    private String trimAmount(double value) {
+        return new java.math.BigDecimal(String.valueOf(value)).stripTrailingZeros().toPlainString();
     }
 
     private List<Transaction> mapEntities(List<TransactionEntity> entities) {
