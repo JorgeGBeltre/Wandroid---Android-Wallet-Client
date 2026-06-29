@@ -16,24 +16,30 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp"
             android:paddingBottom="80dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Settings"
+                android:text="Ajustes"
                 android:textColor="@color/white"
                 android:textSize="28sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="24dp" />
+                android:letterSpacing="-0.02"
+                android:layout_marginBottom="20dp" />
 
             <!-- Profile Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp"
-                app:cardCornerRadius="20dp">
+                android:layout_marginBottom="26dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -43,8 +49,8 @@
                     android:gravity="center_vertical">
 
                     <View
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/circle_icon_bg" />
 
                     <LinearLayout
@@ -52,7 +58,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:layout_marginStart="14dp">
 
                         <TextView
                             android:id="@+id/tvUserName"
@@ -60,7 +66,7 @@
                             android:layout_height="wrap_content"
                             android:text="User Name"
                             android:textColor="@color/white"
-                            android:textSize="16sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -72,6 +78,32 @@
                             android:textSize="13sp"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
+
+                    <!-- Verified badge -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/pill_positive_translucent"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp">
+
+                        <ImageView
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:layout_marginEnd="5dp"
+                            android:src="@android:drawable/checkbox_on_background"
+                            app:tint="@color/success" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Verificado"
+                            android:textColor="@color/success"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -79,18 +111,23 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Security"
-                android:textColor="@color/textSecondary"
-                android:textSize="14sp"
+                android:text="SEGURIDAD"
+                android:textColor="@color/textMuted"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="12dp"
+                android:letterSpacing="0.06"
+                android:layout_marginBottom="11dp"
                 android:layout_marginStart="4dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="20dp">
+                app:cardBackgroundColor="@color/surface"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -176,22 +213,27 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Account Details Section -->
+            <!-- Account Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Account details"
-                android:textColor="@color/textSecondary"
-                android:textSize="14sp"
+                android:text="CUENTA"
+                android:textColor="@color/textMuted"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="12dp"
+                android:letterSpacing="0.06"
+                android:layout_marginBottom="11dp"
                 android:layout_marginStart="4dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp"
-                app:cardCornerRadius="20dp">
+                android:layout_marginBottom="24dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -215,16 +257,17 @@
 
                     <View style="@style/SettingsDivider" />
 
-                    <!-- Kraken Connect -->
+                    <!-- PayPal Connect -->
                     <LinearLayout
-                        android:id="@+id/btnKrakenConnect"
+                        android:id="@+id/btnPaypalConnect"
                         style="@style/SettingsOptionRow">
                         <ImageView
                             style="@style/SettingsOptionIcon"
-                            android:src="@android:drawable/ic_menu_directions" />
+                            android:src="@android:drawable/ic_menu_add"
+                            app:tint="@color/accent" />
                         <TextView
                             style="@style/SettingsOptionText"
-                            android:text="Kraken Connect" />
+                            android:text="Recargar con PayPal" />
                         <ImageView
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
@@ -278,13 +321,17 @@
                 android:id="@+id/btnLogout"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:text="Log out"
+                android:layout_height="54dp"
+                android:text="Cerrar sesión"
                 android:textColor="@color/error"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
-                android:backgroundTint="@color/surfaceLight"
-                app:cornerRadius="16dp" />
+                android:textAllCaps="false"
+                android:backgroundTint="@color/surface"
+                app:cornerRadius="16dp"
+                app:icon="@android:drawable/ic_lock_power_off"
+                app:iconTint="@color/error"
+                app:iconGravity="textStart" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

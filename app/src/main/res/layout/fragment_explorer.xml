@@ -14,44 +14,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingTop="10dp"
             android:paddingBottom="80dp">
 
-            <!-- Top Header -->
+            <!-- Top Header: Title + Settings circle button -->
             <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center_vertical">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="@drawable/circle_icon_bg" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="Wallet 01"
-                        android:textColor="@color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_marginStart="4dp"
-                        android:src="@android:drawable/arrow_down_float"
-                        app:tint="@color/white" />
-                </LinearLayout>
+                    android:text="Descubrir"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="-0.02" />
 
                 <ImageView
                     android:id="@+id/btnSettings"
@@ -59,82 +43,94 @@
                     android:layout_height="40dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:padding="8dp"
+                    android:background="@drawable/circle_icon_bg"
+                    android:padding="10dp"
                     android:src="@android:drawable/ic_menu_preferences"
                     app:tint="@color/white" />
             </RelativeLayout>
 
             <!-- Search Bar -->
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="16dp">
+                android:layout_marginBottom="18dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_amount_chip"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="13dp">
 
-                <RelativeLayout
+                <ImageView
+                    android:id="@+id/ivSearchIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@android:drawable/ic_menu_search"
+                    app:tint="@color/textMuted" />
+
+                <EditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="12dp">
-
-                    <ImageView
-                        android:id="@+id/ivSearchIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:src="@android:drawable/ic_menu_search"
-                        app:tint="@color/textSecondary" />
-
-                    <EditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_toEndOf="@id/ivSearchIcon"
-                        android:layout_centerVertical="true"
-                        android:layout_marginStart="12dp"
-                        android:background="@android:color/transparent"
-                        android:hint="Search onchain"
-                        android:textColor="@color/white"
-                        android:textColorHint="@color/textMuted"
-                        android:textSize="15sp" />
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
+                    android:layout_marginStart="11dp"
+                    android:background="@android:color/transparent"
+                    android:hint="Buscar dapps, tokens, ENS…"
+                    android:textColor="@color/white"
+                    android:textColorHint="@color/textMuted"
+                    android:textSize="15sp"
+                    android:inputType="text" />
+            </LinearLayout>
 
             <!-- Featured Banner Card (ENS Name) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="20dp"
-                app:cardCornerRadius="20dp">
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/card_gradient_bg"
+                    android:background="@drawable/card_gradient_magenta"
                     android:orientation="vertical"
                     android:padding="24dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Register your ENS\nname"
+                        android:text="Registra tu\nnombre ENS"
                         android:textColor="@color/white"
                         android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:lineSpacingMultiplier="1.1" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Un nombre legible para tu wallet"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnGetEns"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Get your name"
+                        android:minHeight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="9dp"
+                        android:text="Obtén tu nombre"
                         android:textColor="@color/white"
-                        android:backgroundTint="@color/surfaceLight"
-                        app:cornerRadius="12dp"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:textAllCaps="false"
+                        android:backgroundTint="#29FFFFFF"
+                        app:cornerRadius="11dp"
+                        app:elevation="0dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -142,29 +138,28 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Earn yield with DeFi"
+                android:text="Gana rendimiento con DeFi"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="24dp" />
+                android:layout_marginHorizontal="20dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Participate in Decentralized Finance"
+                android:text="Pon a trabajar tus activos"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="14dp" />
 
             <!-- Horizontal Yield List -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
-                android:paddingStart="20dp"
+                android:paddingHorizontal="20dp"
                 android:clipToPadding="false">
 
                 <LinearLayout
@@ -173,115 +168,138 @@
                     android:orientation="horizontal">
 
                     <!-- Yield Item 1 -->
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="140dp"
+                    <LinearLayout
+                        android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
-                        app:cardCornerRadius="16dp">
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_amount_chip"
+                        android:padding="16dp">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <View
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:background="@drawable/circle_accent_translucent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="WETH"
-                                android:textColor="@color/white"
-                                android:textStyle="bold"
-                                android:textSize="15sp" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Veda"
-                                android:textColor="@color/textSecondary"
-                                android:textSize="12sp"
-                                android:layout_marginTop="2dp" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="3.79% APY"
-                                android:textColor="@color/success"
-                                android:textStyle="bold"
-                                android:textSize="14sp"
-                                android:layout_marginTop="12dp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                            android:text="WETH"
+                            android:textColor="@color/white"
+                            android:textStyle="bold"
+                            android:textSize="15sp"
+                            android:layout_marginTop="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Veda"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:layout_marginTop="2dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="3.79%"
+                            android:textColor="@color/success"
+                            android:textStyle="bold"
+                            android:textSize="18sp"
+                            android:layout_marginTop="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="APY"
+                            android:textColor="@color/textMuted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <!-- Yield Item 2 -->
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="140dp"
+                    <LinearLayout
+                        android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
-                        app:cardCornerRadius="16dp">
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_amount_chip"
+                        android:padding="16dp">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <View
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:background="@drawable/circle_accent_translucent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="APX"
-                                android:textColor="@color/white"
-                                android:textStyle="bold"
-                                android:textSize="15sp" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Decentralized"
-                                android:textColor="@color/textSecondary"
-                                android:textSize="12sp"
-                                android:layout_marginTop="2dp" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="14.88% APY"
-                                android:textColor="@color/success"
-                                android:textStyle="bold"
-                                android:textSize="14sp"
-                                android:layout_marginTop="12dp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                            android:text="APX"
+                            android:textColor="@color/white"
+                            android:textStyle="bold"
+                            android:textSize="15sp"
+                            android:layout_marginTop="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Decentralized"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:layout_marginTop="2dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="14.88%"
+                            android:textColor="@color/success"
+                            android:textStyle="bold"
+                            android:textSize="18sp"
+                            android:layout_marginTop="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="APY"
+                            android:textColor="@color/textMuted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <!-- Yield Item 3 -->
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="140dp"
+                    <LinearLayout
+                        android:layout_width="152dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="20dp"
-                        app:cardCornerRadius="16dp">
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_amount_chip"
+                        android:padding="16dp">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <View
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:background="@drawable/circle_accent_translucent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="RLUSD"
-                                android:textColor="@color/white"
-                                android:textStyle="bold"
-                                android:textSize="15sp" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Ripple Labs"
-                                android:textColor="@color/textSecondary"
-                                android:textSize="12sp"
-                                android:layout_marginTop="2dp" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="4.89% APY"
-                                android:textColor="@color/success"
-                                android:textStyle="bold"
-                                android:textSize="14sp"
-                                android:layout_marginTop="12dp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                            android:text="RLUSD"
+                            android:textColor="@color/white"
+                            android:textStyle="bold"
+                            android:textSize="15sp"
+                            android:layout_marginTop="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ripple Labs"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:layout_marginTop="2dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="4.89%"
+                            android:textColor="@color/success"
+                            android:textStyle="bold"
+                            android:textSize="18sp"
+                            android:layout_marginTop="12dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="APY"
+                            android:textColor="@color/textMuted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </HorizontalScrollView>
 
@@ -289,11 +307,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Staking Apps"
+                android:text="Apps de staking"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:layout_marginHorizontal="24dp"
+                android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="12dp" />
 
@@ -301,40 +319,51 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                app:cardCornerRadius="16dp">
+                android:layout_marginBottom="8dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:id="@+id/stakingContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="8dp" />
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp" />
             </com.google.android.material.card.MaterialCardView>
 
             <!-- NFT Apps Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="NFT Apps"
+                android:text="Apps de NFT"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="18dp"
                 android:layout_marginBottom="12dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                app:cardCornerRadius="16dp">
+                app:cardBackgroundColor="@color/surface"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:id="@+id/nftContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="8dp" />
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp" />
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>

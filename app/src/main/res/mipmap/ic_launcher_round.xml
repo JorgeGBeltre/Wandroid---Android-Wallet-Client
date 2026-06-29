@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/splash_background"/>
-    <foreground>
-        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#7C3AED" android:pathData="M31,31h46v46h-46z"/>
-        </vector>
-    </foreground>
+    <foreground android:drawable="@drawable/ic_launcher_foreground"/>
 </adaptive-icon>

@@ -18,15 +18,17 @@ public class CardEntity {
     public String cardType;
     public String cardCategory;
     public boolean isDefault;
+    public String cardSkin;
 
     public CardEntity() {
         this.id = "";
+        this.cardSkin = "purple";
     }
 
     @Ignore
     public CardEntity(@NonNull String id, String cardholderName, String last4Digits, String maskedNumber,
                       String expirationMonth, String expirationYear, String cardType,
-                      String cardCategory, boolean isDefault) {
+                      String cardCategory, boolean isDefault, String cardSkin) {
         this.id = id;
         this.cardholderName = cardholderName;
         this.last4Digits = last4Digits;
@@ -36,5 +38,6 @@ public class CardEntity {
         this.cardType = cardType;
         this.cardCategory = cardCategory;
         this.isDefault = isDefault;
+        this.cardSkin = cardSkin != null ? cardSkin : "purple";
     }
 }

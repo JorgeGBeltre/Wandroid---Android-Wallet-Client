@@ -60,7 +60,7 @@
             android:exported="false" />
         <activity android:name=".ui.settings.TwoFactorAuthActivity"
             android:exported="false" />
-        <activity android:name=".ui.settings.KrakenConnectActivity"
+        <activity android:name=".ui.paypal.PayPalActivity"
             android:exported="false" />
         <activity android:name=".ui.settings.DeveloperSettingsActivity"
             android:exported="false" />

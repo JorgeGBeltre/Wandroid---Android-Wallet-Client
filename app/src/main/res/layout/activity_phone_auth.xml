@@ -11,40 +11,56 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:padding="24dp">
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
-        <!-- Logo / App Icon (Mockup style logo box) -->
+        <!-- Back button -->
+        <ImageButton
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start"
+            android:background="@drawable/circle_icon_bg"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_left_back"
+            android:contentDescription="Volver" />
+
+        <!-- Accent icon circle -->
         <FrameLayout
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:layout_marginTop="48dp"
-            android:layout_marginBottom="20dp"
-            android:background="@drawable/logo_premium_bg">
-            <View
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+            android:layout_width="74dp"
+            android:layout_height="74dp"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="22dp"
+            android:background="@drawable/circle_accent_translucent">
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:layout_gravity="center"
-                android:background="@drawable/logo_center_square" />
+                android:src="@drawable/ic_phone_call"
+                app:tint="@color/accent"
+                android:contentDescription="@null" />
         </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ingresar con Teléfono"
-            android:textSize="28sp"
+            android:textSize="27sp"
             android:textStyle="bold"
             android:textColor="@color/textPrimary"
-            android:letterSpacing="-0.01"
-            android:layout_marginBottom="8dp"/>
+            android:letterSpacing="-0.02" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Te enviaremos un SMS para verificar tu número"
-            android:textSize="16sp"
+            android:text="Te enviaremos un código por SMS para verificar tu número."
+            android:textSize="15sp"
+            android:lineSpacingMultiplier="1.4"
             android:textColor="@color/textSecondary"
             android:gravity="center"
-            android:layout_marginBottom="48dp"/>
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="30dp" />
 
         <!-- Phone Field -->
         <com.google.android.material.textfield.TextInputLayout
@@ -56,11 +72,15 @@
             app:boxBackgroundColor="@color/inputBackground"
             app:boxStrokeColor="@color/accent"
             app:hintTextColor="@color/accent"
+            app:prefixText="+1 "
+            app:prefixTextColor="@color/textPrimary"
+            app:startIconDrawable="@drawable/ic_phone_call"
+            app:startIconTint="@color/textMuted"
             app:boxCornerRadiusTopStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
             app:boxCornerRadiusBottomEnd="16dp"
-            android:hint="Número de Teléfono (+Código)">
+            android:hint="Número de teléfono">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPhone"
@@ -68,7 +88,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="phone"
                 android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textMuted"/>
+                android:textColorHint="@color/textMuted" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Send SMS Button -->
@@ -76,10 +96,13 @@
             android:id="@+id/btnSendSms"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="ENVIAR CÓDIGO SMS"
+            android:text="Enviar Código SMS"
+            android:textColor="@color/textPrimary"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginBottom="24dp"/>
+            android:backgroundTint="@color/accent"
+            app:cornerRadius="18dp"
+            android:layout_marginBottom="16dp" />
 
         <!-- OTP Field (Initially Hidden) -->
         <com.google.android.material.textfield.TextInputLayout
@@ -92,6 +115,8 @@
             app:boxBackgroundColor="@color/inputBackground"
             app:boxStrokeColor="@color/accent"
             app:hintTextColor="@color/accent"
+            app:startIconDrawable="@drawable/ic_field_otp"
+            app:startIconTint="@color/textMuted"
             app:boxCornerRadiusTopStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
@@ -103,8 +128,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="number"
+                android:letterSpacing="0.2"
                 android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textMuted"/>
+                android:textColorHint="@color/textMuted" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Verify OTP Button (Initially Hidden) -->
@@ -112,36 +138,37 @@
             android:id="@+id/btnVerifyOtp"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="VERIFICAR CÓDIGO"
+            android:text="Verificar y Continuar"
+            android:textColor="@color/textPrimary"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:visibility="gone"
-            android:layout_marginBottom="24dp"/>
+            android:backgroundTint="@color/accent"
+            app:cornerRadius="18dp"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:visibility="gone"
-            android:layout_marginBottom="16dp"
-            android:indeterminateTint="@color/accent"/>
+            android:layout_marginTop="16dp"
+            android:indeterminateTint="@color/accent" />
 
-        <LinearLayout
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvBackToLogin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginBottom="24dp">
-            <TextView
-                android:id="@+id/tvBackToLogin"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Volver al Inicio de Sesión"
-                android:textColor="@color/accent"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:padding="4dp"/>
-        </LinearLayout>
+            android:text="Volver al inicio de sesión"
+            android:textColor="@color/accent"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginTop="24dp"
+            android:padding="4dp" />
 
     </LinearLayout>
 </ScrollView>

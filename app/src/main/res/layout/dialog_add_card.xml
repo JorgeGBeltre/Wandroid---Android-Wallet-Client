@@ -1,164 +1,353 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="24dp"
-    android:background="@color/background">
+    android:layout_height="wrap_content">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Agregar Tarjeta"
-        android:textColor="@color/textPrimary"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp"/>
-
-    <!-- Cardholder Name Field -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilCardholderName"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:boxBackgroundColor="@color/surfaceLight"
-        app:boxStrokeColor="@color/accent"
-        app:hintTextColor="@color/accent"
-        app:boxCornerRadiusTopStart="16dp"
-        app:boxCornerRadiusTopEnd="16dp"
-        app:boxCornerRadiusBottomStart="16dp"
-        app:boxCornerRadiusBottomEnd="16dp"
-        android:hint="Nombre en la tarjeta">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etCardholderName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPersonName|textCapCharacters"
-            android:textColor="@color/textPrimary"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- Card Number Field -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilCardNumber"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:boxBackgroundColor="@color/surfaceLight"
-        app:boxStrokeColor="@color/accent"
-        app:hintTextColor="@color/accent"
-        app:boxCornerRadiusTopStart="16dp"
-        app:boxCornerRadiusTopEnd="16dp"
-        app:boxCornerRadiusBottomStart="16dp"
-        app:boxCornerRadiusBottomEnd="16dp"
-        android:hint="Número de tarjeta">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etCardNumber"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number"
-            android:textColor="@color/textPrimary"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- Expiry and CVV Row -->
     <LinearLayout
+        android:id="@+id/layoutForm"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="24dp">
+        android:orientation="vertical"
+        android:paddingHorizontal="22dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="26dp"
+        android:background="@drawable/bg_theme_window">
 
-        <!-- MM -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilExpiryMonth"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="0dp"
+        <!-- Handle -->
+        <View
+            android:layout_width="40dp"
+            android:layout_height="5dp"
+            android:background="@color/divider"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
+            android:text="Agregar Tarjeta"
+            android:textColor="@color/textPrimary"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="18dp" />
+
+        <!-- Camera Scanner Action Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnScanCard"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="18dp"
+            android:text="Escanear Tarjeta con Cámara"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/accent"
+            app:strokeColor="@color/accent"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="14dp"
+            app:icon="@android:drawable/ic_menu_camera"
+            app:iconTint="@color/accent"
+            app:iconGravity="textStart" />
+
+        <!-- Cardholder Name Field -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilCardholderName"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
             app:boxBackgroundColor="@color/surfaceLight"
-            app:boxStrokeColor="@color/accent"
-            app:hintTextColor="@color/accent"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            android:hint="MM">
+            app:boxStrokeColor="@color/divider"
+            app:hintTextColor="@color/textSecondary"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusBottomEnd="14dp"
+            android:hint="Nombre en la tarjeta">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etExpiryMonth"
+                android:id="@+id/etCardholderName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPersonName|textCapCharacters"
+                android:textColor="@color/textPrimary"
+                android:textColorHint="@color/textMuted" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Card Number Field -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilCardNumber"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:boxBackgroundColor="@color/surfaceLight"
+            app:boxStrokeColor="@color/divider"
+            app:hintTextColor="@color/textSecondary"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusBottomEnd="14dp"
+            android:hint="Número de tarjeta">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etCardNumber"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="number"
-                android:maxLength="2"
-                android:gravity="center"
-                android:textColor="@color/textPrimary"/>
+                android:fontFamily="monospace"
+                android:textColor="@color/textPrimary"
+                android:textColorHint="@color/textMuted" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- YY -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilExpiryYear"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="0dp"
+        <!-- Expiry and CVV Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            app:boxBackgroundColor="@color/surfaceLight"
-            app:boxStrokeColor="@color/accent"
-            app:hintTextColor="@color/accent"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            android:hint="AA">
+            android:orientation="horizontal"
+            android:layout_marginBottom="18dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etExpiryYear"
-                android:layout_width="match_parent"
+            <!-- MM -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilExpiryMonth"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:inputType="number"
-                android:maxLength="2"
-                android:gravity="center"
-                android:textColor="@color/textPrimary"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_weight="1"
+                android:layout_marginEnd="10dp"
+                app:boxBackgroundColor="@color/surfaceLight"
+                app:boxStrokeColor="@color/divider"
+                app:hintTextColor="@color/textSecondary"
+                app:boxCornerRadiusTopStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusBottomEnd="14dp"
+                android:hint="MM">
 
-        <!-- CVV -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilCvv"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="0dp"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etExpiryMonth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:gravity="center"
+                    android:textColor="@color/textPrimary"
+                    android:textColorHint="@color/textMuted" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- YY -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilExpiryYear"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="10dp"
+                app:boxBackgroundColor="@color/surfaceLight"
+                app:boxStrokeColor="@color/divider"
+                app:hintTextColor="@color/textSecondary"
+                app:boxCornerRadiusTopStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusBottomEnd="14dp"
+                android:hint="AA">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etExpiryYear"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:gravity="center"
+                    android:textColor="@color/textPrimary"
+                    android:textColorHint="@color/textMuted" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- CVV -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCvv"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.2"
+                app:boxBackgroundColor="@color/surfaceLight"
+                app:boxStrokeColor="@color/divider"
+                app:hintTextColor="@color/textSecondary"
+                app:boxCornerRadiusTopStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusBottomEnd="14dp"
+                android:hint="CVV">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCvv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="numberPassword"
+                    android:maxLength="4"
+                    android:gravity="center"
+                    android:textColor="@color/textPrimary"
+                    android:textColorHint="@color/textMuted" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <!-- Skin Selection Label -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1.2"
-            app:boxBackgroundColor="@color/surfaceLight"
-            app:boxStrokeColor="@color/accent"
-            app:hintTextColor="@color/accent"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            android:hint="CVV">
+            android:text="Estilo de Tarjeta"
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etCvv"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberPassword"
-                android:maxLength="4"
-                android:gravity="center"
-                android:textColor="@color/textPrimary"/>
-        </com.google.android.material.textfield.TextInputLayout>
+        <!-- Skin Selection Circles -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="22dp">
+            <!-- Purple -->
+            <FrameLayout
+                android:id="@+id/btnSkinPurple"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/circle_bg_light"
+                android:backgroundTint="#7C3AED"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:id="@+id/ivSelectedPurple"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:src="@android:drawable/checkbox_on_background"
+                    android:visibility="visible"
+                    app:tint="@color/white" />
+            </FrameLayout>
+            <!-- Dark Carbon -->
+            <FrameLayout
+                android:id="@+id/btnSkinDark"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/circle_bg_light"
+                android:backgroundTint="#1F2937"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:id="@+id/ivSelectedDark"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:src="@android:drawable/checkbox_on_background"
+                    android:visibility="gone"
+                    app:tint="@color/white" />
+            </FrameLayout>
+            <!-- Magenta -->
+            <FrameLayout
+                android:id="@+id/btnSkinMagenta"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/circle_bg_light"
+                android:backgroundTint="#DB2777"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:id="@+id/ivSelectedMagenta"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:src="@android:drawable/checkbox_on_background"
+                    android:visibility="gone"
+                    app:tint="@color/white" />
+            </FrameLayout>
+            <!-- Blue -->
+            <FrameLayout
+                android:id="@+id/btnSkinBlue"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/circle_bg_light"
+                android:backgroundTint="#2563EB"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:id="@+id/ivSelectedBlue"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:src="@android:drawable/checkbox_on_background"
+                    android:visibility="gone"
+                    app:tint="@color/white" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Confirm button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAdd"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="AGREGAR TARJETA"
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            app:backgroundTint="@color/accent"
+            app:cornerRadius="16dp" />
     </LinearLayout>
 
-    <!-- Confirm button -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnAdd"
+    <!-- Scanner Simulation Overlay -->
+    <FrameLayout
+        android:id="@+id/layoutScannerOverlay"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="AGREGAR TARJETA"
-        android:textSize="16sp"
-        android:textStyle="bold"/>
+        android:layout_height="match_parent"
+        android:background="#DD0F0C20"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true">
 
-</LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="24dp">
+
+            <!-- Title -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Escaneando Tarjeta..."
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Frame/Viewport box (card size outline) -->
+            <FrameLayout
+                android:layout_width="280dp"
+                android:layout_height="170dp"
+                android:background="@drawable/bg_scanner_viewport"
+                android:layout_marginBottom="20dp"
+                android:padding="2dp">
+
+                <!-- Green scan line indicator that will be animated -->
+                <View
+                    android:id="@+id/viewScanLine"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:background="@color/success" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Alinea la tarjeta en el recuadro"
+                android:textColor="#A29EB3"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>

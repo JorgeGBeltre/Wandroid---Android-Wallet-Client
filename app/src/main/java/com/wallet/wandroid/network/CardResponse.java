@@ -14,6 +14,7 @@ public class CardResponse {
     public String cardType;
     public String cardCategory;
     public boolean isDefault;
+    public String cardSkin;
 }
 
 // ===== PayPal DTOs =====

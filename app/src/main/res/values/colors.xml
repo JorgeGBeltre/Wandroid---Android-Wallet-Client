@@ -5,9 +5,9 @@
     <color name="surface">#1A1633</color>
     <color name="surfaceLight">#26214B</color>
     <color name="inputBackground">#221D40</color>
-    <color name="accent">#6C54FF</color>
-    <color name="accentDark">#4C39C9</color>
-    <color name="accentGlow">#226C54FF</color>
+    <color name="accent">#1F8A5B</color>
+    <color name="accentDark">#156B45</color>
+    <color name="accentGlow">#221F8A5B</color>
     <color name="goldAccent">#F5C11E</color>
     <color name="goldAccentDark">#D6A20E</color>
     <color name="textPrimary">#FFFFFF</color>

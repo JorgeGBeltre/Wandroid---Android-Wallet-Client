@@ -76,12 +76,15 @@ public class CardsAdapter extends RecyclerView.Adapter<CardsAdapter.CardViewHold
             }
             if (layoutCardBackground != null) {
                 int bgRes;
-                if (position % 3 == 0) {
-                    bgRes = R.drawable.card_gradient_purple;
-                } else if (position % 3 == 1) {
+                String skin = card.getCardSkin();
+                if ("dark".equalsIgnoreCase(skin)) {
                     bgRes = R.drawable.card_gradient_dark;
-                } else {
+                } else if ("magenta".equalsIgnoreCase(skin)) {
                     bgRes = R.drawable.card_gradient_magenta;
+                } else if ("blue".equalsIgnoreCase(skin)) {
+                    bgRes = R.drawable.card_gradient_blue;
+                } else {
+                    bgRes = R.drawable.card_gradient_purple;
                 }
                 layoutCardBackground.setBackgroundResource(bgRes);
             }

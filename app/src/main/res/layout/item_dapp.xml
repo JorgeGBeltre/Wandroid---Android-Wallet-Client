@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="12dp">
+    android:paddingVertical="13dp">
 
     <!-- DApp Logo -->
     <ImageView
@@ -25,15 +25,15 @@
         android:layout_toStartOf="@id/btnOpenDapp"
         android:layout_centerVertical="true"
         android:orientation="vertical"
-        android:layout_marginStart="12dp">
+        android:layout_marginStart="13dp">
 
         <TextView
             android:id="@+id/tvDappTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Lido"
-            android:textColor="@color/white"
-            android:textSize="15sp"
+            android:textColor="@color/textPrimary"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -51,15 +51,22 @@
     <!-- Open Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnOpenDapp"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
         android:text="Open"
         android:textColor="@color/white"
-        android:backgroundTint="@color/surfaceLight"
-        app:cornerRadius="12dp"
+        android:textAllCaps="false"
+        app:backgroundTint="@color/surfaceLight"
+        app:cornerRadius="11dp"
+        app:elevation="0dp"
         android:textSize="12sp"
         android:textStyle="bold" />
 
