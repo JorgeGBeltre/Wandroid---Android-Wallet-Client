@@ -10,10 +10,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityReceiveBinding;
+import com.wallet.wandroid.presentation.viewmodel.ReceiveViewModel;
 import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import com.wallet.wandroid.util.QrGenerator;
 import dagger.hilt.android.AndroidEntryPoint;
@@ -22,6 +24,12 @@ import javax.inject.Inject;
 @AndroidEntryPoint
 public class ReceiveActivity extends AppCompatActivity {
     private ActivityReceiveBinding binding;
+    private ReceiveViewModel receiveViewModel;
+
+    // Live views inside the open Safetix dialog (null when it is closed).
+    private ImageView safetixQrView;
+    private TextView safetixCountdownView;
+    private BottomSheetDialog safetixDialog;
 
     @Inject
     QrGenerator qrGenerator;
@@ -37,7 +45,22 @@ public class ReceiveActivity extends AppCompatActivity {
         binding = ActivityReceiveBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        receiveViewModel = new ViewModelProvider(this).get(ReceiveViewModel.class);
+
         binding.btnBack.setOnClickListener(v -> finish());
+
+        // Safetix rotating-RET receive QR
+        binding.btnSafetixReceive.setOnClickListener(v -> showSafetixDialog());
+        receiveViewModel.getQrCodeBitmap().observe(this, bmp -> {
+            if (safetixQrView != null && bmp != null) {
+                safetixQrView.setImageBitmap(bmp);
+            }
+        });
+        receiveViewModel.getCountdownText().observe(this, txt -> {
+            if (safetixCountdownView != null && txt != null) {
+                safetixCountdownView.setText(txt);
+            }
+        });
 
         // Copy actions
         binding.btnCopyEth.setOnClickListener(v -> copyToClipboard("Ethereum Address", ETH_ADDR));
@@ -63,6 +86,37 @@ public class ReceiveActivity extends AppCompatActivity {
             clipboard.setPrimaryClip(clip);
             Toast.makeText(this, label + " copied to clipboard", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showSafetixDialog() {
+        View view = getLayoutInflater().inflate(R.layout.dialog_qr_code, null);
+
+        TextView tvTitle = view.findViewById(R.id.tvQrTitle);
+        safetixQrView = view.findViewById(R.id.ivQrImage);
+        safetixCountdownView = view.findViewById(R.id.tvQrAddress);
+        MaterialButton btnCopy = view.findViewById(R.id.btnCopyAddressInDialog);
+
+        tvTitle.setText("Safetix • Transferencia instantánea");
+        btnCopy.setText("Copiar código");
+        btnCopy.setOnClickListener(v -> {
+            String ret = receiveViewModel.getRetToken().getValue();
+            if (ret != null) {
+                copyToClipboard("Safetix RET", ret);
+            }
+        });
+
+        safetixDialog = new BottomSheetDialog(this);
+        safetixDialog.setContentView(view);
+        safetixDialog.setOnDismissListener(d -> {
+            receiveViewModel.stopTokenRotation();
+            safetixQrView = null;
+            safetixCountdownView = null;
+        });
+
+        // Start (or restart) the 30s rotation; each tick refreshes the QR and
+        // re-registers the RET with the backend.
+        receiveViewModel.startTokenRotation();
+        safetixDialog.show();
     }
 
     private void showQrDialog(String networkName, String address) {
