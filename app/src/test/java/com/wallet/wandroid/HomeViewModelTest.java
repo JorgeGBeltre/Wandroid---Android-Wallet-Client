@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.domain.model.Wallet;
 import com.wallet.wandroid.domain.repository.AuthRepository;
+import com.wallet.wandroid.domain.usecase.GetBalanceUseCase;
 import com.wallet.wandroid.domain.usecase.GetWalletsUseCase;
 import com.wallet.wandroid.presentation.viewmodel.HomeViewModel;
 import java.util.ArrayList;
@@ -27,6 +28,9 @@ public class HomeViewModelTest {
     private GetWalletsUseCase getWalletsUseCase;
 
     @Mock
+    private GetBalanceUseCase getBalanceUseCase;
+
+    @Mock
     private AuthRepository authRepository;
 
     private HomeViewModel viewModel;
@@ -34,7 +38,7 @@ public class HomeViewModelTest {
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        viewModel = new HomeViewModel(getWalletsUseCase, authRepository);
+        viewModel = new HomeViewModel(getWalletsUseCase, getBalanceUseCase, authRepository);
     }
 
     @Test
