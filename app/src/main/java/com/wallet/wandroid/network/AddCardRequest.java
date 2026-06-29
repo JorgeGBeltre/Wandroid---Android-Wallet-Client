@@ -13,4 +13,5 @@ public class AddCardRequest {
     public String cardType;
     public String cardCategory;
     public String billingAddress;
+    public String cardSkin;
 }

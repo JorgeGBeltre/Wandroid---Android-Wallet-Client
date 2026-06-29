@@ -5,8 +5,11 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import com.wallet.wandroid.databinding.ActivitySendBinding;
@@ -94,6 +97,17 @@ public class SendActivity extends AppCompatActivity {
             }
         });
 
+        viewModel.getOtpRequiredEvent().observe(this, recipientName -> {
+            if (recipientName != null) {
+                // Reset the button so cancelling the dialog leaves a usable screen.
+                binding.progressBar.setVisibility(View.GONE);
+                binding.btnAction.setEnabled(true);
+                binding.btnAction.setText("Send");
+                showOtpDialog(recipientName);
+                viewModel.onOtpPromptHandled();
+            }
+        });
+
         viewModel.getSendState().observe(this, resource -> {
             if (resource != null) {
                 switch (resource.status) {
@@ -118,6 +132,21 @@ public class SendActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void showOtpDialog(String recipientName) {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setHint("Código de 6 dígitos");
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirmar envío")
+                .setMessage("Enviando a " + recipientName + ".\nIntroduce el código de verificación que te enviamos.")
+                .setView(input)
+                .setPositiveButton("Confirmar", (dialog, which) ->
+                        viewModel.confirmSendWithOtp(input.getText() != null ? input.getText().toString() : ""))
+                .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     private void triggerQrScanner() {

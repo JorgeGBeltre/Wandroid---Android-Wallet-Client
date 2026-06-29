@@ -1,130 +1,172 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black">
+    android:background="@drawable/bg_theme_window"
+    android:orientation="vertical"
+    android:paddingHorizontal="22dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="26dp">
 
-    <!-- Camera Preview Mock Background (Dark overlay with scanner box) -->
-    <View
-        android:id="@+id/cameraPreviewMock"
+    <!-- Header -->
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#A0000000" />
+        android:layout_height="48dp"
+        android:layout_marginBottom="20dp">
 
-    <!-- Scanner Bounding Box Overlay -->
-    <ImageView
-        android:layout_width="260dp"
-        android:layout_height="260dp"
-        android:src="@android:drawable/dialog_holo_dark_frame"
-        app:tint="@color/white"
-        app:layout_constraintBottom_toTopOf="@id/bottomSheet"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Close Button -->
-    <ImageView
-        android:id="@+id/btnClose"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginEnd="24dp"
-        android:background="@drawable/circle_icon_bg"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="8dp"
-        android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="@color/white"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Bottom Sheet Card -->
-    <LinearLayout
-        android:id="@+id/bottomSheet"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_theme_window"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center_horizontal"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <!-- Handle -->
-        <View
-            android:layout_width="36dp"
-            android:layout_height="4dp"
-            android:background="@color/divider"
-            android:layout_marginBottom="20dp" />
-
-        <!-- WalletConnect Logo -->
         <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:src="@android:drawable/ic_menu_compass"
-            app:tint="@color/accent"
+            android:id="@+id/btnClose"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="WalletConnect"
-            android:textColor="@color/white"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Connect to dapps by scanning a QR code"
-            android:textColor="@color/textSecondary"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- How does it work badge -->
-        <LinearLayout
-            android:id="@+id/btnHowItWorks"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:background="@drawable/circle_icon_bg"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
-            android:gravity="center_vertical"
             android:clickable="true"
             android:focusable="true"
-            android:layout_marginBottom="32dp">
+            android:padding="9dp"
+            android:src="@drawable/ic_arrow_left_back"
+            app:tint="@color/white" />
 
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:src="@android:drawable/ic_menu_info_details"
-                app:tint="@color/white" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:text="WalletConnect"
+            android:textColor="@color/textPrimary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </RelativeLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="How does it work?"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                android:layout_marginStart="6dp"
-                android:textStyle="bold" />
-        </LinearLayout>
+    <!-- QR Scanner Viewport -->
+    <FrameLayout
+        android:id="@+id/cameraPreviewMock"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_scanner_viewport"
+        android:layout_marginBottom="24dp">
 
-        <!-- Paste Address Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPasteAddress"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Paste address"
+        <!-- Scanner bracket frame -->
+        <FrameLayout
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_gravity="center">
+
+            <View
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="top|start"
+                android:background="@drawable/bg_scanner_corner_tl" />
+
+            <View
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_scanner_corner_tr" />
+
+            <View
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="bottom|start"
+                android:background="@drawable/bg_scanner_corner_bl" />
+
+            <View
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_scanner_corner_br" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="10dp"
+                android:background="@color/accent" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Centered info -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_accent_soft_square"
+        android:padding="15dp"
+        android:src="@android:drawable/ic_menu_compass"
+        app:tint="@color/accent"
+        android:layout_marginBottom="14dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="Scan to connect"
+        android:textColor="@color/textPrimary"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Point your camera at a WalletConnect QR code on any dapp to connect instantly."
+        android:textColor="@color/textSecondary"
+        android:textSize="14sp"
+        android:lineSpacingMultiplier="1.4"
+        android:layout_marginTop="6dp"
+        android:paddingHorizontal="20dp" />
+
+    <!-- How does it work badge (kept for existing click handler) -->
+    <LinearLayout
+        android:id="@+id/btnHowItWorks"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:orientation="horizontal"
+        android:background="@drawable/circle_icon_bg"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="7dp"
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginTop="14dp">
+
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:src="@android:drawable/ic_menu_info_details"
+            app:tint="@color/white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="How does it work?"
             android:textColor="@color/white"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-
+            android:textSize="12sp"
+            android:layout_marginStart="6dp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.4" />
+
+    <!-- Paste from clipboard (outlined) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPasteAddress"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Paste from clipboard"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textAllCaps="false"
+        android:textStyle="bold"
+        app:backgroundTint="@color/surface"
+        app:cornerRadius="18dp"
+        app:strokeColor="@color/divider"
+        app:strokeWidth="1.5dp" />
+
+</LinearLayout>

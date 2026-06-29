@@ -47,7 +47,7 @@ public class CardRepositoryImpl implements CardRepository {
                     List<CardEntity> demoEntities = new ArrayList<>();
                     for (CardResponse r : DemoData.cards()) {
                         demoEntities.add(new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                                r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault));
+                                r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault, r.cardSkin));
                     }
                     cardDao.insertAll(demoEntities);
                 });
@@ -64,7 +64,7 @@ public class CardRepositoryImpl implements CardRepository {
                         List<CardEntity> entities = new ArrayList<>();
                         for (CardResponse r : resource.data) {
                             entities.add(new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                                    r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault));
+                                    r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault, r.cardSkin));
                         }
                         cardDao.deleteAll();
                         cardDao.insertAll(entities);
@@ -83,7 +83,7 @@ public class CardRepositoryImpl implements CardRepository {
 
     @Override
     public LiveData<Resource<Card>> addCard(String cardholderName, String cardNumber, String expirationMonth,
-                                           String expirationYear, String cardType, String cardCategory) {
+                                           String expirationYear, String cardType, String cardCategory, String cardSkin) {
         AddCardRequest request = new AddCardRequest();
         request.cardholderName = cardholderName;
         request.cardNumber = cardNumber;
@@ -91,6 +91,7 @@ public class CardRepositoryImpl implements CardRepository {
         request.expirationYear = expirationYear;
         request.cardType = cardType;
         request.cardCategory = cardCategory;
+        request.cardSkin = cardSkin;
 
         if (tokenManager.isDemoMode()) {
             MutableLiveData<Resource<Card>> liveData = new MutableLiveData<>();
@@ -98,10 +99,10 @@ public class CardRepositoryImpl implements CardRepository {
             executor.execute(() -> {
                 CardResponse r = DemoData.addCard(request);
                 CardEntity entity = new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                        r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault);
+                        r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault, r.cardSkin);
                 cardDao.insert(entity);
                 liveData.postValue(Resource.success(new Card(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                        r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault)));
+                        r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault, r.cardSkin)));
             });
             return liveData;
         }
@@ -114,10 +115,10 @@ public class CardRepositoryImpl implements CardRepository {
                 CardResponse r = resource.data;
                 executor.execute(() -> {
                     CardEntity entity = new CardEntity(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                            r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault);
+                            r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault, r.cardSkin);
                     cardDao.insert(entity);
                     mediator.postValue(Resource.success(new Card(r.id, r.cardholderName, r.last4Digits, r.maskedNumber,
-                            r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault)));
+                            r.expirationMonth, r.expirationYear, r.cardType, r.cardCategory, r.isDefault, r.cardSkin)));
                 });
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
@@ -192,7 +193,7 @@ public class CardRepositoryImpl implements CardRepository {
         if (entities != null) {
             for (CardEntity e : entities) {
                 list.add(new Card(e.id, e.cardholderName, e.last4Digits, e.maskedNumber,
-                        e.expirationMonth, e.expirationYear, e.cardType, e.cardCategory, e.isDefault));
+                        e.expirationMonth, e.expirationYear, e.cardType, e.cardCategory, e.isDefault, e.cardSkin));
             }
         }
         return list;

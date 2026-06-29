@@ -3,134 +3,137 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_theme_window"
     android:orientation="vertical"
-    android:background="@color/background">
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="28dp">
 
     <!-- Header -->
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="24dp">
-        
+        android:layout_height="48dp"
+        android:layout_marginBottom="14dp">
+
         <ImageView
             android:id="@+id/btnBack"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@android:drawable/ic_menu_revert"
-            app:tint="@color/textPrimary"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="Atrás"
             android:focusable="true"
-            android:contentDescription="Atrás"/>
+            android:padding="9dp"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="@color/white" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Verificación KYC"
+            android:layout_centerInParent="true"
+            android:text="Verificación de identidad"
             android:textColor="@color/textPrimary"
-            android:textSize="24sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
+    </RelativeLayout>
+
+    <!-- Instructions -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.55"
+        android:text="Para garantizar la seguridad de su cuenta y cumplir con las regulaciones financieras, necesitamos verificar su identidad."
+        android:textColor="@color/textSecondary"
+        android:textSize="14sp" />
+
+    <!-- Dashed upload card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_kyc_upload_dashed"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="30dp">
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/circle_accent_translucent">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:src="@android:drawable/ic_menu_camera"
+                app:tint="@color/accent"
+                android:contentDescription="Document Camera Icon" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Documento de Identidad (ID / Cédula)"
+            android:textColor="@color/textPrimary"
+            android:textSize="15.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.4"
+            android:text="Toma una foto clara del frente y reverso de tu identificación oficial"
+            android:textColor="@color/textMuted"
+            android:textSize="12.5sp" />
     </LinearLayout>
 
+    <!-- Loading / verified status area -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:gravity="center_horizontal">
+        android:gravity="center"
+        android:minHeight="80dp"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Para garantizar la seguridad de su cuenta y cumplir con las regulaciones financieras, necesitamos verificar su identidad."
-            android:textColor="@color/textSecondary"
-            android:textSize="15sp"
-            android:gravity="center"
-            android:layout_marginBottom="32dp"/>
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="14dp"
+            android:indeterminateTint="@color/accent"
+            android:visibility="gone" />
 
-        <!-- Simulated ID Document Upload Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="220dp"
-            app:cardBackgroundColor="@color/surfaceLight"
-            app:cardCornerRadius="20dp"
-            app:strokeWidth="1.5dp"
-            app:strokeColor="@color/divider"
-            android:layout_marginBottom="32dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="24dp">
-
-                <ImageView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@android:drawable/ic_menu_camera"
-                    app:tint="@color/accent"
-                    android:layout_marginBottom="16dp"
-                    android:contentDescription="Document Camera Icon"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Documento de Identidad (ID / Cédula)"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="4dp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Toma una foto clara del frente y reverso de tu identificación oficial"
-                    android:textColor="@color/textMuted"
-                    android:textSize="12sp"
-                    android:textAlignment="center"/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Status Box -->
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
             android:text="Presione el botón para iniciar la verificación automática"
             android:textColor="@color/textSecondary"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textAlignment="center"
-            android:layout_marginBottom="24dp"
-            android:lineSpacingExtra="4dp"/>
-
-        <ProgressBar
-            android:id="@+id/progressBar"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:visibility="gone"
-            android:layout_marginBottom="24dp"
-            android:indeterminateTint="@color/accent"/>
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"/>
-
-        <!-- Start Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStartKyc"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="INICIAR VERIFICACIÓN"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp"/>
-
+            android:textSize="14sp"
+            android:textStyle="bold" />
     </LinearLayout>
+
+    <!-- Start Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStartKyc"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:backgroundTint="@color/accent"
+        android:text="INICIAR VERIFICACIÓN"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:cornerRadius="18dp" />
+
 </LinearLayout>

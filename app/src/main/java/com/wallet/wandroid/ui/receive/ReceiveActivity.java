@@ -14,6 +14,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityReceiveBinding;
+import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import com.wallet.wandroid.util.QrGenerator;
 import dagger.hilt.android.AndroidEntryPoint;
 import javax.inject.Inject;
@@ -50,15 +51,8 @@ public class ReceiveActivity extends AppCompatActivity {
         binding.btnQrBtc.setOnClickListener(v -> showQrDialog("Bitcoin", BTC_ADDR));
         binding.btnQrDoge.setOnClickListener(v -> showQrDialog("Dogecoin", DOGE_ADDR));
 
-        binding.btnKrakenConnect.setOnClickListener(v -> {
-            Toast.makeText(this, "Opening Kraken Connection...", Toast.LENGTH_SHORT).show();
-            // We can also route this to KrakenConnectActivity
-            try {
-                Class<?> clazz = Class.forName("com.wallet.wandroid.ui.settings.KrakenConnectActivity");
-                startActivity(new android.content.Intent(this, clazz));
-            } catch (ClassNotFoundException e) {
-                // If not created yet
-            }
+        binding.btnPaypalConnect.setOnClickListener(v -> {
+            startActivity(new android.content.Intent(this, PayPalActivity.class));
         });
     }
 

@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.wallet.wandroid.databinding.FragmentCardsBinding;
 import com.wallet.wandroid.domain.model.Card;
 import com.wallet.wandroid.presentation.viewmodel.CardsViewModel;
+import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import dagger.hilt.android.AndroidEntryPoint;
 import java.util.List;
 
@@ -39,6 +40,10 @@ public class CardsFragment extends Fragment {
         binding.rvCards.setAdapter(adapter);
 
         binding.fabAddCard.setOnClickListener(v -> showAddCardDialog());
+
+        binding.btnTopUpPaypal.setOnClickListener(v -> {
+            startActivity(new android.content.Intent(requireContext(), PayPalActivity.class));
+        });
 
         setupObservers();
         viewModel.loadCards(false);
@@ -129,7 +134,8 @@ public class CardsFragment extends Fragment {
                     request.expirationMonth,
                     request.expirationYear,
                     request.cardType,
-                    request.cardCategory
+                    request.cardCategory,
+                    request.cardSkin
             );
         });
         dialog.show(getChildFragmentManager(), "AddCard");

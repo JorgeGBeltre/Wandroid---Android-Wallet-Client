@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import com.wallet.wandroid.databinding.FragmentSettingsBinding;
 import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.ui.kyc.KycActivity;
+import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import com.wallet.wandroid.ui.walletconnect.WalletConnectActivity;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
@@ -54,8 +55,8 @@ public class SettingsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), WalletConnectActivity.class))
         );
 
-        binding.btnKrakenConnect.setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), KrakenConnectActivity.class))
+        binding.btnPaypalConnect.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), PayPalActivity.class))
         );
 
         binding.btnVerifyKyc.setOnClickListener(v ->

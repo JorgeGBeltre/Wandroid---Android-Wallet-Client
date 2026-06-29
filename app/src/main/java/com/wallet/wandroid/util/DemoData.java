@@ -58,13 +58,13 @@ public final class DemoData {
 
     private static List<CardResponse> seedCards() {
         List<CardResponse> list = new ArrayList<>();
-        list.add(card("demo-card-1", "Demo User", "4242", "VISA", "Crédito", 12, 2028, true));
-        list.add(card("demo-card-2", "Demo User", "5454", "Mastercard", "Débito", 6, 2027, false));
+        list.add(card("demo-card-1", "Demo User", "4242", "VISA", "Crédito", 12, 2028, true, "purple"));
+        list.add(card("demo-card-2", "Demo User", "5454", "Mastercard", "Débito", 6, 2027, false, "dark"));
         return list;
     }
 
     private static CardResponse card(String id, String holder, String last4, String type,
-                                     String category, int month, int year, boolean isDefault) {
+                                     String category, int month, int year, boolean isDefault, String skin) {
         CardResponse c = new CardResponse();
         c.id = id;
         c.cardholderName = holder;
@@ -75,6 +75,7 @@ public final class DemoData {
         c.cardType = type;
         c.cardCategory = category;
         c.isDefault = isDefault;
+        c.cardSkin = skin != null ? skin : "purple";
         return c;
     }
 
@@ -91,7 +92,8 @@ public final class DemoData {
                 req.cardCategory,
                 parseOr(req.expirationMonth, 1),
                 parseOr(req.expirationYear, 2030),
-                cards().isEmpty());
+                cards().isEmpty(),
+                req.cardSkin);
         cards().add(c);
         return c;
     }

@@ -3,20 +3,41 @@ package com.wallet.wandroid.presentation.viewmodel;
 import android.net.Uri;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 import com.wallet.wandroid.core.Resource;
+import com.wallet.wandroid.data.remote.RetRemoteDataSource;
+import com.wallet.wandroid.network.ResolveRetResponse;
+import com.wallet.wandroid.network.SendCryptoRequest;
+import com.wallet.wandroid.network.SendCryptoResponse;
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import java.math.BigDecimal;
 import javax.inject.Inject;
 
 @HiltViewModel
 public class SendViewModel extends ViewModel {
 
+    private final RetRemoteDataSource retRemoteDataSource;
+
     private final MutableLiveData<String> recipientToken = new MutableLiveData<>();
     private final MutableLiveData<String> validationError = new MutableLiveData<>();
     private final MutableLiveData<Resource<Void>> sendState = new MutableLiveData<>();
+    /** Fires with the recipient's display name when the OTP must be collected. */
+    private final MutableLiveData<String> otpRequiredEvent = new MutableLiveData<>();
+
+    // Network the sender transfers on. The recipient holds a wallet per chain, so the
+    // sender chooses; defaults to Solana Devnet (works on the public RPC out of the box).
+    // A future network picker in the UI can call setNetwork(...).
+    private String network = "SOL_DEVNET";
+
+    private String resolvedAddress;
+    private String recipientName;
+    private BigDecimal pendingAmount;
 
     @Inject
-    public SendViewModel() {}
+    public SendViewModel(RetRemoteDataSource retRemoteDataSource) {
+        this.retRemoteDataSource = retRemoteDataSource;
+    }
 
     public LiveData<String> getRecipientToken() {
         return recipientToken;
@@ -28,6 +49,23 @@ public class SendViewModel extends ViewModel {
 
     public LiveData<Resource<Void>> getSendState() {
         return sendState;
+    }
+
+    public LiveData<String> getOtpRequiredEvent() {
+        return otpRequiredEvent;
+    }
+
+    public void setNetwork(String network) {
+        this.network = network;
+    }
+
+    public String getNetwork() {
+        return network;
+    }
+
+    /** Marks the OTP prompt as handled so it is not re-shown on configuration change. */
+    public void onOtpPromptHandled() {
+        otpRequiredEvent.setValue(null);
     }
 
     /**
@@ -73,34 +111,112 @@ public class SendViewModel extends ViewModel {
     }
 
     /**
-     * Deja preparado el flujo para realizar el envío de fondos en el futuro.
+     * Inicia el envío real: resuelve el RET (si aplica) a una dirección on-chain,
+     * solicita el OTP de transacción y deja el flujo listo para confirmar con el código.
      */
-    public void prepareSend(String ret, String amount, String memo) {
-        if (ret == null || ret.trim().isEmpty()) {
+    public void prepareSend(String recipient, String amount, String memo) {
+        if (recipient == null || recipient.trim().isEmpty()) {
             validationError.setValue("La dirección del destinatario es requerida.");
             return;
         }
 
-        double amtVal = 0;
+        BigDecimal amt;
         try {
-            amtVal = Double.parseDouble(amount);
+            amt = new BigDecimal(amount.trim());
         } catch (Exception e) {
             validationError.setValue("Monto inválido.");
             return;
         }
 
-        if (amtVal <= 0) {
+        if (amt.compareTo(BigDecimal.ZERO) <= 0) {
             validationError.setValue("El monto a enviar debe ser mayor a 0.");
             return;
         }
 
-        // Simula la llamada de carga preparando el envío, listo para conectar con backend .NET
+        validationError.setValue(null);
+        this.pendingAmount = amt;
+
+        String r = recipient.trim();
         sendState.setValue(Resource.loading());
-        
-        // Simular éxito temporalmente, para que el flujo quede completo.
-        // Posteriormente aquí se realizaría la firma criptográfica y el POST a la API de .NET.
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-            sendState.setValue(Resource.success(null));
-        }, 1500);
+
+        if (r.matches("^[0-9a-fA-F]{64}$")) {
+            // It's a safetix RET → ask the backend who currently owns it.
+            observeOnce(retRemoteDataSource.resolveRet(r, network), res -> {
+                if (res.status == Resource.Status.SUCCESS && res.data != null) {
+                    ResolveRetResponse data = res.data;
+                    resolvedAddress = data.toAddress;
+                    recipientName = data.recipientName;
+                    requestOtp();
+                } else {
+                    sendState.setValue(Resource.error(
+                            res.message != null ? res.message : "No se pudo resolver el código Safetix.", null));
+                }
+            });
+        } else {
+            // Treat as a raw on-chain address.
+            resolvedAddress = r;
+            recipientName = r;
+            requestOtp();
+        }
+    }
+
+    private void requestOtp() {
+        observeOnce(retRemoteDataSource.requestSendOtp(), res -> {
+            if (res.status == Resource.Status.SUCCESS) {
+                otpRequiredEvent.setValue(recipientName != null ? recipientName : resolvedAddress);
+            } else {
+                sendState.setValue(Resource.error(
+                        res.message != null ? res.message : "No se pudo enviar el código de verificación.", null));
+            }
+        });
+    }
+
+    /** Confirma el envío con el OTP introducido por el usuario. */
+    public void confirmSendWithOtp(String otp) {
+        if (resolvedAddress == null || pendingAmount == null) {
+            sendState.setValue(Resource.error("Falta información del envío. Inténtalo de nuevo.", null));
+            return;
+        }
+        if (otp == null || otp.trim().isEmpty()) {
+            sendState.setValue(Resource.error("Introduce el código de verificación.", null));
+            return;
+        }
+
+        sendState.setValue(Resource.loading());
+        SendCryptoRequest request =
+                new SendCryptoRequest(network, resolvedAddress, pendingAmount, otp.trim());
+
+        observeOnce(retRemoteDataSource.sendCrypto(request), res -> {
+            if (res.status == Resource.Status.SUCCESS) {
+                SendCryptoResponse data = res.data;
+                if (data != null && !data.success) {
+                    sendState.setValue(Resource.error(
+                            data.errorMessage != null ? data.errorMessage : "La transacción falló.", null));
+                } else {
+                    sendState.setValue(Resource.success(null));
+                }
+            } else {
+                sendState.setValue(Resource.error(
+                        res.message != null ? res.message : "La transacción falló.", null));
+            }
+        });
+    }
+
+    /** Observes a one-shot remote LiveData until it reaches a terminal (non-loading) state. */
+    private <T> void observeOnce(LiveData<Resource<T>> source, OnTerminal<T> callback) {
+        source.observeForever(new Observer<Resource<T>>() {
+            @Override
+            public void onChanged(Resource<T> value) {
+                if (value == null || value.status == Resource.Status.LOADING) {
+                    return;
+                }
+                source.removeObserver(this);
+                callback.onTerminal(value);
+            }
+        });
+    }
+
+    private interface OnTerminal<T> {
+        void onTerminal(Resource<T> result);
     }
 }

@@ -33,6 +33,24 @@ public interface ApiService {
     @GET("api/v1/wallet")
     Call<ApiResponse<List<WalletDto>>> getWallets();
 
+    // ========== SAFETIX RET (P2P transfer) ==========
+
+    /** Receiver publishes its current rotating Entry Token (RET) — called on every 30s rotation. */
+    @POST("api/v1/wallet/ret/register")
+    Call<ApiResponse<Void>> registerRet(@Body RegisterRetRequest request);
+
+    /** Sender resolves a scanned RET to the recipient's address on the chosen network (single-use). */
+    @POST("api/v1/wallet/ret/resolve")
+    Call<ApiResponse<ResolveRetResponse>> resolveRet(@Body ResolveRetRequest request);
+
+    /** Request the one-time code (email/SMS) required to confirm a transfer. */
+    @POST("api/v1/wallet/send/request-otp")
+    Call<ApiResponse<Void>> requestSendOtp();
+
+    /** Broadcast a transfer to the blockchain. */
+    @POST("api/v1/wallet/send")
+    Call<ApiResponse<SendCryptoResponse>> sendCrypto(@Body SendCryptoRequest request);
+
     // ========== CARDS ==========
 
     /** Add a debit or credit card to the user's account */
