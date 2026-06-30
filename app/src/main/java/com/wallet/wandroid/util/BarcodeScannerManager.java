@@ -28,7 +28,7 @@ public class BarcodeScannerManager {
         integrator.setCameraId(0);
         integrator.setBeepEnabled(false);
         integrator.setBarcodeImageEnabled(false);
-        integrator.setOrientationLocked(false);
+        integrator.setOrientationLocked(true); // keep the scanner in the app's portrait orientation
         integrator.initiateScan();
     }
 

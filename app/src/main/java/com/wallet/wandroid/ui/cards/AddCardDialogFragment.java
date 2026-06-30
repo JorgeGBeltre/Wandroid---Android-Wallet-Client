@@ -1,10 +1,14 @@
 package com.wallet.wandroid.ui.cards;
 
+import android.app.Activity;
 import android.app.Dialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
@@ -20,9 +24,22 @@ public class AddCardDialogFragment extends DialogFragment {
 
     private final OnCardAddedListener listener;
     private DialogAddCardBinding binding;
+    private ActivityResultLauncher<Intent> scanLauncher;
 
     public AddCardDialogFragment(OnCardAddedListener listener) {
         this.listener = listener;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        scanLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && binding != null) {
+                        fillFromScan(result.getData());
+                    }
+                });
     }
 
     @Nullable
@@ -42,8 +59,9 @@ public class AddCardDialogFragment extends DialogFragment {
         binding.btnSkinMagenta.setOnClickListener(v -> selectSkin("magenta"));
         binding.btnSkinBlue.setOnClickListener(v -> selectSkin("blue"));
 
-        // Setup scan button listener
-        binding.btnScanCard.setOnClickListener(v -> startScanningSimulation());
+        // Setup scan button listener — opens the live camera + OCR scanner.
+        binding.btnScanCard.setOnClickListener(v ->
+                scanLauncher.launch(new Intent(requireContext(), CardScanActivity.class)));
 
         binding.btnAdd.setOnClickListener(v -> {
             AddCardRequest req = new AddCardRequest();
@@ -75,36 +93,22 @@ public class AddCardDialogFragment extends DialogFragment {
         binding.ivSelectedBlue.setVisibility("blue".equals(skin) ? View.VISIBLE : View.GONE);
     }
 
-    private void startScanningSimulation() {
-        binding.layoutScannerOverlay.setVisibility(View.VISIBLE);
+    private void fillFromScan(Intent data) {
+        String number = data.getStringExtra(CardScanActivity.EXTRA_CARD_NUMBER);
+        String month = data.getStringExtra(CardScanActivity.EXTRA_EXP_MONTH);
+        String year = data.getStringExtra(CardScanActivity.EXTRA_EXP_YEAR);
 
-        // Start scanning line translate animation
-        android.view.animation.TranslateAnimation anim = new android.view.animation.TranslateAnimation(
-                android.view.animation.Animation.RELATIVE_TO_PARENT, 0.0f,
-                android.view.animation.Animation.RELATIVE_TO_PARENT, 0.0f,
-                android.view.animation.Animation.RELATIVE_TO_PARENT, 0.0f,
-                android.view.animation.Animation.RELATIVE_TO_PARENT, 0.9f
-        );
-        anim.setDuration(1200);
-        anim.setRepeatCount(android.view.animation.Animation.INFINITE);
-        anim.setRepeatMode(android.view.animation.Animation.REVERSE);
-        binding.viewScanLine.startAnimation(anim);
+        if (number != null && !number.isEmpty()) {
+            binding.etCardNumber.setText(number);
+        }
+        if (month != null && !month.isEmpty()) {
+            binding.etExpiryMonth.setText(month);
+        }
+        if (year != null && !year.isEmpty()) {
+            binding.etExpiryYear.setText(year);
+        }
 
-        // Auto-fill after 2.5 seconds
-        binding.layoutScannerOverlay.postDelayed(() -> {
-            if (isAdded() && getContext() != null) {
-                binding.viewScanLine.clearAnimation();
-                binding.layoutScannerOverlay.setVisibility(View.GONE);
-
-                binding.etCardholderName.setText("JORGE G BELTRE");
-                binding.etCardNumber.setText("4532718293810284");
-                binding.etExpiryMonth.setText("12");
-                binding.etExpiryYear.setText("30");
-                binding.etCvv.setText("123");
-
-                Toast.makeText(requireContext(), "Tarjeta escaneada con éxito", Toast.LENGTH_LONG).show();
-            }
-        }, 2500);
+        Toast.makeText(requireContext(), "Tarjeta escaneada. Revisa los datos.", Toast.LENGTH_LONG).show();
     }
 
     @Override
