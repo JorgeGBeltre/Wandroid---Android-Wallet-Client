@@ -14,6 +14,7 @@ import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.ui.kyc.KycActivity;
 import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import com.wallet.wandroid.ui.walletconnect.WalletConnectActivity;
+import com.wallet.wandroid.util.BiometricAuthManager;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
 import javax.inject.Inject;
@@ -67,8 +68,50 @@ public class SettingsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), DeveloperSettingsActivity.class))
         );
 
+        // Reflect the stored preference without firing the listener.
+        binding.switchBiometrics.setChecked(tokenManager.isBiometricEnabled());
         binding.switchBiometrics.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            Toast.makeText(requireContext(), "Biometrics " + (isChecked ? "enabled" : "disabled"), Toast.LENGTH_SHORT).show();
+            if (isChecked) {
+                if (!BiometricAuthManager.canAuthenticate(requireContext())) {
+                    Toast.makeText(requireContext(),
+                            BiometricAuthManager.unavailableReason(requireContext()), Toast.LENGTH_LONG).show();
+                    buttonView.setChecked(false);
+                    return;
+                }
+                // Require a successful biometric check before turning it on.
+                BiometricAuthManager.authenticate(
+                        requireActivity(),
+                        "Activar desbloqueo biométrico",
+                        "Confirma tu identidad para activarlo",
+                        "Cancelar",
+                        new BiometricAuthManager.AuthCallback() {
+                            @Override
+                            public void onSuccess() {
+                                tokenManager.setBiometricEnabled(true);
+                                if (binding != null) {
+                                    Toast.makeText(requireContext(),
+                                            "Desbloqueo biométrico activado", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                if (binding != null) {
+                                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                                    binding.switchBiometrics.setChecked(false);
+                                }
+                            }
+
+                            @Override
+                            public void onCancelled() {
+                                if (binding != null) {
+                                    binding.switchBiometrics.setChecked(false);
+                                }
+                            }
+                        });
+            } else {
+                tokenManager.setBiometricEnabled(false);
+            }
         });
 
         binding.btnLogout.setOnClickListener(v -> {

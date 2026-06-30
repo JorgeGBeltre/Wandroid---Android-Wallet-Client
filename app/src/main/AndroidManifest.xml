@@ -46,6 +46,8 @@
         <activity android:name=".ui.auth.PhoneAuthActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.auth.BiometricLockActivity"
+            android:exported="false" />
 
         <!-- Main Wallet App -->
         <activity android:name=".ui.main.MainActivity"

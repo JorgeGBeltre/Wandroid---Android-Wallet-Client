@@ -105,6 +105,15 @@ public class TokenManager {
 
     public boolean isLoggedIn() { return getToken() != null; }
 
+    private static final String KEY_BIOMETRIC_ENABLED = "biometric_unlock_enabled";
+
+    /** Whether the user opted into biometric app-unlock. */
+    public boolean isBiometricEnabled() { return prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false); }
+
+    public void setBiometricEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_BIOMETRIC_ENABLED, enabled).apply();
+    }
+
     /** True when the active session is the offline demo (see {@link DemoData}). */
     public boolean isDemoMode() { return DemoData.DEMO_TOKEN.equals(getToken()); }
 
