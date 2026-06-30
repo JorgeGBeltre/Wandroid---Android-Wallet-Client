@@ -27,6 +27,7 @@ Whether deploying against a live .NET 8 Web API or running in the local sandbox 
 - [Unit Testing](#unit-testing)
 - [Complete Workflows](#complete-workflows)
 - [Backend Integration](#backend-integration)
+- [Changelog](#changelog)
 - [License](#license)
 - [Contact](#contact)
 
@@ -302,6 +303,30 @@ To spin up PostgreSQL, Redis, and the API locally for mobile network testing:
    docker-compose up --build -d
    ```
 3. The database and API will run in the background, listening to requests on the mapped host ports.
+
+---
+
+## Changelog
+
+### 2026-06-29 — Real blockchain wiring, security lock, scanners
+
+**Safetix RET — P2P transfers**
+- Receive screen shows a rotating **safetix RET** QR (TOTP, regenerated every 30s) and registers it with the backend each tick (`ReceiveViewModel` + `RetRemoteDataSource`).
+- Send flow is no longer simulated: it **resolves** the scanned RET to a real recipient address, **requests a transaction OTP**, and **broadcasts** via `POST /wallet/send`. Added a **network picker** (SOL/ETH/BTC) on the send screen.
+
+**Wallet data — out of mock**
+- Home shows **real balances** (`GET /wallet/balance`, total USD + per-asset) and the transactions screen shows **real history** (`GET /wallet/transactions`), cached to Room. New `WalletBalance`/`AssetBalance` domain models, `GetBalanceUseCase`, and `TransactionRemoteDataSource`. Demo Mode still synthesizes data offline.
+
+**Security — app lock**
+- Added **biometric unlock** via the AndroidX Biometric library (`BiometricAuthManager`, `BiometricLockActivity`) wired to the Settings toggle.
+- Made the **passcode real** (SHA-256 hash in `EncryptedSharedPreferences`; `PasscodeActivity` SET/VERIFY modes).
+- Added **app re-lock on foreground** via `ProcessLifecycleOwner` (`AppLockManager`): returning from the background prompts passcode or biometric.
+
+**Scanners**
+- **WalletConnect** now opens the **live camera** to read `wc:` QR codes (was a static mock).
+- **Add card** now opens a real **CameraX + ML Kit OCR** scanner (`CardScanActivity`) that reads the card number (Luhn-validated) and expiry, with a **torch** toggle and higher analysis resolution for embossed cards.
+- Card number field **auto-groups** digits as `5342 1763 2005 5969`.
+- Fixed the QR scanner opening in landscape — added a **portrait-locked** `PortraitCaptureActivity`.
 
 ---
 
