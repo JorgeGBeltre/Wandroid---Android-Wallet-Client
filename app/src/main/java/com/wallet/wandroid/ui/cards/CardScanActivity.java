@@ -6,16 +6,20 @@ import android.content.pm.PackageManager;
 import android.media.Image;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.Size;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ExperimentalGetImage;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.core.Preview;
+import androidx.camera.core.resolutionselector.ResolutionSelector;
+import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.core.content.ContextCompat;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -41,13 +45,15 @@ public class CardScanActivity extends AppCompatActivity {
     public static final String EXTRA_EXP_YEAR = "extra_exp_year";
 
     private static final String TAG = "CardScanActivity";
-    // A run of 13–19 digits, optionally grouped by spaces or dashes.
-    private static final Pattern PAN_PATTERN = Pattern.compile("(?:\\d[ -]?){13,19}");
+    // 13–19 digits, tolerant of arbitrary spaces/dashes between groups.
+    private static final Pattern PAN_PATTERN = Pattern.compile("[0-9](?:[ \\-]*[0-9]){12,18}");
     private static final Pattern EXPIRY_PATTERN = Pattern.compile("(0[1-9]|1[0-2])\\s*/\\s*(\\d{2})");
 
     private ActivityCardScanBinding binding;
     private ExecutorService analysisExecutor;
     private TextRecognizer recognizer;
+    private Camera camera;
+    private boolean torchOn = false;
     private volatile boolean handled = false;
 
     private final ActivityResultLauncher<String> permissionLauncher =
@@ -87,19 +93,41 @@ public class CardScanActivity extends AppCompatActivity {
                 Preview preview = new Preview.Builder().build();
                 preview.setSurfaceProvider(binding.previewView.getSurfaceProvider());
 
+                // Higher analysis resolution so small / embossed card digits are legible to OCR.
+                ResolutionSelector resolutionSelector = new ResolutionSelector.Builder()
+                        .setResolutionStrategy(new ResolutionStrategy(
+                                new Size(1280, 720),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                        .build();
+
                 ImageAnalysis analysis = new ImageAnalysis.Builder()
+                        .setResolutionSelector(resolutionSelector)
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build();
                 analysis.setAnalyzer(analysisExecutor, this::analyze);
 
                 provider.unbindAll();
-                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
+                camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
+                setupTorch();
             } catch (Exception e) {
                 Log.e(TAG, "Failed to start camera", e);
                 Toast.makeText(this, "No se pudo iniciar la cámara", Toast.LENGTH_LONG).show();
                 finish();
             }
         }, ContextCompat.getMainExecutor(this));
+    }
+
+    private void setupTorch() {
+        if (binding == null || camera == null) return;
+        if (!camera.getCameraInfo().hasFlashUnit()) {
+            binding.btnTorch.setVisibility(android.view.View.GONE);
+            return;
+        }
+        binding.btnTorch.setOnClickListener(v -> {
+            torchOn = !torchOn;
+            camera.getCameraControl().enableTorch(torchOn);
+            binding.btnTorch.setText(torchOn ? "Apagar flash" : "Encender flash");
+        });
     }
 
     @ExperimentalGetImage
