@@ -106,12 +106,38 @@ public class TokenManager {
     public boolean isLoggedIn() { return getToken() != null; }
 
     private static final String KEY_BIOMETRIC_ENABLED = "biometric_unlock_enabled";
+    private static final String KEY_PASSCODE_HASH = "app_passcode_hash";
 
     /** Whether the user opted into biometric app-unlock. */
     public boolean isBiometricEnabled() { return prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false); }
 
     public void setBiometricEnabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_BIOMETRIC_ENABLED, enabled).apply();
+    }
+
+    /** Whether the user has set an app passcode. */
+    public boolean hasPasscode() { return prefs.getString(KEY_PASSCODE_HASH, null) != null; }
+
+    /** Stores the passcode as a SHA-256 hash (the prefs file is itself AES-encrypted at rest). */
+    public void setPasscode(String passcode) {
+        prefs.edit().putString(KEY_PASSCODE_HASH, sha256(passcode)).apply();
+    }
+
+    public boolean verifyPasscode(String passcode) {
+        String stored = prefs.getString(KEY_PASSCODE_HASH, null);
+        return stored != null && stored.equals(sha256(passcode));
+    }
+
+    public void clearPasscode() { prefs.edit().remove(KEY_PASSCODE_HASH).apply(); }
+
+    private static String sha256(String input) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return CryptoUtils.bytesToHex(digest);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 unavailable", e);
+        }
     }
 
     /** True when the active session is the offline demo (see {@link DemoData}). */

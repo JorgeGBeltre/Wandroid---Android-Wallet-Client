@@ -3,10 +3,10 @@ package com.wallet.wandroid.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
-import com.wallet.wandroid.ui.auth.BiometricLockActivity;
 import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.ui.auth.OnboardingActivity;
 import com.wallet.wandroid.ui.main.MainActivity;
+import com.wallet.wandroid.util.AppLock;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
 import javax.inject.Inject;
@@ -28,9 +28,9 @@ public class SplashActivity extends AppCompatActivity {
         if (!onboardingCompleted) {
             intent = new Intent(this, OnboardingActivity.class);
         } else if (tokenManager.isLoggedIn()) {
-            // Gate entry behind biometrics when the user opted in.
-            intent = tokenManager.isBiometricEnabled()
-                    ? new Intent(this, BiometricLockActivity.class)
+            // Gate entry behind the app lock (passcode and/or biometric) when configured.
+            intent = AppLock.isConfigured(tokenManager)
+                    ? AppLock.unlockIntent(this, tokenManager, true)
                     : new Intent(this, MainActivity.class);
         } else {
             intent = new Intent(this, LoginActivity.class);

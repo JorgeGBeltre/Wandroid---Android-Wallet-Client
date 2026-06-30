@@ -6,6 +6,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.wallet.wandroid.databinding.ActivityBiometricLockBinding;
 import com.wallet.wandroid.ui.main.MainActivity;
+import com.wallet.wandroid.util.AppLock;
 import com.wallet.wandroid.util.BiometricAuthManager;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
@@ -23,11 +24,16 @@ public class BiometricLockActivity extends AppCompatActivity {
     @Inject
     TokenManager tokenManager;
 
+    private boolean launchMain;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityBiometricLockBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // Cold start has no screen underneath, so default to launching Main on success.
+        launchMain = getIntent().getBooleanExtra(AppLock.EXTRA_LAUNCH_MAIN, true);
 
         binding.btnUnlock.setOnClickListener(v -> promptBiometric());
         binding.btnUsePassword.setOnClickListener(v -> goToLogin());
@@ -50,7 +56,7 @@ public class BiometricLockActivity extends AppCompatActivity {
                 new BiometricAuthManager.AuthCallback() {
                     @Override
                     public void onSuccess() {
-                        goToMain();
+                        unlock();
                     }
 
                     @Override
@@ -67,8 +73,10 @@ public class BiometricLockActivity extends AppCompatActivity {
                 });
     }
 
-    private void goToMain() {
-        startActivity(new Intent(this, MainActivity.class));
+    private void unlock() {
+        if (launchMain) {
+            startActivity(new Intent(this, MainActivity.class));
+        }
         finish();
     }
 
