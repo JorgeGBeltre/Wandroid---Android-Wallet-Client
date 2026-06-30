@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -59,6 +61,32 @@ public class AddCardDialogFragment extends DialogFragment {
         binding.btnSkinMagenta.setOnClickListener(v -> selectSkin("magenta"));
         binding.btnSkinBlue.setOnClickListener(v -> selectSkin("blue"));
 
+        // Group the card number in blocks of 4 as the user types: 5342 1763 2005 5969
+        binding.etCardNumber.addTextChangedListener(new TextWatcher() {
+            private boolean editing = false;
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (editing) return;
+                editing = true;
+
+                String digits = s.toString().replaceAll("[^0-9]", "");
+                if (digits.length() > 19) digits = digits.substring(0, 19);
+
+                StringBuilder formatted = new StringBuilder();
+                for (int i = 0; i < digits.length(); i++) {
+                    if (i > 0 && i % 4 == 0) formatted.append(' ');
+                    formatted.append(digits.charAt(i));
+                }
+
+                s.replace(0, s.length(), formatted.toString());
+                editing = false;
+            }
+        });
+
         // Setup scan button listener — opens the live camera + OCR scanner.
         binding.btnScanCard.setOnClickListener(v ->
                 scanLauncher.launch(new Intent(requireContext(), CardScanActivity.class)));
@@ -66,7 +94,7 @@ public class AddCardDialogFragment extends DialogFragment {
         binding.btnAdd.setOnClickListener(v -> {
             AddCardRequest req = new AddCardRequest();
             req.cardholderName = binding.etCardholderName.getText().toString().trim();
-            req.cardNumber = binding.etCardNumber.getText().toString().trim();
+            req.cardNumber = binding.etCardNumber.getText().toString().replaceAll("[^0-9]", "");
             req.expirationMonth = binding.etExpiryMonth.getText().toString().trim();
             req.expirationYear = binding.etExpiryYear.getText().toString().trim();
             req.cvv = binding.etCvv.getText().toString().trim();
