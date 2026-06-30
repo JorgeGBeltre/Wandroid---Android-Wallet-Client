@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
+import com.wallet.wandroid.ui.common.PortraitCaptureActivity;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -28,7 +29,9 @@ public class BarcodeScannerManager {
         integrator.setCameraId(0);
         integrator.setBeepEnabled(false);
         integrator.setBarcodeImageEnabled(false);
-        integrator.setOrientationLocked(true); // keep the scanner in the app's portrait orientation
+        // Use a portrait-pinned capture screen (the default ZXing one opens in landscape).
+        integrator.setOrientationLocked(false);
+        integrator.setCaptureActivity(PortraitCaptureActivity.class);
         integrator.initiateScan();
     }
 
