@@ -61,6 +61,11 @@ public class AddCardDialogFragment extends DialogFragment {
         binding.btnSkinMagenta.setOnClickListener(v -> selectSkin("magenta"));
         binding.btnSkinBlue.setOnClickListener(v -> selectSkin("blue"));
 
+        // The layout's inputType="number" filters out spaces; allow digits + space so the
+        // grouping below sticks (keeps the numeric keyboard).
+        binding.etCardNumber.setKeyListener(
+                android.text.method.DigitsKeyListener.getInstance("0123456789 "));
+
         // Group the card number in blocks of 4 as the user types: 5342 1763 2005 5969
         binding.etCardNumber.addTextChangedListener(new TextWatcher() {
             private boolean editing = false;
