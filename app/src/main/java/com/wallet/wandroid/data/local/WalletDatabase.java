@@ -39,7 +39,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
  *    - Realizar pruebas unitarias automatizadas de migración usando `MigrationTestHelper` para verificar
  *      que los datos previos del usuario sobrevivan a la actualización.
  */
-@Database(entities = {WalletEntity.class, CardEntity.class, TransactionEntity.class}, version = 1, exportSchema = false)
+@Database(entities = {WalletEntity.class, CardEntity.class, TransactionEntity.class}, version = 2, exportSchema = false)
 @TypeConverters({Converters.class})
 public abstract class WalletDatabase extends RoomDatabase {
     
