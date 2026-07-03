@@ -10,6 +10,7 @@ import com.wallet.wandroid.data.remote.RetRemoteDataSource;
 import com.wallet.wandroid.network.ResolveRetResponse;
 import com.wallet.wandroid.network.SendCryptoRequest;
 import com.wallet.wandroid.network.SendCryptoResponse;
+import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import java.math.BigDecimal;
 import javax.inject.Inject;
@@ -18,6 +19,7 @@ import javax.inject.Inject;
 public class SendViewModel extends ViewModel {
 
     private final RetRemoteDataSource retRemoteDataSource;
+    private final TokenManager tokenManager;
 
     private final MutableLiveData<String> recipientToken = new MutableLiveData<>();
     private final MutableLiveData<String> validationError = new MutableLiveData<>();
@@ -35,8 +37,9 @@ public class SendViewModel extends ViewModel {
     private BigDecimal pendingAmount;
 
     @Inject
-    public SendViewModel(RetRemoteDataSource retRemoteDataSource) {
+    public SendViewModel(RetRemoteDataSource retRemoteDataSource, TokenManager tokenManager) {
         this.retRemoteDataSource = retRemoteDataSource;
+        this.tokenManager = tokenManager;
     }
 
     public LiveData<String> getRecipientToken() {
@@ -137,6 +140,12 @@ public class SendViewModel extends ViewModel {
         this.pendingAmount = amt;
 
         String r = recipient.trim();
+
+        if (tokenManager.isDemoMode()) {
+            sendState.setValue(Resource.error("El envío no está disponible en modo demo.", null));
+            return;
+        }
+
         sendState.setValue(Resource.loading());
 
         if (r.matches("^[0-9a-fA-F]{64}$")) {
@@ -179,6 +188,11 @@ public class SendViewModel extends ViewModel {
         }
         if (otp == null || otp.trim().isEmpty()) {
             sendState.setValue(Resource.error("Introduce el código de verificación.", null));
+            return;
+        }
+
+        if (tokenManager.isDemoMode()) {
+            sendState.setValue(Resource.error("El envío no está disponible en modo demo.", null));
             return;
         }
 

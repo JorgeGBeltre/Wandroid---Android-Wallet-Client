@@ -23,7 +23,7 @@ public interface ApiService {
     Call<ApiResponse<AuthResponse>> googleLogin(@Body GoogleLoginRequest request);
 
     @POST("api/v1/auth/refresh")
-    Call<ApiResponse<AuthResponse>> refreshToken(@Body Object request);
+    Call<ApiResponse<AuthResponse>> refreshToken(@Body RefreshRequest request);
 
     @POST("api/v1/auth/logout")
     Call<ApiResponse<Void>> logout();

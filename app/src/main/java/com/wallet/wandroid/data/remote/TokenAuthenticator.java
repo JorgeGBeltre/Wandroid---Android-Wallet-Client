@@ -5,10 +5,9 @@ import android.content.Intent;
 import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.AuthResponse;
 import com.wallet.wandroid.network.ApiResponse;
+import com.wallet.wandroid.network.RefreshRequest;
 import com.wallet.wandroid.util.TokenManager;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import okhttp3.Authenticator;
@@ -86,10 +85,8 @@ public class TokenAuthenticator implements Authenticator {
                 .build();
 
         ApiService refreshService = retrofit.create(ApiService.class);
-        
-        Map<String, String> body = new HashMap<>();
-        body.put("token", expiredToken);
-        body.put("refreshToken", refreshToken);
+
+        RefreshRequest body = new RefreshRequest(expiredToken, refreshToken);
 
         Call<ApiResponse<AuthResponse>> call = refreshService.refreshToken(body);
         try {
