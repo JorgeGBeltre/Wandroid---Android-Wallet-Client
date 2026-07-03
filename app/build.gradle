@@ -18,10 +18,16 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Emulator loopback to host machine; see src/debug network_security_config.xml for cleartext allowance.
+            buildConfigField "String", "BASE_URL", "\"http://10.0.2.2:5001/\""
+        }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // TODO: replace with the team's real production HTTPS domain before shipping.
+            buildConfigField "String", "BASE_URL", "\"https://api.walletapp.example.com/\""
         }
     }
 
@@ -31,6 +37,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig true
         viewBinding true
     }
 

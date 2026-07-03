@@ -1,5 +1,7 @@
 package com.wallet.wandroid.network;
 
+import com.wallet.wandroid.BuildConfig;
+
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
@@ -7,14 +9,13 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Singleton Retrofit client. In production, replace BASE_URL with your server URL.
+ * Singleton Retrofit client. BASE_URL is supplied per build type via BuildConfig
+ * (see app/build.gradle buildTypes { debug / release } buildConfigField "BASE_URL").
  * For Android Emulator: 10.0.2.2 maps to localhost on the host machine.
  */
 public class RetrofitClient {
 
-    // Change this to your production URL when deploying:
-    // Emulator uses 10.0.2.2; physical phone on same WiFi uses the PC's LAN IP.
-    private static final String BASE_URL = "http://10.0.0.182:5001/";
+    private static final String BASE_URL = BuildConfig.BASE_URL;
 
     private static RetrofitClient instance;
     private final ApiService apiService;

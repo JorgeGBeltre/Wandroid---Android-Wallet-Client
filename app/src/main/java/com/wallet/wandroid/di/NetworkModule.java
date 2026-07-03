@@ -1,5 +1,6 @@
 package com.wallet.wandroid.di;
 
+import com.wallet.wandroid.BuildConfig;
 import com.wallet.wandroid.data.remote.AuthInterceptor;
 import com.wallet.wandroid.data.remote.TokenAuthenticator;
 import com.wallet.wandroid.network.ApiService;
@@ -17,7 +18,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 @Module
 @InstallIn(SingletonComponent.class)
 public class NetworkModule {
-    private static final String BASE_URL = "http://10.0.0.182:5001/";
+    // BASE_URL is supplied per build type via BuildConfig
+    // (see app/build.gradle buildTypes { debug / release } buildConfigField "BASE_URL").
+    private static final String BASE_URL = BuildConfig.BASE_URL;
 
     @Provides
     @Singleton
