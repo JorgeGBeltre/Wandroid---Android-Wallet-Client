@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Transactions: direction -->
+    <string name="transaction_received">Received</string>
+    <string name="transaction_sent">Sent</string>
+    <string name="cd_transaction_received_icon">Received transaction</string>
+    <string name="cd_transaction_sent_icon">Sent transaction</string>
+
+    <!-- Transactions: list states -->
+    <string name="transactions_empty_title">No activity yet</string>
+    <string name="transactions_empty_message">You have no transactions yet. Receive or send crypto to get started.</string>
+    <string name="transactions_error_title">Couldn\'t load history</string>
+    <string name="transactions_error_offline_message">No connection. Check your network and retry.</string>
+    <string name="action_retry">Retry</string>
+</resources>

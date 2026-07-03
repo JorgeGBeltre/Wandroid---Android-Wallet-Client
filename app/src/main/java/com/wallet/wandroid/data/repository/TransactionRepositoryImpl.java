@@ -1,7 +1,9 @@
 package com.wallet.wandroid.data.repository;
 
+import android.content.Context;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.data.local.TransactionDao;
 import com.wallet.wandroid.data.local.TransactionEntity;
@@ -11,6 +13,7 @@ import com.wallet.wandroid.domain.repository.TransactionRepository;
 import com.wallet.wandroid.network.TransactionDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -23,14 +26,16 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     private final TransactionDao transactionDao;
     private final TokenManager tokenManager;
     private final Executor executor;
+    private final Context context;
 
     @Inject
     public TransactionRepositoryImpl(TransactionRemoteDataSource remoteDataSource, TransactionDao transactionDao,
-                                     TokenManager tokenManager, Executor executor) {
+                                     TokenManager tokenManager, Executor executor, @ApplicationContext Context context) {
         this.remoteDataSource = remoteDataSource;
         this.transactionDao = transactionDao;
         this.tokenManager = tokenManager;
         this.executor = executor;
+        this.context = context;
     }
 
     @Override
@@ -81,11 +86,13 @@ public class TransactionRepositoryImpl implements TransactionRepository {
 
     private TransactionEntity mapDtoToEntity(TransactionDto dto) {
         String symbol = symbolFor(dto.blockchainNetwork);
-        // History currently returns the user's outgoing transfers only.
-        String title = "Enviado " + symbol;
-        String subtitle = shortAddress(dto.toAddress) + " · " + (dto.status != null ? dto.status : "");
-        String amount = "-" + trimAmount(dto.amount) + " " + symbol;
-        return new TransactionEntity(dto.id, title, subtitle, amount, false, 0L);
+        boolean incoming = dto.isIncoming;
+        String direction = context.getString(incoming ? R.string.transaction_received : R.string.transaction_sent);
+        String title = direction + " " + symbol;
+        String counterpartyAddress = incoming ? dto.fromAddress : dto.toAddress;
+        String subtitle = shortAddress(counterpartyAddress) + " · " + (dto.status != null ? dto.status : "");
+        String amount = (incoming ? "+" : "-") + trimAmount(dto.amount) + " " + symbol;
+        return new TransactionEntity(dto.id, title, subtitle, amount, incoming, 0L);
     }
 
     private String symbolFor(String network) {

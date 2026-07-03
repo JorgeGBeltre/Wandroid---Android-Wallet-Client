@@ -6,4 +6,17 @@
         Go to: Firebase Console → Project Settings → General → Your Apps → Web App → OAuth 2.0 Client ID
     -->
     <string name="web_client_id">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+
+    <!-- Transactions: direction -->
+    <string name="transaction_received">Recibido</string>
+    <string name="transaction_sent">Enviado</string>
+    <string name="cd_transaction_received_icon">Transacción recibida</string>
+    <string name="cd_transaction_sent_icon">Transacción enviada</string>
+
+    <!-- Transactions: list states -->
+    <string name="transactions_empty_title">Aún no hay movimientos</string>
+    <string name="transactions_empty_message">Aún no tienes transacciones. Recibe o envía cripto para empezar.</string>
+    <string name="transactions_error_title">No se pudo cargar el historial</string>
+    <string name="transactions_error_offline_message">Sin conexión. Revisa tu red y reintenta.</string>
+    <string name="action_retry">Reintentar</string>
 </resources>

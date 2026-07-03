@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Reusable empty / error / offline state block.
+    Include with <include layout="@layout/view_state" android:id="@+id/..."/> and toggle
+    visibility of the root plus the fields via a small binder helper (see StateView).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/stateRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:paddingHorizontal="32dp"
+    android:paddingVertical="40dp"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <ImageView
+        android:id="@+id/ivStateIcon"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/circle_icon_bg"
+        android:padding="16dp"
+        android:src="@drawable/ic_history"
+        app:tint="@color/textSecondary"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/tvStateTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textColor="@color/textPrimary"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        tools:text="@string/transactions_empty_title" />
+
+    <TextView
+        android:id="@+id/tvStateMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:textColor="@color/textSecondary"
+        android:textSize="13.5sp"
+        tools:text="@string/transactions_empty_message" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStateAction"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="20dp"
+        android:minWidth="140dp"
+        android:text="@string/action_retry"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:visibility="visible"
+        app:backgroundTint="@color/accent"
+        app:cornerRadius="16dp" />
+
+</LinearLayout>

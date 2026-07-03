@@ -3,6 +3,7 @@ package com.wallet.wandroid.ui.transactions;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -40,12 +41,14 @@ public class TransactionsAdapter extends RecyclerView.Adapter<TransactionsAdapte
     }
 
     static class TxViewHolder extends RecyclerView.ViewHolder {
+        private final ImageView ivTxIcon;
         private final TextView tvTitle;
         private final TextView tvSubtitle;
         private final TextView tvAmount;
 
         TxViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivTxIcon = itemView.findViewById(R.id.ivTxIcon);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvSubtitle = itemView.findViewById(R.id.tvSubtitle);
             tvAmount = itemView.findViewById(R.id.tvAmount);
@@ -55,8 +58,16 @@ public class TransactionsAdapter extends RecyclerView.Adapter<TransactionsAdapte
             tvTitle.setText(tx.getTitle());
             tvSubtitle.setText(tx.getSubtitle());
             tvAmount.setText(tx.getAmount());
-            int colorRes = tx.isIncoming() ? R.color.success : R.color.error;
-            tvAmount.setTextColor(ContextCompat.getColor(itemView.getContext(), colorRes));
+
+            boolean incoming = tx.isIncoming();
+            int colorRes = incoming ? R.color.success : R.color.textPrimary;
+            int color = ContextCompat.getColor(itemView.getContext(), colorRes);
+            tvAmount.setTextColor(color);
+
+            ivTxIcon.setImageResource(incoming ? R.drawable.ic_receive : R.drawable.ic_send);
+            ivTxIcon.setImageTintList(android.content.res.ColorStateList.valueOf(color));
+            ivTxIcon.setContentDescription(itemView.getContext().getString(
+                    incoming ? R.string.cd_transaction_received_icon : R.string.cd_transaction_sent_icon));
         }
     }
 }
