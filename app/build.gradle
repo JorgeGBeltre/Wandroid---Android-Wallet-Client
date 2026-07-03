@@ -12,9 +12,36 @@ android {
         applicationId "com.wallet.wandroid"
         minSdk 26
         targetSdk 35
+        // Version scheme: versionName follows semantic versioning "MAJOR.MINOR.PATCH"
+        // (MAJOR = breaking/incompatible changes, MINOR = backwards-compatible features,
+        // PATCH = backwards-compatible fixes). versionCode is a separate monotonic integer
+        // that must be incremented by 1 (or more) on every release uploaded to Play, and
+        // never reused or decreased.
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Release signing config, populated from environment variables or gradle.properties
+    // so no secrets are ever committed to source control. Required keys (set ALL four
+    // via env vars or ~/.gradle/gradle.properties / project gradle.properties):
+    //   WANDROID_KEYSTORE           - absolute path to the .jks/.keystore file
+    //   WANDROID_KEYSTORE_PASSWORD  - keystore password
+    //   WANDROID_KEY_ALIAS          - key alias inside the keystore
+    //   WANDROID_KEY_PASSWORD       - password for that key alias
+    // When none of these are set, signingConfigs.release stays unconfigured and is NOT
+    // attached to buildTypes.release, so `assembleRelease`/`assembleDebug` still work
+    // unsigned for local development. Never commit the keystore file itself.
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("WANDROID_KEYSTORE") ?: (project.findProperty("WANDROID_KEYSTORE") ?: "")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("WANDROID_KEYSTORE_PASSWORD") ?: project.findProperty("WANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("WANDROID_KEY_ALIAS") ?: project.findProperty("WANDROID_KEY_ALIAS")
+                keyPassword System.getenv("WANDROID_KEY_PASSWORD") ?: project.findProperty("WANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -28,6 +55,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // TODO: replace with the team's real production HTTPS domain before shipping.
             buildConfigField "String", "BASE_URL", "\"https://api.walletapp.example.com/\""
+            // Only attach the release signing config when a keystore has actually been
+            // supplied (see signingConfigs.release above); otherwise leave the build
+            // unsigned so local/CI builds without secrets configured don't fail.
+            if (System.getenv("WANDROID_KEYSTORE") || project.hasProperty("WANDROID_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

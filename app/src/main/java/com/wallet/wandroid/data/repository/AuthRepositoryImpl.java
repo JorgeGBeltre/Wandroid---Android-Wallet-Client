@@ -3,6 +3,7 @@ package com.wallet.wandroid.data.repository;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.MediatorLiveData;
+import com.wallet.wandroid.BuildConfig;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.domain.model.User;
 import com.wallet.wandroid.domain.repository.AuthRepository;
@@ -29,7 +30,10 @@ public class AuthRepositoryImpl implements AuthRepository {
 
     @Override
     public LiveData<Resource<User>> login(String email, String password) {
-        if ("demo@wallet.com".equalsIgnoreCase(email) && "1234".equals(password)) {
+        // Demo-mode login shortcut is a debug-only convenience (offline, no backend).
+        // Gated behind BuildConfig.DEBUG so it can never be triggered in a release
+        // build, even if someone learns/guesses the demo credentials.
+        if (BuildConfig.DEBUG && "demo@wallet.com".equalsIgnoreCase(email) && "1234".equals(password)) {
             MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
             User demoUser = new User("demo-user-id", "demo@wallet.com", "Demo User", "VERIFIED");
             tokenManager.saveSession(
