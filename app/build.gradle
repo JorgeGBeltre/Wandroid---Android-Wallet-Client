@@ -7,13 +7,13 @@ plugins {
 // Dev BASE_URL resolution (debug builds only):
 //   1. local.properties  wallet.baseUrl  (per-developer override, git-ignored)
 //   2. gradle.properties wallet.baseUrl  (committed team default)
-//   3. fallback: emulator loopback to the host's Docker API on :8080
+//   3. fallback: emulator loopback to the host's Docker API on :18080
 def localProps = new Properties()
 def localPropsFile = rootProject.file('local.properties')
 if (localPropsFile.exists()) {
     localPropsFile.withInputStream { localProps.load(it) }
 }
-def resolvedBaseUrl = localProps.getProperty('wallet.baseUrl') ?: (project.findProperty('wallet.baseUrl') ?: 'http://10.0.2.2:8080/')
+def resolvedBaseUrl = localProps.getProperty('wallet.baseUrl') ?: (project.findProperty('wallet.baseUrl') ?: 'http://10.0.2.2:18080/')
 
 android {
     namespace 'com.wallet.wandroid'
