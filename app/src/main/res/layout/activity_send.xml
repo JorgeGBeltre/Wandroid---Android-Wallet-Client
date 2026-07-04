@@ -81,6 +81,8 @@
                 android:background="@android:color/transparent"
                 android:fontFamily="monospace"
                 android:hint="Recipient address"
+                android:maxLines="1"
+                android:ellipsize="middle"
                 android:textColor="@color/textPrimary"
                 android:textColorHint="@color/textMuted"
                 android:textSize="15sp" />
@@ -173,6 +175,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="coffee.eth"
                         android:textColor="@color/textPrimary"
                         android:textSize="13sp"
@@ -182,6 +186,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
+                        android:maxLines="1"
+                        android:ellipsize="middle"
                         android:text="0x4a…b21"
                         android:textColor="@color/textMuted"
                         android:textSize="11sp" />
@@ -222,6 +228,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="alice.eth"
                         android:textColor="@color/textPrimary"
                         android:textSize="13sp"
@@ -231,6 +239,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
+                        android:maxLines="1"
+                        android:ellipsize="middle"
                         android:text="0x91…4de"
                         android:textColor="@color/textMuted"
                         android:textSize="11sp" />

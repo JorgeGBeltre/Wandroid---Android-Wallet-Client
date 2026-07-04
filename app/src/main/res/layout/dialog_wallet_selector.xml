@@ -87,7 +87,9 @@
                 android:text="Wallet 01"
                 android:textColor="@color/textPrimary"
                 android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tvWalletBalanceItem"
@@ -96,7 +98,9 @@
                 android:text="$12,847.32"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:ellipsize="end" />
         </LinearLayout>
 
         <ImageView
@@ -139,7 +143,9 @@
                 android:text="Savings"
                 android:textColor="@color/textPrimary"
                 android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -147,7 +153,9 @@
                 android:text="$3,120.55"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:ellipsize="end" />
         </LinearLayout>
 
         <ImageView

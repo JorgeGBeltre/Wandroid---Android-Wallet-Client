@@ -31,7 +31,9 @@
             android:text="Solana"
             android:textColor="@color/textPrimary"
             android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvAssetChange"
@@ -60,7 +62,9 @@
             android:text="$0.00"
             android:textColor="@color/textPrimary"
             android:textSize="14.5sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvAssetBalanceTokens"
@@ -69,7 +73,9 @@
             android:text="0 SOL"
             android:textColor="@color/textSecondary"
             android:textSize="12sp"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
     </LinearLayout>
 
 </RelativeLayout>
