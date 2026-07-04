@@ -24,5 +24,12 @@
     <color name="success">#10B981</color>
     <color name="error">#EF4444</color>
     <color name="warning">#F59E0B</color>
+
+    <!-- Tabler-style bottom navigation (lavender bar + purple FAB) -->
+    <color name="nav_bar_bg">#F1ECFB</color>
+    <color name="nav_accent">#6C4CE0</color>
+    <color name="nav_accent_dark">#5A38C7</color>
+    <color name="nav_icon_inactive">#B4A8E6</color>
+    <color name="nav_fab_icon">#FFFFFF</color>
 </resources>
 

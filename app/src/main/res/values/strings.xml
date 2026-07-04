@@ -40,4 +40,11 @@
     <string name="receive_error_title">No se pudieron cargar tus direcciones</string>
     <string name="receive_empty_title">No hay direcciones disponibles</string>
     <string name="receive_empty_message">Aún no tienes wallets para recibir. Reintenta en un momento.</string>
+
+    <!-- Bottom navigation (content descriptions) -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_calendar">Calendario</string>
+    <string name="nav_add">Agregar</string>
+    <string name="nav_documents">Documentos</string>
+    <string name="nav_community">Comunidad</string>
 </resources>

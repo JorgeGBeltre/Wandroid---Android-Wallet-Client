@@ -33,4 +33,11 @@
     <string name="receive_error_title">Couldn\'t load your addresses</string>
     <string name="receive_empty_title">No addresses available</string>
     <string name="receive_empty_message">You don\'t have wallets to receive yet. Try again in a moment.</string>
+
+    <!-- Bottom navigation (content descriptions) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_add">Add</string>
+    <string name="nav_documents">Documents</string>
+    <string name="nav_community">Community</string>
 </resources>
