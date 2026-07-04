@@ -25,11 +25,11 @@
     <color name="error">#EF4444</color>
     <color name="warning">#F59E0B</color>
 
-    <!-- Tabler-style bottom navigation (lavender bar + purple FAB) -->
-    <color name="nav_bar_bg">#F1ECFB</color>
-    <color name="nav_accent">#6C4CE0</color>
-    <color name="nav_accent_dark">#5A38C7</color>
-    <color name="nav_icon_inactive">#B4A8E6</color>
-    <color name="nav_fab_icon">#FFFFFF</color>
+    <!-- Tabler-style bottom navigation — mapped to the app's dark + green theme -->
+    <color name="nav_bar_bg">@color/surface</color>
+    <color name="nav_accent">@color/accent</color>
+    <color name="nav_accent_dark">@color/accentDark</color>
+    <color name="nav_icon_inactive">@color/textSecondary</color>
+    <color name="nav_fab_icon">@color/white</color>
 </resources>
 
