@@ -5,8 +5,10 @@ import com.wallet.wandroid.network.CardResponse;
 import com.wallet.wandroid.network.WalletDto;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * In-memory fake data for DEMO MODE (offline, no backend).
@@ -44,6 +46,17 @@ public final class DemoData {
         list.add(usdt);
 
         return list;
+    }
+
+    // ===== Prices (fallback for demo mode — no live price oracle) =====
+    public static Map<String, Double> prices() {
+        Map<String, Double> prices = new HashMap<>();
+        prices.put("ETH", 3120.50);
+        prices.put("BTC", 92450.0);
+        prices.put("SOL", 145.50);
+        prices.put("USDC", 1.00);
+        prices.put("USDT", 1.00);
+        return prices;
     }
 
     // ===== Cards (mutable for the session) =====

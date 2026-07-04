@@ -11,13 +11,17 @@ import com.wallet.wandroid.domain.model.Wallet;
 import com.wallet.wandroid.domain.model.WalletBalance;
 import com.wallet.wandroid.domain.repository.WalletRepository;
 import com.wallet.wandroid.network.AssetBalanceDto;
+import com.wallet.wandroid.network.PriceDto;
 import com.wallet.wandroid.network.WalletBalanceResponse;
 import com.wallet.wandroid.network.WalletDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
 import com.wallet.wandroid.data.remote.WalletRemoteDataSource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.Executor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -118,6 +122,50 @@ public class WalletRepositoryImpl implements WalletRepository {
         });
 
         return result;
+    }
+
+    @Override
+    public LiveData<Resource<Map<String, Double>>> getPrices() {
+        // Demo mode has no real session — use the static fallback price map.
+        if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<Map<String, Double>>> demo = new MutableLiveData<>();
+            demo.setValue(Resource.success(DemoData.prices()));
+            return demo;
+        }
+
+        MediatorLiveData<Resource<Map<String, Double>>> result = new MediatorLiveData<>();
+        result.setValue(Resource.loading());
+
+        LiveData<Resource<List<PriceDto>>> remote = remoteDataSource.getPrices();
+        result.addSource(remote, res -> {
+            if (res == null) return;
+            switch (res.status) {
+                case SUCCESS:
+                    result.setValue(Resource.success(mapPrices(res.data)));
+                    result.removeSource(remote);
+                    break;
+                case ERROR:
+                    result.setValue(Resource.error(res.message, res.exception));
+                    result.removeSource(remote);
+                    break;
+                default:
+                    break;
+            }
+        });
+
+        return result;
+    }
+
+    private Map<String, Double> mapPrices(List<PriceDto> dtos) {
+        Map<String, Double> prices = new HashMap<>();
+        if (dtos != null) {
+            for (PriceDto p : dtos) {
+                if (p.symbol != null) {
+                    prices.put(p.symbol.toUpperCase(Locale.ROOT), p.usdPrice);
+                }
+            }
+        }
+        return prices;
     }
 
     private WalletBalance mapBalance(WalletBalanceResponse dto) {

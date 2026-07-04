@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.ApiResponse;
+import com.wallet.wandroid.network.PriceDto;
 import com.wallet.wandroid.network.WalletBalanceResponse;
 import com.wallet.wandroid.network.WalletDto;
 import java.util.List;
@@ -76,6 +77,35 @@ public class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
 
             @Override
             public void onFailure(Call<ApiResponse<WalletBalanceResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<List<PriceDto>>> getPrices() {
+        MutableLiveData<Resource<List<PriceDto>>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.getPrices().enqueue(new Callback<ApiResponse<List<PriceDto>>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<List<PriceDto>>> call, Response<ApiResponse<List<PriceDto>>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<List<PriceDto>> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<List<PriceDto>>> call, Throwable t) {
                 result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
             }
         });

@@ -45,6 +45,10 @@ public interface ApiService {
     @GET("api/v1/wallet/transactions")
     Call<ApiResponse<List<TransactionDto>>> getTransactions();
 
+    /** Live USD prices per asset symbol, computed by the backend's price oracle. */
+    @GET("api/v1/wallet/prices")
+    Call<ApiResponse<List<PriceDto>>> getPrices();
+
     // ========== SAFETIX RET (P2P transfer) ==========
 
     /** Receiver publishes its current rotating Entry Token (RET) — called on every 30s rotation. */
