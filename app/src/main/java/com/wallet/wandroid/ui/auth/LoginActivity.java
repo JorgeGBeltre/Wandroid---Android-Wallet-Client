@@ -130,12 +130,12 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.signInWithCredential(credential)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
-                        FirebaseUser user = mAuth.getCurrentUser();
-                        if (user != null) {
-                            user.getIdToken(true).addOnSuccessListener(result -> {
-                                viewModel.googleLogin(result.getToken());
-                            });
-                        }
+                        // Send the GOOGLE OAuth ID token (the one Google Sign-In returned, i.e. the
+                        // `idToken` argument = account.getIdToken()) to our backend at
+                        // POST /api/v1/auth/google, which validates it with GoogleJsonWebSignature.
+                        // NOT the Firebase ID token (mAuth.getCurrentUser().getIdToken()) — the backend
+                        // validates Google OAuth tokens, not Firebase securetoken JWTs.
+                        viewModel.googleLogin(idToken);
                     } else {
                         setLoading(false);
                         Log.w(TAG, "signInWithCredential:failure", task.getException());
