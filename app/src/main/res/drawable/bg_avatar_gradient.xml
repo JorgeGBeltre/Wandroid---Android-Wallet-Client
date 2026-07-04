@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wallet avatar: blue -> purple gradient blob (matches the design). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:startColor="#4F7BF7"
+        android:endColor="#9C5CF0"
+        android:angle="45" />
+</shape>
