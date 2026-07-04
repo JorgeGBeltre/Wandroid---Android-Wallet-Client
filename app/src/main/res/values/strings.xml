@@ -19,4 +19,13 @@
     <string name="transactions_error_title">No se pudo cargar el historial</string>
     <string name="transactions_error_offline_message">Sin conexión. Revisa tu red y reintenta.</string>
     <string name="action_retry">Reintentar</string>
+
+    <!-- Card scanner & accessibility (Phase K) -->
+    <string name="scan_card_hint">Coloca tu tarjeta dentro del marco</string>
+    <string name="scan_card_torch_on">Encender flash</string>
+    <string name="scan_card_torch_off">Apagar flash</string>
+    <string name="cd_close">Cerrar</string>
+    <string name="cd_back">Atrás</string>
+    <string name="cd_toggle_password">Mostrar u ocultar contraseña</string>
+    <string name="cd_settings">Ajustes</string>
 </resources>

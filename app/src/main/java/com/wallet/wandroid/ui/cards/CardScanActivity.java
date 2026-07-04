@@ -4,9 +4,12 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.Image;
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Size;
+import android.view.MotionEvent;
+import android.view.View;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -15,6 +18,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ExperimentalGetImage;
+import androidx.camera.core.FocusMeteringAction;
+import androidx.camera.core.MeteringPoint;
+import androidx.camera.core.MeteringPointFactory;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.core.Preview;
@@ -27,6 +33,7 @@ import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityCardScanBinding;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -109,6 +116,7 @@ public class CardScanActivity extends AppCompatActivity {
                 provider.unbindAll();
                 camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
                 setupTorch();
+                setupTapToFocus();
             } catch (Exception e) {
                 Log.e(TAG, "Failed to start camera", e);
                 Toast.makeText(this, "No se pudo iniciar la cámara", Toast.LENGTH_LONG).show();
@@ -120,14 +128,48 @@ public class CardScanActivity extends AppCompatActivity {
     private void setupTorch() {
         if (binding == null || camera == null) return;
         if (!camera.getCameraInfo().hasFlashUnit()) {
-            binding.btnTorch.setVisibility(android.view.View.GONE);
+            binding.btnTorch.setVisibility(View.GONE);
             return;
         }
         binding.btnTorch.setOnClickListener(v -> {
             torchOn = !torchOn;
             camera.getCameraControl().enableTorch(torchOn);
-            binding.btnTorch.setText(torchOn ? "Apagar flash" : "Encender flash");
+            binding.btnTorch.setText(torchOn ? R.string.scan_card_torch_off : R.string.scan_card_torch_on);
         });
+    }
+
+    /** Tap anywhere on the preview to focus there; shows a brief focus ring. */
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupTapToFocus() {
+        if (binding == null) return;
+        binding.scannerOverlay.setOnTouchListener((v, event) -> {
+            if (event.getAction() != MotionEvent.ACTION_UP) return false;
+            v.performClick();
+            if (camera == null || binding == null) return true;
+            MeteringPointFactory factory = binding.previewView.getMeteringPointFactory();
+            MeteringPoint point = factory.createPoint(event.getX(), event.getY());
+            FocusMeteringAction action = new FocusMeteringAction.Builder(point).build();
+            camera.getCameraControl().startFocusAndMetering(action);
+            showFocusRing(event.getX(), event.getY());
+            return true;
+        });
+    }
+
+    private void showFocusRing(float x, float y) {
+        if (binding == null) return;
+        final float half = getResources().getDisplayMetrics().density * 28f; // ring is 56dp
+        View ring = binding.focusRing;
+        ring.setTranslationX(x - half);
+        ring.setTranslationY(y - half);
+        ring.setVisibility(View.VISIBLE);
+        ring.setAlpha(1f);
+        ring.setScaleX(1.3f);
+        ring.setScaleY(1.3f);
+        ring.animate().alpha(0f).scaleX(1f).scaleY(1f).setDuration(600)
+                .withEndAction(() -> {
+                    if (binding != null) binding.focusRing.setVisibility(View.GONE);
+                })
+                .start();
     }
 
     @ExperimentalGetImage

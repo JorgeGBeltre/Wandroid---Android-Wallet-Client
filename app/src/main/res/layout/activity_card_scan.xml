@@ -9,33 +9,28 @@
         android:id="@+id/previewView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:importantForAccessibility="no"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 
-    <!-- Card framing guide (transparent border so the camera shows through) -->
-    <View
-        android:id="@+id/cardFrame"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginHorizontal="32dp"
-        android:background="@drawable/bg_card_scan_frame"
-        app:layout_constraintDimensionRatio="1.586:1"
+    <!-- Guidance overlay: dims the preview except a card-shaped window with corner
+         brackets. Also the tap-to-focus surface (handled in CardScanActivity). -->
+    <com.wallet.wandroid.ui.cards.ScannerOverlayView
+        android:id="@+id/scannerOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintBottom_toBottomOf="parent" />
 
+    <!-- Tap-to-focus feedback ring; positioned + shown briefly in code. -->
     <ImageView
-        android:id="@+id/btnClose"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:layout_margin="16dp"
-        android:background="@drawable/circle_icon_bg"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="10dp"
-        android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="@color/white"
+        android:id="@+id/focusRing"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_focus_ring"
+        android:visibility="gone"
+        android:importantForAccessibility="no"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -43,24 +38,42 @@
         android:id="@+id/tvHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
         android:background="@drawable/circle_icon_bg"
         android:paddingHorizontal="16dp"
         android:paddingVertical="10dp"
-        android:text="Encuadra el frente de tu tarjeta"
+        android:text="@string/scan_card_hint"
         android:textColor="@color/white"
         android:textSize="14sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/cardFrame"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintVertical_bias="0.16"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <ImageView
+        android:id="@+id/btnClose"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="12dp"
+        android:background="@drawable/circle_icon_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="@string/cd_close"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        app:tint="@color/white"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnTorch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="40dp"
-        android:text="Encender flash"
+        android:minHeight="48dp"
+        android:text="@string/scan_card_torch_on"
         android:textColor="@color/white"
         android:textAllCaps="false"
         app:backgroundTint="@color/surface"

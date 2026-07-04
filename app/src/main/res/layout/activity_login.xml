@@ -38,6 +38,7 @@
                     android:layout_height="48dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_app_logo"
+                    android:importantForAccessibility="no"
                     android:scaleType="fitCenter" />
             </FrameLayout>
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tap-to-focus feedback ring shown briefly at the touch point on the card scanner. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <stroke
+        android:width="2dp"
+        android:color="@color/accent" />
+    <solid android:color="@color/transparent" />
+</shape>

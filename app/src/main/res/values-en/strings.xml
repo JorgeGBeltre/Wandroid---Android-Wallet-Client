@@ -12,4 +12,13 @@
     <string name="transactions_error_title">Couldn\'t load history</string>
     <string name="transactions_error_offline_message">No connection. Check your network and retry.</string>
     <string name="action_retry">Retry</string>
+
+    <!-- Card scanner & accessibility (Phase K) -->
+    <string name="scan_card_hint">Line up your card inside the frame</string>
+    <string name="scan_card_torch_on">Turn on flash</string>
+    <string name="scan_card_torch_off">Turn off flash</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_toggle_password">Show or hide password</string>
+    <string name="cd_settings">Settings</string>
 </resources>
