@@ -23,6 +23,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/passcode_back"
             android:focusable="true"
             android:padding="9dp"
             android:src="@android:drawable/ic_menu_revert"
@@ -32,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Código de acceso"
+            android:text="@string/passcode_header_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -62,6 +63,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_gravity="center"
+                android:contentDescription="@string/passcode_lock_icon"
                 android:src="@android:drawable/ic_lock_lock"
                 app:tint="@color/accent" />
         </FrameLayout>
@@ -70,16 +72,17 @@
             android:id="@+id/tvPinLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Crea tu código"
+            android:text="@string/passcode_create_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Ingresa un código de 6 dígitos para proteger tu wallet"
+            android:layout_marginTop="7dp"
+            android:gravity="center"
+            android:text="@string/passcode_subtitle"
             android:textColor="@color/textSecondary"
             android:textSize="14sp" />
 
@@ -88,16 +91,51 @@
             android:id="@+id/pinDotsContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="34dp"
+            android:layout_marginTop="30dp"
             android:gravity="center"
             android:orientation="horizontal">
 
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="8dp" android:src="@drawable/ic_onboarding_inactive_indicator" />
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="8dp" android:src="@drawable/ic_onboarding_inactive_indicator" />
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="8dp" android:src="@drawable/ic_onboarding_inactive_indicator" />
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="8dp" android:src="@drawable/ic_onboarding_inactive_indicator" />
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="8dp" android:src="@drawable/ic_onboarding_inactive_indicator" />
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="8dp" android:src="@drawable/ic_onboarding_inactive_indicator" />
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_onboarding_inactive_indicator" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_onboarding_inactive_indicator" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_onboarding_inactive_indicator" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_onboarding_inactive_indicator" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_onboarding_inactive_indicator" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_onboarding_inactive_indicator" />
         </LinearLayout>
     </LinearLayout>
 
@@ -123,13 +161,19 @@
         <TextView style="@style/KeyboardKey" android:text="8" />
         <TextView style="@style/KeyboardKey" android:text="9" />
 
-        <View android:layout_width="0dp" android:layout_height="60dp" android:layout_columnWeight="1" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="64dp"
+            android:layout_columnWeight="1" />
+
         <TextView style="@style/KeyboardKey" android:text="0" />
+
         <FrameLayout style="@style/KeyboardKey">
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
+                android:contentDescription="@string/passcode_delete"
                 android:src="@android:drawable/ic_input_delete"
                 app:tint="@color/white" />
         </FrameLayout>

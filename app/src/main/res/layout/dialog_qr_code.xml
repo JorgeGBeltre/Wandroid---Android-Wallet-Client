@@ -6,8 +6,8 @@
     android:background="@drawable/bg_theme_window"
     android:orientation="vertical"
     android:paddingHorizontal="22dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="26dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="28dp"
     android:gravity="center_horizontal">
 
     <!-- Handle -->
@@ -16,33 +16,34 @@
         android:layout_height="5dp"
         android:background="@color/divider"
         android:layout_gravity="center"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginBottom="18dp" />
 
     <TextView
         android:id="@+id/tvQrTitle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ethereum address"
+        android:gravity="center"
+        android:text="@string/qr_dialog_title"
         android:textColor="@color/textPrimary"
         android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="20dp" />
+        android:textStyle="bold" />
 
     <!-- QR Code Card -->
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="218dp"
-        android:layout_height="218dp"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="18dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
-        android:layout_marginBottom="18dp">
+        android:layout_marginTop="20dp">
 
         <ImageView
             android:id="@+id/ivQrImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="18dp"
+            android:contentDescription="@string/qr_dialog_image_desc"
+            android:padding="16dp"
             android:src="@mipmap/ic_launcher_round" />
     </com.google.android.material.card.MaterialCardView>
 
@@ -51,26 +52,28 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="0x7f8...3f770"
+        android:text="0x7f8…3f770"
         android:textColor="@color/textSecondary"
         android:textSize="14sp"
         android:fontFamily="monospace"
-        android:layout_marginBottom="22dp"
+        android:layout_marginTop="18dp"
         android:textIsSelectable="true" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCopyAddressInDialog"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:text="Copy address"
+        android:layout_height="52dp"
+        android:layout_marginTop="20dp"
+        android:text="@string/qr_dialog_copy_address"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textAllCaps="false"
         android:textStyle="bold"
         app:backgroundTint="@color/accent"
         app:cornerRadius="16dp"
-        app:icon="@android:drawable/ic_menu_save"
+        app:icon="@drawable/qr_code_ic_copy"
         app:iconGravity="textStart"
+        app:iconPadding="9dp"
         app:iconTint="@color/white" />
 
 </LinearLayout>

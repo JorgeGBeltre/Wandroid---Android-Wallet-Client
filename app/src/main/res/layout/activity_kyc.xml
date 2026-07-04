@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:paddingHorizontal="24dp"
     android:paddingTop="8dp"
-    android:paddingBottom="28dp">
+    android:paddingBottom="24dp">
 
     <!-- Header -->
     <RelativeLayout
@@ -23,7 +23,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
-            android:contentDescription="Atrás"
+            android:contentDescription="@string/kyc_back"
             android:focusable="true"
             android:padding="9dp"
             android:src="@android:drawable/ic_menu_revert"
@@ -33,20 +33,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Verificación de identidad"
+            android:text="@string/kyc_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
     </RelativeLayout>
 
-    <!-- Instructions -->
+    <!-- Intro instructions -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
         android:layout_marginBottom="24dp"
         android:gravity="center"
         android:lineSpacingMultiplier="1.55"
-        android:text="Para garantizar la seguridad de su cuenta y cumplir con las regulaciones financieras, necesitamos verificar su identidad."
+        android:text="@string/kyc_intro"
         android:textColor="@color/textSecondary"
         android:textSize="14sp" />
 
@@ -71,15 +72,15 @@
                 android:layout_width="30dp"
                 android:layout_height="30dp"
                 android:layout_gravity="center"
+                android:contentDescription="@string/kyc_doc_icon_desc"
                 android:src="@android:drawable/ic_menu_camera"
-                app:tint="@color/accent"
-                android:contentDescription="Document Camera Icon" />
+                app:tint="@color/accent" />
         </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Documento de Identidad (ID / Cédula)"
+            android:text="@string/kyc_doc_title"
             android:textColor="@color/textPrimary"
             android:textSize="15.5sp"
             android:textStyle="bold" />
@@ -87,10 +88,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:gravity="center"
             android:lineSpacingMultiplier="1.4"
-            android:text="Toma una foto clara del frente y reverso de tu identificación oficial"
+            android:text="@string/kyc_doc_hint"
             android:textColor="@color/textMuted"
             android:textSize="12.5sp" />
     </LinearLayout>
@@ -118,7 +119,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
-            android:text="Presione el botón para iniciar la verificación automática"
+            android:text="@string/kyc_status_idle"
             android:textColor="@color/textSecondary"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -128,9 +129,9 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStartKyc"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:backgroundTint="@color/accent"
-        android:text="INICIAR VERIFICACIÓN"
+        android:text="@string/kyc_start_button"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold"

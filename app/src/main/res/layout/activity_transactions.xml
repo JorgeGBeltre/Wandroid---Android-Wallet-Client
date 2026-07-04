@@ -23,16 +23,17 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/action_back"
             android:focusable="true"
             android:padding="9dp"
-            android:src="@android:drawable/ic_menu_revert"
+            android:src="@drawable/transactions_ic_back"
             app:tint="@color/textPrimary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Historial"
+            android:text="@string/transactions_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -42,9 +43,9 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="16dp"
         app:cardBackgroundColor="@color/surface"
-        app:cardCornerRadius="20dp"
+        app:cardCornerRadius="18dp"
         app:cardElevation="0dp"
         app:strokeColor="@color/divider"
         app:strokeWidth="1dp"
@@ -60,7 +61,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingVertical="6dp" />
+                android:paddingVertical="6dp"
+                android:scrollbars="none" />
 
             <include
                 android:id="@+id/stateContainer"

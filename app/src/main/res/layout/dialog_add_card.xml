@@ -9,36 +9,39 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:background="@drawable/add_card_bg_sheet"
         android:paddingHorizontal="22dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="26dp"
-        android:background="@drawable/bg_theme_window">
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp">
 
-        <!-- Handle -->
+        <!-- Grab handle -->
         <View
             android:layout_width="40dp"
             android:layout_height="5dp"
-            android:background="@color/divider"
             android:layout_gravity="center"
-            android:layout_marginBottom="20dp" />
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/circle_bg_light"
+            android:backgroundTint="@color/divider" />
 
+        <!-- Sheet title -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Agregar Tarjeta"
+            android:text="@string/add_card_title"
             android:textColor="@color/textPrimary"
             android:textSize="21sp"
             android:textStyle="bold"
-            android:layout_marginBottom="18dp" />
+            android:maxLines="1"
+            android:ellipsize="end" />
 
-        <!-- Camera Scanner Action Button -->
+        <!-- Camera scan action -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnScanCard"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="18dp"
-            android:text="Escanear Tarjeta con Cámara"
+            android:layout_height="50dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/add_card_scan_button"
             android:textAllCaps="false"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -46,25 +49,26 @@
             app:strokeColor="@color/accent"
             app:strokeWidth="1.5dp"
             app:cornerRadius="14dp"
-            app:icon="@android:drawable/ic_menu_camera"
+            app:icon="@drawable/add_card_ic_scan"
             app:iconTint="@color/accent"
-            app:iconGravity="textStart" />
+            app:iconGravity="textStart"
+            app:iconPadding="9dp" />
 
-        <!-- Cardholder Name Field -->
+        <!-- Cardholder name -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilCardholderName"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="16dp"
+            android:hint="@string/add_card_hint_name"
             app:boxBackgroundColor="@color/surfaceLight"
             app:boxStrokeColor="@color/divider"
             app:hintTextColor="@color/textSecondary"
             app:boxCornerRadiusTopStart="14dp"
             app:boxCornerRadiusTopEnd="14dp"
             app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusBottomEnd="14dp"
-            android:hint="Nombre en la tarjeta">
+            app:boxCornerRadiusBottomEnd="14dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etCardholderName"
@@ -75,21 +79,21 @@
                 android:textColorHint="@color/textMuted" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Card Number Field -->
+        <!-- Card number -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilCardNumber"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="11dp"
+            android:hint="@string/add_card_hint_number"
             app:boxBackgroundColor="@color/surfaceLight"
             app:boxStrokeColor="@color/divider"
             app:hintTextColor="@color/textSecondary"
             app:boxCornerRadiusTopStart="14dp"
             app:boxCornerRadiusTopEnd="14dp"
             app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusBottomEnd="14dp"
-            android:hint="Número de tarjeta">
+            app:boxCornerRadiusBottomEnd="14dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etCardNumber"
@@ -101,12 +105,12 @@
                 android:textColorHint="@color/textMuted" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Expiry and CVV Row -->
+        <!-- Expiry (MM / AA) and CVV row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="18dp">
+            android:layout_marginTop="11dp">
 
             <!-- MM -->
             <com.google.android.material.textfield.TextInputLayout
@@ -116,14 +120,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="10dp"
+                android:hint="@string/add_card_hint_month"
                 app:boxBackgroundColor="@color/surfaceLight"
                 app:boxStrokeColor="@color/divider"
                 app:hintTextColor="@color/textSecondary"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusBottomEnd="14dp"
-                android:hint="MM">
+                app:boxCornerRadiusBottomEnd="14dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etExpiryMonth"
@@ -136,7 +140,7 @@
                     android:textColorHint="@color/textMuted" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- YY -->
+            <!-- AA -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilExpiryYear"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -144,14 +148,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="10dp"
+                android:hint="@string/add_card_hint_year"
                 app:boxBackgroundColor="@color/surfaceLight"
                 app:boxStrokeColor="@color/divider"
                 app:hintTextColor="@color/textSecondary"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusBottomEnd="14dp"
-                android:hint="AA">
+                app:boxCornerRadiusBottomEnd="14dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etExpiryYear"
@@ -171,14 +175,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.2"
+                android:hint="@string/add_card_hint_cvv"
                 app:boxBackgroundColor="@color/surfaceLight"
                 app:boxStrokeColor="@color/divider"
                 app:hintTextColor="@color/textSecondary"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusBottomEnd="14dp"
-                android:hint="CVV">
+                app:boxCornerRadiusBottomEnd="14dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCvv"
@@ -192,26 +196,29 @@
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
-        <!-- Skin Selection Label -->
+        <!-- Card style label -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Estilo de Tarjeta"
+            android:layout_marginTop="16dp"
+            android:text="@string/add_card_style_label"
             android:textColor="@color/textSecondary"
-            android:textSize="14sp"
-            android:layout_marginBottom="8dp" />
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
-        <!-- Skin Selection Circles -->
+        <!-- Card skin swatches -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="22dp">
+            android:layout_marginTop="10dp">
+
             <!-- Purple -->
             <FrameLayout
                 android:id="@+id/btnSkinPurple"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="12dp"
                 android:background="@drawable/circle_bg_light"
                 android:backgroundTint="#7C3AED"
@@ -226,11 +233,12 @@
                     android:visibility="visible"
                     app:tint="@color/white" />
             </FrameLayout>
-            <!-- Dark Carbon -->
+
+            <!-- Dark carbon -->
             <FrameLayout
                 android:id="@+id/btnSkinDark"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="12dp"
                 android:background="@drawable/circle_bg_light"
                 android:backgroundTint="#1F2937"
@@ -245,11 +253,12 @@
                     android:visibility="gone"
                     app:tint="@color/white" />
             </FrameLayout>
+
             <!-- Magenta -->
             <FrameLayout
                 android:id="@+id/btnSkinMagenta"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="12dp"
                 android:background="@drawable/circle_bg_light"
                 android:backgroundTint="#DB2777"
@@ -264,11 +273,12 @@
                     android:visibility="gone"
                     app:tint="@color/white" />
             </FrameLayout>
+
             <!-- Blue -->
             <FrameLayout
                 android:id="@+id/btnSkinBlue"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:background="@drawable/circle_bg_light"
                 android:backgroundTint="#2563EB"
                 android:clickable="true"
@@ -284,12 +294,13 @@
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Confirm button -->
+        <!-- Confirm -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdd"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:text="AGREGAR TARJETA"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:text="@string/add_card_confirm_button"
             android:textSize="16sp"
             android:textAllCaps="false"
             android:textStyle="bold"
@@ -297,57 +308,5 @@
             app:backgroundTint="@color/accent"
             app:cornerRadius="16dp" />
     </LinearLayout>
-
-    <!-- Scanner Simulation Overlay -->
-    <FrameLayout
-        android:id="@+id/layoutScannerOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#DD0F0C20"
-        android:visibility="gone"
-        android:clickable="true"
-        android:focusable="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:padding="24dp">
-
-            <!-- Title -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Escaneando Tarjeta..."
-                android:textColor="@color/white"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="24dp" />
-
-            <!-- Frame/Viewport box (card size outline) -->
-            <FrameLayout
-                android:layout_width="280dp"
-                android:layout_height="170dp"
-                android:background="@drawable/bg_scanner_viewport"
-                android:layout_marginBottom="20dp"
-                android:padding="2dp">
-
-                <!-- Green scan line indicator that will be animated -->
-                <View
-                    android:id="@+id/viewScanLine"
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:background="@color/success" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Alinea la tarjeta en el recuadro"
-                android:textColor="#A29EB3"
-                android:textSize="14sp" />
-        </LinearLayout>
-    </FrameLayout>
 
 </FrameLayout>

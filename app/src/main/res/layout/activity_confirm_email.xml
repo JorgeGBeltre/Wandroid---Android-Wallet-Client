@@ -17,7 +17,7 @@
         android:background="@drawable/circle_icon_bg"
         android:scaleType="centerInside"
         android:src="@drawable/ic_arrow_left_back"
-        android:contentDescription="Volver"
+        android:contentDescription="@string/confirm_email_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -25,10 +25,10 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Confirma tu correo"
+        android:layout_marginTop="18dp"
+        android:text="@string/confirm_email_title"
         android:textColor="@color/textPrimary"
-        android:textSize="28sp"
+        android:textSize="25sp"
         android:textStyle="bold"
         android:letterSpacing="-0.02"
         app:layout_constraintStart_toStartOf="parent"
@@ -39,10 +39,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:lineSpacingMultiplier="1.4"
-        android:text="Enviamos un código de 4 dígitos a tu correo electrónico"
+        android:lineSpacingMultiplier="1.5"
+        android:text="@string/confirm_email_subtitle"
         android:textColor="@color/textSecondary"
-        android:textSize="14.5sp"
+        android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTitle" />
@@ -52,7 +52,7 @@
         android:id="@+id/otpContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="34dp"
+        android:layout_marginTop="30dp"
         android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
@@ -63,7 +63,7 @@
             android:id="@+id/tvOtp1"
             android:layout_width="56dp"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="7dp"
+            android:layout_marginHorizontal="6dp"
             android:background="@drawable/otp_cell_bg"
             android:gravity="center"
             android:textColor="@color/textPrimary"
@@ -74,7 +74,7 @@
             android:id="@+id/tvOtp2"
             android:layout_width="56dp"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="7dp"
+            android:layout_marginHorizontal="6dp"
             android:background="@drawable/otp_cell_bg"
             android:gravity="center"
             android:textColor="@color/textPrimary"
@@ -85,7 +85,7 @@
             android:id="@+id/tvOtp3"
             android:layout_width="56dp"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="7dp"
+            android:layout_marginHorizontal="6dp"
             android:background="@drawable/otp_cell_bg"
             android:gravity="center"
             android:textColor="@color/textPrimary"
@@ -96,7 +96,7 @@
             android:id="@+id/tvOtp4"
             android:layout_width="56dp"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="7dp"
+            android:layout_marginHorizontal="6dp"
             android:background="@drawable/otp_cell_bg"
             android:gravity="center"
             android:textColor="@color/textPrimary"
@@ -118,15 +118,14 @@
         <ImageView
             android:layout_width="15dp"
             android:layout_height="15dp"
-            android:src="@android:drawable/ic_menu_recent_history"
-            android:contentDescription="@null"
-            app:tint="@color/textMuted" />
+            android:src="@drawable/confirm_email_ic_clock"
+            android:contentDescription="@null" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="7dp"
-            android:text="Reenviar código en "
+            android:text="@string/confirm_email_resend_in"
             android:textColor="@color/textSecondary"
             android:textSize="13.5sp" />
 
@@ -134,7 +133,8 @@
             android:id="@+id/tvTimer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="00:59"
+            android:layout_marginStart="4dp"
+            android:text="@string/confirm_email_timer_placeholder"
             android:textColor="@color/textPrimary"
             android:textStyle="bold"
             android:textSize="13.5sp" />
@@ -144,8 +144,8 @@
         android:id="@+id/btnConfirm"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_marginTop="24dp"
-        android:text="Confirmar"
+        android:layout_marginTop="22dp"
+        android:text="@string/confirm_email_confirm"
         android:textColor="@color/textPrimary"
         android:textSize="16sp"
         android:textStyle="bold"
@@ -206,9 +206,8 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
-                android:src="@android:drawable/ic_input_delete"
-                android:contentDescription="@null"
-                app:tint="@color/textPrimary" />
+                android:src="@drawable/confirm_email_ic_backspace"
+                android:contentDescription="@null" />
         </FrameLayout>
     </GridLayout>
 

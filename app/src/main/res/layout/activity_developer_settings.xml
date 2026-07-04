@@ -24,6 +24,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/developer_settings_back"
             android:focusable="true"
             android:padding="9dp"
             android:src="@drawable/ic_arrow_left_back"
@@ -33,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Developer"
+            android:text="@string/developer_settings_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -60,11 +61,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Network"
+                android:layout_marginBottom="13dp"
+                android:text="@string/developer_settings_network"
                 android:textColor="@color/textPrimary"
                 android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="13dp" />
+                android:textStyle="bold" />
 
             <RadioGroup
                 android:id="@+id/rgNetwork"
@@ -78,14 +79,14 @@
                     android:layout_height="46dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="5dp"
+                    android:background="@drawable/developer_settings_network_pill"
                     android:button="@null"
+                    android:checked="true"
                     android:gravity="center"
-                    android:background="@drawable/bg_input_rounded"
-                    android:text="Mainnet"
+                    android:text="@string/developer_settings_mainnet"
                     android:textColor="@color/white"
                     android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:checked="true" />
+                    android:textStyle="bold" />
 
                 <RadioButton
                     android:id="@+id/rbTestnet"
@@ -93,10 +94,10 @@
                     android:layout_height="46dp"
                     android:layout_weight="1"
                     android:layout_marginStart="5dp"
+                    android:background="@drawable/developer_settings_network_pill"
                     android:button="@null"
                     android:gravity="center"
-                    android:background="@drawable/bg_input_rounded"
-                    android:text="Testnet"
+                    android:text="@string/developer_settings_testnet"
                     android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -109,25 +110,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
+                android:hint="@string/developer_settings_rpc_hint"
                 app:boxBackgroundColor="@color/inputBackground"
-                app:boxStrokeColor="@color/divider"
-                app:hintTextColor="@color/textSecondary"
-                app:boxCornerRadiusTopStart="13dp"
-                app:boxCornerRadiusTopEnd="13dp"
-                app:boxCornerRadiusBottomStart="13dp"
                 app:boxCornerRadiusBottomEnd="13dp"
-                android:hint="Custom RPC URL">
+                app:boxCornerRadiusBottomStart="13dp"
+                app:boxCornerRadiusTopEnd="13dp"
+                app:boxCornerRadiusTopStart="13dp"
+                app:boxStrokeColor="@color/divider"
+                app:hintTextColor="@color/textSecondary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRpcUrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textUri"
                     android:fontFamily="monospace"
+                    android:inputType="textUri"
                     android:text="https://rpc.safetix.network"
-                    android:textSize="13sp"
                     android:textColor="@color/textPrimary"
-                    android:textColorHint="@color/textMuted" />
+                    android:textColorHint="@color/textMuted"
+                    android:textSize="13sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
@@ -153,14 +154,15 @@
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp">
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
-                    android:text="Enable System Logs"
+                    android:text="@string/developer_settings_system_logs"
                     android:textColor="@color/textPrimary"
-                    android:textSize="15sp"
-                    android:textStyle="normal" />
+                    android:textSize="15sp" />
+
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchLogs"
                     android:layout_width="wrap_content"
@@ -180,14 +182,15 @@
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp">
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
-                    android:text="Enable Analytics"
+                    android:text="@string/developer_settings_analytics"
                     android:textColor="@color/textPrimary"
-                    android:textSize="15sp"
-                    android:textStyle="normal" />
+                    android:textSize="15sp" />
+
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchAnalytics"
                     android:layout_width="wrap_content"

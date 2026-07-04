@@ -23,6 +23,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/recovery_phrase_back"
             android:focusable="true"
             android:padding="9dp"
             android:src="@android:drawable/ic_menu_revert"
@@ -32,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Recovery Phrase"
+            android:text="@string/recovery_phrase_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -43,7 +44,7 @@
         android:id="@+id/cardWarning"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/bg_recovery_warning_banner"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -53,16 +54,18 @@
         <ImageView
             android:layout_width="22dp"
             android:layout_height="22dp"
+            android:contentDescription="@null"
             android:src="@android:drawable/ic_dialog_alert"
             app:tint="@color/error" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_marginStart="12dp"
             android:lineSpacingMultiplier="1.5"
-            android:text="Write down this 12-word recovery phrase and keep it safe. If you lose it, you lose access to your funds."
-            android:textColor="#F0D5DC"
+            android:text="@string/recovery_phrase_warning"
+            android:textColor="@color/recovery_phrase_warning_text"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -71,58 +74,58 @@
         android:id="@+id/wordsGrid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="16dp"
         android:columnCount="3"
         android:rowCount="4"
         android:useDefaultMargins="false"
         app:layout_constraintTop_toBottomOf="@id/cardWarning">
 
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="1" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="glove" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="2" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="carbon" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="3" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="trust" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="4" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="future" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="5" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="segment" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="6" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="dynamic" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="7" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="velvet" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="8" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="matrix" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
             <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="9" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="active" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
-            <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="10" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+            <TextView android:layout_width="18dp" android:layout_height="wrap_content" android:text="10" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="ocean" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
-            <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="11" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+            <TextView android:layout_width="18dp" android:layout_height="wrap_content" android:text="11" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="glass" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
-            <TextView android:layout_width="16dp" android:layout_height="wrap_content" android:text="12" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_margin="4dp" android:background="@drawable/bg_recovery_word_chip" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:paddingVertical="13dp">
+            <TextView android:layout_width="18dp" android:layout_height="wrap_content" android:text="12" android:textColor="@color/textMuted" android:textSize="11.5sp" android:textStyle="bold" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="winter" android:textColor="@color/textPrimary" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
 
@@ -135,7 +138,7 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:layout_marginBottom="12dp"
-        android:text="Copy recovery phrase"
+        android:text="@string/recovery_phrase_copy"
         android:textColor="@color/textPrimary"
         android:textSize="15sp"
         android:textStyle="bold"
@@ -151,9 +154,9 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSavedSecurely"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:backgroundTint="@color/accent"
-        android:text="I've saved it securely"
+        android:text="@string/recovery_phrase_saved"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold"

@@ -31,5 +31,9 @@
     <color name="nav_accent_dark">@color/accentDark</color>
     <color name="nav_icon_inactive">@color/textSecondary</color>
     <color name="nav_fab_icon">@color/white</color>
+
+    <!-- Screen alignment (index.html) â€” auto-added colors -->
+    <color name="paypal_blue">#0070BA</color>
+    <color name="recovery_phrase_warning_text">#F0D5DC</color>
 </resources>
 
