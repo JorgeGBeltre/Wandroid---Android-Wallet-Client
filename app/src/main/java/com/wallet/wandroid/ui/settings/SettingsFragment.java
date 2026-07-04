@@ -8,7 +8,11 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.FragmentSettingsBinding;
 import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.ui.kyc.KycActivity;
@@ -68,6 +72,10 @@ public class SettingsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), DeveloperSettingsActivity.class))
         );
 
+        // Language selector
+        updateLanguageLabel();
+        binding.btnLanguage.setOnClickListener(v -> showLanguageChooser());
+
         // Reflect the stored preference without firing the listener.
         binding.switchBiometrics.setChecked(tokenManager.isBiometricEnabled());
         binding.switchBiometrics.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -120,6 +128,37 @@ public class SettingsFragment extends Fragment {
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
+    }
+
+    /** Returns the active app language tag ("es" default, "en"). */
+    private String currentLanguageTag() {
+        LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        return locales.isEmpty() ? "es" : locales.get(0).getLanguage();
+    }
+
+    private void updateLanguageLabel() {
+        if (binding == null) return;
+        binding.tvLanguageValue.setText("en".equals(currentLanguageTag())
+                ? R.string.language_english : R.string.language_spanish);
+    }
+
+    /** Lets the user switch the whole app between Spanish and English. */
+    private void showLanguageChooser() {
+        int checked = "en".equals(currentLanguageTag()) ? 1 : 0;
+        String[] options = {
+                getString(R.string.language_spanish),
+                getString(R.string.language_english)
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.language_dialog_title)
+                .setSingleChoiceItems(options, checked, (dialog, which) -> {
+                    String tag = which == 1 ? "en" : "es";
+                    dialog.dismiss();
+                    // Recreates activities and persists the choice via autoStoreLocales.
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override

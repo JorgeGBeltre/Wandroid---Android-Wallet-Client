@@ -34,6 +34,12 @@
     <string name="receive_empty_title">No addresses available</string>
     <string name="receive_empty_message">You don\'t have wallets to receive yet. Try again in a moment.</string>
 
+    <!-- Language selector -->
+    <string name="settings_language">Language</string>
+    <string name="language_dialog_title">Choose a language</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">English</string>
+
     <!-- Bottom navigation (content descriptions) -->
     <string name="nav_home">Home</string>
     <string name="nav_cards">Cards</string>
@@ -41,7 +47,7 @@
     <string name="nav_history">History</string>
     <string name="nav_profile">Profile</string>
 
-    <!-- Screen alignment (index.html) â€” auto-added labels -->
+    <!-- Screen alignment (index.html) - auto-added labels -->
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="login_app_name">WalletApp</string>

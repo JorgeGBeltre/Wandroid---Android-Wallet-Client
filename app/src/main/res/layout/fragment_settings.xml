@@ -317,6 +317,31 @@
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
 
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Language selector -->
+                    <LinearLayout
+                        android:id="@+id/btnLanguage"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@drawable/settings_ic_language" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="@string/settings_language" />
+                        <TextView
+                            android:id="@+id/tvLanguageValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:layout_marginEnd="8dp" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

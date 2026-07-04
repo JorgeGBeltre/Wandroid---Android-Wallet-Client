@@ -41,6 +41,12 @@
     <string name="receive_empty_title">No hay direcciones disponibles</string>
     <string name="receive_empty_message">Aún no tienes wallets para recibir. Reintenta en un momento.</string>
 
+    <!-- Language selector -->
+    <string name="settings_language">Idioma</string>
+    <string name="language_dialog_title">Elige un idioma</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">English</string>
+
     <!-- Bottom navigation (content descriptions) -->
     <string name="nav_home">Inicio</string>
     <string name="nav_cards">Tarjetas</string>
@@ -48,7 +54,7 @@
     <string name="nav_history">Historial</string>
     <string name="nav_profile">Perfil</string>
 
-    <!-- Screen alignment (index.html) â€” auto-added labels -->
+    <!-- Screen alignment (index.html) - auto-added labels -->
     <string name="onboarding_skip">Saltar</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="login_app_name">WalletApp</string>
