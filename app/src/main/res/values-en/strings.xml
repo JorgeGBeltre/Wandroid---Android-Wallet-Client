@@ -21,4 +21,13 @@
     <string name="cd_back">Back</string>
     <string name="cd_toggle_password">Show or hide password</string>
     <string name="cd_settings">Settings</string>
+
+    <!-- Reusable list/screen states (Phase K3) -->
+    <string name="state_error_message">Check your connection and retry.</string>
+    <string name="cards_empty_title">No cards yet</string>
+    <string name="cards_empty_message">Add a card to pay and top up your balance.</string>
+    <string name="cards_error_title">Couldn\'t load your cards</string>
+    <string name="assets_empty_title">No assets yet</string>
+    <string name="assets_empty_message">Receive crypto to see your assets here.</string>
+    <string name="assets_error_title">Couldn\'t load your assets</string>
 </resources>

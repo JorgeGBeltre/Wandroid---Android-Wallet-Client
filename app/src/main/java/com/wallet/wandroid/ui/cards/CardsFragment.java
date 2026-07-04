@@ -12,7 +12,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.wallet.wandroid.databinding.FragmentCardsBinding;
 import com.wallet.wandroid.domain.model.Card;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.presentation.viewmodel.CardsViewModel;
+import com.wallet.wandroid.ui.common.StateView;
 import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import dagger.hilt.android.AndroidEntryPoint;
 import java.util.List;
@@ -22,6 +24,7 @@ public class CardsFragment extends Fragment {
     private FragmentCardsBinding binding;
     private CardsViewModel viewModel;
     private CardsAdapter adapter;
+    private StateView stateView;
 
     @Nullable
     @Override
@@ -45,26 +48,43 @@ public class CardsFragment extends Fragment {
             startActivity(new android.content.Intent(requireContext(), PayPalActivity.class));
         });
 
+        stateView = new StateView(view.findViewById(R.id.stateContainer));
+
         setupObservers();
         viewModel.loadCards(false);
     }
 
     private void setupObservers() {
         viewModel.getCardsState().observe(getViewLifecycleOwner(), resource -> {
-            if (resource != null) {
-                switch (resource.status) {
-                    case LOADING:
-                        binding.progressBar.setVisibility(View.VISIBLE);
-                        break;
-                    case SUCCESS:
-                        binding.progressBar.setVisibility(View.GONE);
+            if (resource == null) return;
+            switch (resource.status) {
+                case LOADING:
+                    binding.progressBar.setVisibility(View.VISIBLE);
+                    break;
+                case SUCCESS:
+                    binding.progressBar.setVisibility(View.GONE);
+                    if (resource.data == null || resource.data.isEmpty()) {
+                        binding.rvCards.setVisibility(View.GONE);
+                        stateView.showEmpty(R.string.cards_empty_title, R.string.cards_empty_message);
+                    } else {
+                        binding.rvCards.setVisibility(View.VISIBLE);
+                        stateView.hide();
                         adapter.setCards(resource.data);
-                        break;
-                    case ERROR:
-                        binding.progressBar.setVisibility(View.GONE);
-                        Toast.makeText(requireContext(), resource.message, Toast.LENGTH_SHORT).show();
-                        break;
-                }
+                    }
+                    break;
+                case ERROR:
+                    binding.progressBar.setVisibility(View.GONE);
+                    binding.rvCards.setVisibility(View.GONE);
+                    stateView.showError(R.string.cards_error_title, R.string.state_error_message,
+                            R.string.action_retry, v -> viewModel.loadCards(true));
+                    break;
+                case EMPTY:
+                    binding.progressBar.setVisibility(View.GONE);
+                    binding.rvCards.setVisibility(View.GONE);
+                    stateView.showEmpty(R.string.cards_empty_title, R.string.cards_empty_message);
+                    break;
+                default:
+                    break;
             }
         });
 

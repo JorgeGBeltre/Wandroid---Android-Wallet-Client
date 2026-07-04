@@ -17,12 +17,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
-import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.FragmentHomeBinding;
 import com.wallet.wandroid.domain.model.AssetBalance;
 import com.wallet.wandroid.domain.model.Wallet;
 import com.wallet.wandroid.domain.model.WalletBalance;
 import com.wallet.wandroid.presentation.viewmodel.HomeViewModel;
+import com.wallet.wandroid.ui.common.StateView;
 import com.wallet.wandroid.ui.receive.ReceiveActivity;
 import com.wallet.wandroid.ui.send.SendActivity;
 import com.wallet.wandroid.ui.swap.SwapActivity;
@@ -34,6 +34,7 @@ import java.util.List;
 public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private HomeViewModel viewModel;
+    private StateView stateView;
 
     @Nullable
     @Override
@@ -71,6 +72,8 @@ public class HomeFragment extends Fragment {
 
         binding.walletSelectorLayout.setOnClickListener(v -> showWalletSelectorDialog());
 
+        stateView = new StateView(view.findViewById(R.id.stateContainer));
+
         setupObservers();
         viewModel.loadWallets(false);
         viewModel.loadBalance();
@@ -96,8 +99,28 @@ public class HomeFragment extends Fragment {
         });
 
         viewModel.getBalanceState().observe(getViewLifecycleOwner(), resource -> {
-            if (resource != null && resource.status == Resource.Status.SUCCESS && resource.data != null) {
-                bindBalance(resource.data);
+            if (resource == null) return;
+            switch (resource.status) {
+                case SUCCESS:
+                    if (resource.data != null) {
+                        bindBalance(resource.data);
+                        List<AssetBalance> assets = resource.data.getAssets();
+                        if (assets == null || assets.isEmpty()) {
+                            binding.assetsContainer.setVisibility(View.GONE);
+                            stateView.showEmpty(R.string.assets_empty_title, R.string.assets_empty_message);
+                        } else {
+                            binding.assetsContainer.setVisibility(View.VISIBLE);
+                            stateView.hide();
+                        }
+                    }
+                    break;
+                case ERROR:
+                    binding.assetsContainer.setVisibility(View.GONE);
+                    stateView.showError(R.string.assets_error_title, R.string.state_error_message,
+                            R.string.action_retry, v -> viewModel.loadBalance());
+                    break;
+                default:
+                    break;
             }
         });
     }

@@ -28,4 +28,13 @@
     <string name="cd_back">Atrás</string>
     <string name="cd_toggle_password">Mostrar u ocultar contraseña</string>
     <string name="cd_settings">Ajustes</string>
+
+    <!-- Reusable list/screen states (Phase K3) -->
+    <string name="state_error_message">Revisa tu conexión y reintenta.</string>
+    <string name="cards_empty_title">Aún no tienes tarjetas</string>
+    <string name="cards_empty_message">Agrega una tarjeta para pagar y recargar tu saldo.</string>
+    <string name="cards_error_title">No se pudieron cargar tus tarjetas</string>
+    <string name="assets_empty_title">Aún no hay activos</string>
+    <string name="assets_empty_message">Recibe cripto para ver tus activos aquí.</string>
+    <string name="assets_error_title">No se pudieron cargar tus activos</string>
 </resources>

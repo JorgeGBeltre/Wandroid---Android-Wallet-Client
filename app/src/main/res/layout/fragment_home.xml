@@ -358,6 +358,13 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
 
+                <!-- Assets empty / error / offline state (shown in place of the list) -->
+                <include
+                    android:id="@+id/stateContainer"
+                    layout="@layout/view_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
                 <!-- DeFi Section -->
                 <TextView
                     android:layout_width="wrap_content"
