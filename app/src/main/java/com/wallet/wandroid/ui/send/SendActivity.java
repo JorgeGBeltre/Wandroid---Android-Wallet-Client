@@ -5,8 +5,11 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -14,10 +17,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import com.wallet.wandroid.R;
+import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.ActivitySendBinding;
 import com.wallet.wandroid.presentation.viewmodel.SendViewModel;
 import com.wallet.wandroid.util.BarcodeScannerManager;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.Map;
 import javax.inject.Inject;
 
 @AndroidEntryPoint
@@ -31,6 +36,10 @@ public class SendActivity extends AppCompatActivity {
             {"Solana (Devnet)", "Ethereum (Sepolia)", "Bitcoin (Testnet)"};
     private static final String[] NETWORK_CODES =
             {"SOL_DEVNET", "ETH_SEPOLIA", "BTC_TESTNET"};
+    // Asset symbol used to look up the live USD price, parallel to NETWORK_CODES above.
+    private static final String[] NETWORK_SYMBOLS = {"SOL", "ETH", "BTC"};
+
+    private Map<String, Double> latestPrices;
 
     @Inject
     BarcodeScannerManager barcodeScannerManager;
@@ -48,6 +57,33 @@ public class SendActivity extends AppCompatActivity {
                 new ArrayAdapter<>(this, R.layout.item_spinner_network, NETWORK_LABELS);
         networkAdapter.setDropDownViewResource(R.layout.item_spinner_network);
         binding.spinnerNetwork.setAdapter(networkAdapter);
+
+        binding.spinnerNetwork.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                updateFiatEstimate();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                // no-op
+            }
+        });
+
+        binding.etAmount.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                updateFiatEstimate();
+            }
+        });
 
         binding.btnBack.setOnClickListener(v -> {
             if (isStepTwo) {
@@ -104,6 +140,15 @@ public class SendActivity extends AppCompatActivity {
     }
 
     private void setupObservers() {
+        viewModel.getPrices().observe(this, resource -> {
+            if (resource != null && resource.status == Resource.Status.SUCCESS) {
+                latestPrices = resource.data;
+            } else if (resource != null && resource.status == Resource.Status.ERROR) {
+                latestPrices = null;
+            }
+            updateFiatEstimate();
+        });
+
         viewModel.getRecipientToken().observe(this, token -> {
             if (token != null) {
                 binding.etAddress.setText(token);
@@ -151,6 +196,37 @@ public class SendActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    /**
+     * Recomputes the fiat estimate as amount * price[selectedSymbol]. Falls back to the
+     * honest zero placeholder if the amount is empty/invalid/zero or the live price for
+     * the selected asset isn't available yet — never shows a fabricated number.
+     */
+    private void updateFiatEstimate() {
+        String amountText = binding.etAmount.getText() != null
+                ? binding.etAmount.getText().toString().trim() : "";
+
+        double amount;
+        try {
+            amount = amountText.isEmpty() ? 0d : Double.parseDouble(amountText);
+        } catch (NumberFormatException e) {
+            amount = 0d;
+        }
+
+        int pos = binding.spinnerNetwork.getSelectedItemPosition();
+        Double price = null;
+        if (latestPrices != null && pos >= 0 && pos < NETWORK_SYMBOLS.length) {
+            price = latestPrices.get(NETWORK_SYMBOLS[pos]);
+        }
+
+        if (amount <= 0d || price == null) {
+            binding.tvFiatEstimate.setText(R.string.send_amount_fiat_zero);
+            return;
+        }
+
+        double usd = amount * price;
+        binding.tvFiatEstimate.setText(getString(R.string.send_amount_fiat_fmt, usd));
     }
 
     private void showOtpDialog(String recipientName) {

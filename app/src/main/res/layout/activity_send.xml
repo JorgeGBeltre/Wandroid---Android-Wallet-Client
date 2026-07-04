@@ -209,16 +209,17 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Fiat conversion hint. Neutralized: the string resource shipped a
-             committed conversion ("≈ $0.00 USD") but nothing sets this at
-             runtime, so it would assert a false/stale conversion. Placeholder
-             "≈ — USD" until wired to a live rate. -->
+        <!-- Fiat conversion estimate: amount * live price[selectedSymbol], wired
+             in SendActivity from GetPricesUseCase. Falls back to the zero string
+             when the amount is empty/zero or the price is unavailable — never a
+             fabricated number. -->
         <TextView
+            android:id="@+id/tvFiatEstimate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="4dp"
-            android:text="≈ — USD"
+            android:text="@string/send_amount_fiat_zero"
             android:textColor="@color/textMuted"
             android:textSize="12sp" />
 

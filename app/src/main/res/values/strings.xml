@@ -157,6 +157,8 @@
     <string name="send_amount_label">Monto a enviar</string>
     <string name="send_amount_hint">0.00</string>
     <string name="send_amount_unit">USD</string>
+    <string name="send_amount_fiat_zero">≈ $0.00 USD</string>
+    <string name="send_amount_fiat_fmt">≈ $%1$,.2f USD</string>
     <string name="send_note_hint">Agrega una nota (opcional)</string>
     <string name="send_action_continue">Continuar</string>
     <string name="swap_title">Intercambiar</string>

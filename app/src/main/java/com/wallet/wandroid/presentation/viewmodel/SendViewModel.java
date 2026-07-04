@@ -2,17 +2,20 @@ package com.wallet.wandroid.presentation.viewmodel;
 
 import android.net.Uri;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.data.remote.RetRemoteDataSource;
+import com.wallet.wandroid.domain.usecase.GetPricesUseCase;
 import com.wallet.wandroid.network.ResolveRetResponse;
 import com.wallet.wandroid.network.SendCryptoRequest;
 import com.wallet.wandroid.network.SendCryptoResponse;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import java.math.BigDecimal;
+import java.util.Map;
 import javax.inject.Inject;
 
 @HiltViewModel
@@ -20,12 +23,15 @@ public class SendViewModel extends ViewModel {
 
     private final RetRemoteDataSource retRemoteDataSource;
     private final TokenManager tokenManager;
+    private final GetPricesUseCase getPricesUseCase;
 
     private final MutableLiveData<String> recipientToken = new MutableLiveData<>();
     private final MutableLiveData<String> validationError = new MutableLiveData<>();
     private final MutableLiveData<Resource<Void>> sendState = new MutableLiveData<>();
     /** Fires with the recipient's display name when the OTP must be collected. */
     private final MutableLiveData<String> otpRequiredEvent = new MutableLiveData<>();
+    /** Live USD price per asset symbol (symbol upper-cased), e.g. {"ETH": 3120.50}. */
+    private final MediatorLiveData<Resource<Map<String, Double>>> prices = new MediatorLiveData<>();
 
     // Network the sender transfers on. The recipient holds a wallet per chain, so the
     // sender chooses; defaults to Solana Devnet (works on the public RPC out of the box).
@@ -37,13 +43,32 @@ public class SendViewModel extends ViewModel {
     private BigDecimal pendingAmount;
 
     @Inject
-    public SendViewModel(RetRemoteDataSource retRemoteDataSource, TokenManager tokenManager) {
+    public SendViewModel(RetRemoteDataSource retRemoteDataSource, TokenManager tokenManager,
+                          GetPricesUseCase getPricesUseCase) {
         this.retRemoteDataSource = retRemoteDataSource;
         this.tokenManager = tokenManager;
+        this.getPricesUseCase = getPricesUseCase;
+        loadPrices();
     }
 
     public LiveData<String> getRecipientToken() {
         return recipientToken;
+    }
+
+    public LiveData<Resource<Map<String, Double>>> getPrices() {
+        return prices;
+    }
+
+    /** Loads (or refreshes) the live USD price map used for the fiat estimate. */
+    public void loadPrices() {
+        prices.setValue(Resource.loading());
+        LiveData<Resource<Map<String, Double>>> source = getPricesUseCase.execute();
+        prices.addSource(source, resource -> {
+            prices.setValue(resource);
+            if (resource.status != Resource.Status.LOADING) {
+                prices.removeSource(source);
+            }
+        });
     }
 
     public LiveData<String> getValidationError() {
