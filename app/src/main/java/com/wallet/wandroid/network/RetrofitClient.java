@@ -11,6 +11,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Singleton Retrofit client. BASE_URL is supplied per build type via BuildConfig
  * (see app/build.gradle buildTypes { debug / release } buildConfigField "BASE_URL").
+ * The debug value resolves from the wallet.baseUrl Gradle property
+ * (local.properties override > gradle.properties team default > hardcoded fallback).
  * For Android Emulator: 10.0.2.2 maps to localhost on the host machine.
  */
 public class RetrofitClient {

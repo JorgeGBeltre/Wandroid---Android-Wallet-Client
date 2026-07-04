@@ -20,6 +20,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class NetworkModule {
     // BASE_URL is supplied per build type via BuildConfig
     // (see app/build.gradle buildTypes { debug / release } buildConfigField "BASE_URL").
+    // The debug value resolves from the wallet.baseUrl Gradle property
+    // (local.properties override > gradle.properties team default > hardcoded fallback).
     private static final String BASE_URL = BuildConfig.BASE_URL;
 
     @Provides

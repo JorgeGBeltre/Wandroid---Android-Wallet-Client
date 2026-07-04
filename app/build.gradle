@@ -4,6 +4,17 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 
+// Dev BASE_URL resolution (debug builds only):
+//   1. local.properties  wallet.baseUrl  (per-developer override, git-ignored)
+//   2. gradle.properties wallet.baseUrl  (committed team default)
+//   3. fallback: emulator loopback to the host's Docker API on :8080
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def resolvedBaseUrl = localProps.getProperty('wallet.baseUrl') ?: (project.findProperty('wallet.baseUrl') ?: 'http://10.0.2.2:8080/')
+
 android {
     namespace 'com.wallet.wandroid'
     compileSdk 35
@@ -47,7 +58,7 @@ android {
     buildTypes {
         debug {
             // Emulator loopback to host machine; see src/debug network_security_config.xml for cleartext allowance.
-            buildConfigField "String", "BASE_URL", "\"http://10.0.2.2:5001/\""
+            buildConfigField "String", "BASE_URL", "\"${resolvedBaseUrl}\""
         }
         release {
             minifyEnabled true
