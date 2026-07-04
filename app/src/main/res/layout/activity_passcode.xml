@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Passcode"
+            android:text="Código de acceso"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -70,7 +70,7 @@
             android:id="@+id/tvPinLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Set your passcode"
+            android:text="Crea tu código"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -79,7 +79,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Enter a 6-digit code to secure your wallet"
+            android:text="Ingresa un código de 6 dígitos para proteger tu wallet"
             android:textColor="@color/textSecondary"
             android:textSize="14sp" />
 

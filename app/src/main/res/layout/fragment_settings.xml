@@ -148,7 +148,7 @@
                             android:src="@android:drawable/ic_partial_secure" />
                         <TextView
                             style="@style/SettingsOptionText"
-                            android:text="Recovery phrase" />
+                            android:text="Frase de recuperación" />
                         <ImageView
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
@@ -164,7 +164,7 @@
                             android:src="@android:drawable/ic_lock_lock" />
                         <TextView
                             style="@style/SettingsOptionText"
-                            android:text="Passcode" />
+                            android:text="Código de acceso" />
                         <ImageView
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
@@ -180,7 +180,7 @@
                             android:src="@android:drawable/ic_menu_agenda" />
                         <TextView
                             style="@style/SettingsOptionText"
-                            android:text="Two-factor authentication" />
+                            android:text="Verificación en dos pasos" />
                         <ImageView
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
@@ -202,7 +202,7 @@
                             android:layout_toEndOf="@id/ivBio"
                             android:layout_centerVertical="true"
                             android:layout_marginStart="16dp"
-                            android:text="Face ID / Biometrics" />
+                            android:text="Datos biométricos" />
                         <com.google.android.material.switchmaterial.SwitchMaterial
                             android:id="@+id/switchBiometrics"
                             android:layout_width="wrap_content"
@@ -287,14 +287,14 @@
                             android:src="@android:drawable/ic_menu_camera" />
                         <TextView
                             style="@style/SettingsOptionText"
-                            android:text="KYC Verification" />
+                            android:text="Verificación KYC" />
                         <TextView
                             android:id="@+id/tvKycStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:maxLines="1"
                             android:ellipsize="end"
-                            android:text="Verified"
+                            android:text="Verificado"
                             android:textColor="@color/success"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -314,7 +314,7 @@
                             android:src="@android:drawable/ic_menu_manage" />
                         <TextView
                             style="@style/SettingsOptionText"
-                            android:text="Developer settings" />
+                            android:text="Opciones de desarrollador" />
                         <ImageView
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
