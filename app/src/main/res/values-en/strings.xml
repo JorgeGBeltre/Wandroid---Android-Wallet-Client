@@ -82,6 +82,10 @@
     <string name="confirm_email_timer_placeholder">00:59</string>
     <string name="confirm_email_confirm">Confirm</string>
     <string name="confirm_email_back">Back</string>
+    <string name="confirm_email_sent_to">Enter the 6-digit code we sent to\n%1$s</string>
+    <string name="confirm_email_enter_code">Enter the full code</string>
+    <string name="confirm_email_verified">Email verified!</string>
+    <string name="confirm_email_resend">Resend</string>
     <string name="forgot_password_back">Back</string>
     <string name="forgot_password_title">Reset password</string>
     <string name="forgot_password_subtitle">Enter the email associated with your account and we\'ll send you a link to reset it.</string>

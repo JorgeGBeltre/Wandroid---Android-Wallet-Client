@@ -22,6 +22,10 @@ public interface ApiService {
     @POST("api/v1/auth/google")
     Call<ApiResponse<AuthResponse>> googleLogin(@Body GoogleLoginRequest request);
 
+    /** Confirm the emailed OTP (first-time Google sign-in / activation) and receive tokens. */
+    @POST("api/v1/auth/activate")
+    Call<ApiResponse<AuthResponse>> activate(@Body ActivateRequest request);
+
     @POST("api/v1/auth/refresh")
     Call<ApiResponse<AuthResponse>> refreshToken(@Body RefreshRequest request);
 

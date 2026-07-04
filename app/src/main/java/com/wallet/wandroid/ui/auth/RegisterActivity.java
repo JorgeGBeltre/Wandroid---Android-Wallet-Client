@@ -37,8 +37,10 @@ public class RegisterActivity extends AppCompatActivity {
                     case SUCCESS:
                         binding.progressBar.setVisibility(View.GONE);
                         Toast.makeText(this, "Registro exitoso", Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent(this, ConfirmEmailActivity.class);
-                        intent.putExtra("email", binding.etEmail.getText().toString().trim());
+                        // Register returns tokens (account active) and the repository saved the
+                        // session — go straight into the app.
+                        Intent intent = new Intent(this, MainActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
                         finish();
                         break;

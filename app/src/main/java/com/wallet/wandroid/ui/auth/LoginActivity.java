@@ -83,8 +83,16 @@ public class LoginActivity extends AppCompatActivity {
                         break;
                     case SUCCESS:
                         setLoading(false);
-                        Toast.makeText(this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(this, MainActivity.class));
+                        if (viewModel.isLoggedIn()) {
+                            // Email login or an already-verified Google account: session saved → enter.
+                            Toast.makeText(this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
+                            startActivity(new Intent(this, MainActivity.class));
+                        } else {
+                            // First-time Google user: confirm the email with the OTP we just sent.
+                            Intent confirm = new Intent(this, ConfirmEmailActivity.class);
+                            confirm.putExtra("email", resource.data != null ? resource.data.getEmail() : null);
+                            startActivity(confirm);
+                        }
                         finish();
                         break;
                     case ERROR:

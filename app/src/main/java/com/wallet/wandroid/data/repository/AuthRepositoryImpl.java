@@ -73,6 +73,31 @@ public class AuthRepositoryImpl implements AuthRepository {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
+                    // Existing / already-verified account — sign in immediately.
+                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                }
+                // First-time Google user: the backend emailed an OTP and returned no tokens, so
+                // we do NOT save a session here — LoginActivity routes to the confirmation screen.
+                mediator.setValue(Resource.success(user));
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
+            }
+        });
+
+        return mediator;
+    }
+
+    @Override
+    public LiveData<Resource<User>> activate(String email, String code) {
+        LiveData<Resource<AuthResponse>> source = remoteDataSource.activate(email, code);
+        MediatorLiveData<Resource<User>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                AuthResponse auth = resource.data;
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                // Activation returns full tokens — save the session so the user is signed in.
                 tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {

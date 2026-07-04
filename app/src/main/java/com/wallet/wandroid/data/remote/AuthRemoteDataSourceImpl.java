@@ -10,6 +10,7 @@ import com.wallet.wandroid.network.AuthResponse;
 import com.wallet.wandroid.network.LoginRequest;
 import com.wallet.wandroid.network.RegisterRequest;
 import com.wallet.wandroid.network.GoogleLoginRequest;
+import com.wallet.wandroid.network.ActivateRequest;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import retrofit2.Call;
@@ -61,6 +62,35 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         result.setValue(Resource.loading());
 
         apiService.googleLogin(new GoogleLoginRequest(firebaseIdToken)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<AuthResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<AuthResponse>> activate(String email, String code) {
+        MutableLiveData<Resource<AuthResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.activate(new ActivateRequest(email, code)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
                 if (response.isSuccessful() && response.body() != null) {
