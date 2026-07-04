@@ -32,20 +32,29 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="WalletConnect"
+            android:text="@string/wallet_connect_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
     </RelativeLayout>
 
-    <!-- QR Scanner Viewport -->
+    <!-- QR Scanner Viewport: live camera preview + bracket overlay -->
     <FrameLayout
         android:id="@+id/cameraPreviewMock"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:background="@drawable/bg_scanner_viewport"
+        android:clipToOutline="true"
         android:layout_marginBottom="24dp">
+
+        <!-- Live camera preview: fills the viewport, sits behind the bracket overlay -->
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            app:implementationMode="compatible" />
 
         <!-- Scanner bracket frame -->
         <FrameLayout
@@ -88,34 +97,34 @@
 
     <!-- Centered info -->
     <ImageView
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_accent_soft_square"
         android:padding="15dp"
-        android:src="@android:drawable/ic_menu_compass"
+        android:src="@drawable/wallet_connect_ic_hub"
         app:tint="@color/accent"
-        android:layout_marginBottom="14dp" />
+        android:layout_marginBottom="12dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:text="Scan to connect"
+        android:text="@string/wallet_connect_scan_title"
         android:textColor="@color/textPrimary"
-        android:textSize="20sp"
+        android:textSize="19sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="Point your camera at a WalletConnect QR code on any dapp to connect instantly."
+        android:text="@string/wallet_connect_scan_subtitle"
         android:textColor="@color/textSecondary"
         android:textSize="14sp"
-        android:lineSpacingMultiplier="1.4"
+        android:lineSpacingMultiplier="1.45"
         android:layout_marginTop="6dp"
-        android:paddingHorizontal="20dp" />
+        android:paddingHorizontal="14dp" />
 
     <!-- How does it work badge (kept for existing click handler) -->
     <LinearLayout
@@ -141,7 +150,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="How does it work?"
+            android:text="@string/wallet_connect_how_it_works"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:layout_marginStart="6dp"
@@ -159,7 +168,7 @@
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="Paste from clipboard"
+        android:text="@string/wallet_connect_paste_clipboard"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textAllCaps="false"
