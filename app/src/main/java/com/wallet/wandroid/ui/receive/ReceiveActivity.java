@@ -15,16 +15,20 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityReceiveBinding;
+import com.wallet.wandroid.domain.model.Wallet;
 import com.wallet.wandroid.presentation.viewmodel.ReceiveViewModel;
+import com.wallet.wandroid.ui.common.StateView;
 import com.wallet.wandroid.ui.paypal.PayPalActivity;
 import com.wallet.wandroid.util.QrGenerator;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.List;
 import javax.inject.Inject;
 
 @AndroidEntryPoint
 public class ReceiveActivity extends AppCompatActivity {
     private ActivityReceiveBinding binding;
     private ReceiveViewModel receiveViewModel;
+    private StateView stateView;
 
     // Live views inside the open Safetix dialog (null when it is closed).
     private ImageView safetixQrView;
@@ -34,11 +38,6 @@ public class ReceiveActivity extends AppCompatActivity {
     @Inject
     QrGenerator qrGenerator;
 
-    private static final String ETH_ADDR = "0x7f8849b294333ea3770183d2d284f183923b6a88";
-    private static final String SOL_ADDR = "GhXPVx294333ea3770183d2d284f183923b6a88Sup1z";
-    private static final String BTC_ADDR = "bc1qw849b294333ea3770183d2d284f183923b6a88zq7ap";
-    private static final String DOGE_ADDR = "D8Krv849b294333ea3770183d2d284f183923b6a88W5j2";
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,6 +45,7 @@ public class ReceiveActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         receiveViewModel = new ViewModelProvider(this).get(ReceiveViewModel.class);
+        stateView = new StateView(binding.stateContainer.getRoot());
 
         binding.btnBack.setOnClickListener(v -> finish());
 
@@ -62,21 +62,65 @@ public class ReceiveActivity extends AppCompatActivity {
             }
         });
 
-        // Copy actions
-        binding.btnCopyEth.setOnClickListener(v -> copyToClipboard("Ethereum Address", ETH_ADDR));
-        binding.btnCopySol.setOnClickListener(v -> copyToClipboard("Solana Address", SOL_ADDR));
-        binding.btnCopyBtc.setOnClickListener(v -> copyToClipboard("Bitcoin Address", BTC_ADDR));
-        binding.btnCopyDoge.setOnClickListener(v -> copyToClipboard("Dogecoin Address", DOGE_ADDR));
-
-        // QR actions
-        binding.btnQrEth.setOnClickListener(v -> showQrDialog("Ethereum", ETH_ADDR));
-        binding.btnQrSol.setOnClickListener(v -> showQrDialog("Solana", SOL_ADDR));
-        binding.btnQrBtc.setOnClickListener(v -> showQrDialog("Bitcoin", BTC_ADDR));
-        binding.btnQrDoge.setOnClickListener(v -> showQrDialog("Dogecoin", DOGE_ADDR));
+        // Real per-chain wallet addresses, loaded from the backend
+        receiveViewModel.getWalletsState().observe(this, resource -> {
+            if (resource == null) return;
+            switch (resource.status) {
+                case SUCCESS:
+                    bindAddresses(resource.data);
+                    break;
+                case ERROR:
+                    hideAllAddressCards();
+                    stateView.showError(R.string.receive_error_title, R.string.state_error_message,
+                            R.string.action_retry, v -> receiveViewModel.loadWallets(true));
+                    break;
+                case EMPTY:
+                    hideAllAddressCards();
+                    stateView.showEmpty(R.string.receive_empty_title, R.string.receive_empty_message);
+                    break;
+                default:
+                    break;
+            }
+        });
+        receiveViewModel.loadWallets(false);
 
         binding.btnPaypalConnect.setOnClickListener(v -> {
             startActivity(new android.content.Intent(this, PayPalActivity.class));
         });
+    }
+
+    private void hideAllAddressCards() {
+        binding.cardEth.setVisibility(View.GONE);
+        binding.cardSol.setVisibility(View.GONE);
+        binding.cardBtc.setVisibility(View.GONE);
+        binding.cardDoge.setVisibility(View.GONE);
+    }
+
+    private void bindAddresses(List<Wallet> wallets) {
+        stateView.hide();
+        hideAllAddressCards();
+        if (wallets == null) return;
+        for (Wallet w : wallets) {
+            String net = w.getBlockchainNetwork() == null ? "" : w.getBlockchainNetwork().toUpperCase();
+            String addr = w.getPublicAddress();
+            if (addr == null || addr.isEmpty()) continue;
+            if (net.contains("ETH")) bindCard(binding.cardEth, binding.tvEthAddress, binding.btnCopyEth, binding.btnQrEth, "Ethereum", addr);
+            else if (net.contains("SOL")) bindCard(binding.cardSol, binding.tvSolAddress, binding.btnCopySol, binding.btnQrSol, "Solana", addr);
+            else if (net.contains("BTC") || net.contains("BITCOIN")) bindCard(binding.cardBtc, binding.tvBtcAddress, binding.btnCopyBtc, binding.btnQrBtc, "Bitcoin", addr);
+            else if (net.contains("DOGE")) bindCard(binding.cardDoge, binding.tvDogeAddress, binding.btnCopyDoge, binding.btnQrDoge, "Dogecoin", addr);
+        }
+    }
+
+    private void bindCard(View card, TextView preview, View copyBtn, View qrBtn, String label, String address) {
+        card.setVisibility(View.VISIBLE);
+        preview.setText(shortenAddress(address));
+        copyBtn.setOnClickListener(v -> copyToClipboard(label + " Address", address));
+        qrBtn.setOnClickListener(v -> showQrDialog(label, address));
+    }
+
+    private String shortenAddress(String a) {
+        if (a == null) return "";
+        return a.length() <= 16 ? a : a.substring(0, 8) + "..." + a.substring(a.length() - 6);
     }
 
     private void copyToClipboard(String label, String text) {

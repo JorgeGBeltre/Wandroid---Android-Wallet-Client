@@ -37,4 +37,7 @@
     <string name="assets_empty_title">Aún no hay activos</string>
     <string name="assets_empty_message">Recibe cripto para ver tus activos aquí.</string>
     <string name="assets_error_title">No se pudieron cargar tus activos</string>
+    <string name="receive_error_title">No se pudieron cargar tus direcciones</string>
+    <string name="receive_empty_title">No hay direcciones disponibles</string>
+    <string name="receive_empty_message">Aún no tienes wallets para recibir. Reintenta en un momento.</string>
 </resources>

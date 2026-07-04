@@ -2,14 +2,19 @@ package com.wallet.wandroid.presentation.viewmodel;
 
 import android.graphics.Bitmap;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.data.remote.RetRemoteDataSource;
+import com.wallet.wandroid.domain.model.Wallet;
+import com.wallet.wandroid.domain.usecase.GetWalletsUseCase;
 import com.wallet.wandroid.util.CountdownManager;
 import com.wallet.wandroid.util.QrGenerator;
 import com.wallet.wandroid.util.RetGenerator;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import java.util.List;
 import javax.inject.Inject;
 
 @HiltViewModel
@@ -18,20 +23,24 @@ public class ReceiveViewModel extends ViewModel {
     private final RetGenerator retGenerator;
     private final QrGenerator qrGenerator;
     private final RetRemoteDataSource retRemoteDataSource;
+    private final GetWalletsUseCase getWalletsUseCase;
 
     private final MutableLiveData<Bitmap> qrCodeBitmap = new MutableLiveData<>();
     private final MutableLiveData<String> retToken = new MutableLiveData<>();
     private final MutableLiveData<String> countdownText = new MutableLiveData<>();
+    private final MediatorLiveData<Resource<List<Wallet>>> walletsState = new MediatorLiveData<>();
 
     private CountdownManager countdownManager;
 
     @Inject
     public ReceiveViewModel(TokenManager tokenManager, RetGenerator retGenerator,
-                            QrGenerator qrGenerator, RetRemoteDataSource retRemoteDataSource) {
+                            QrGenerator qrGenerator, RetRemoteDataSource retRemoteDataSource,
+                            GetWalletsUseCase getWalletsUseCase) {
         this.tokenManager = tokenManager;
         this.retGenerator = retGenerator;
         this.qrGenerator = qrGenerator;
         this.retRemoteDataSource = retRemoteDataSource;
+        this.getWalletsUseCase = getWalletsUseCase;
         initTimer();
     }
 
@@ -45,6 +54,21 @@ public class ReceiveViewModel extends ViewModel {
 
     public LiveData<String> getCountdownText() {
         return countdownText;
+    }
+
+    public LiveData<Resource<List<Wallet>>> getWalletsState() {
+        return walletsState;
+    }
+
+    public void loadWallets(boolean forceRefresh) {
+        walletsState.setValue(Resource.loading());
+        LiveData<Resource<List<Wallet>>> source = getWalletsUseCase.execute(forceRefresh);
+        walletsState.addSource(source, resource -> {
+            walletsState.setValue(resource);
+            if (resource.status != Resource.Status.LOADING) {
+                walletsState.removeSource(source);
+            }
+        });
     }
 
     private void initTimer() {

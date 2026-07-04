@@ -30,4 +30,7 @@
     <string name="assets_empty_title">No assets yet</string>
     <string name="assets_empty_message">Receive crypto to see your assets here.</string>
     <string name="assets_error_title">Couldn\'t load your assets</string>
+    <string name="receive_error_title">Couldn\'t load your addresses</string>
+    <string name="receive_empty_title">No addresses available</string>
+    <string name="receive_empty_message">You don\'t have wallets to receive yet. Try again in a moment.</string>
 </resources>
