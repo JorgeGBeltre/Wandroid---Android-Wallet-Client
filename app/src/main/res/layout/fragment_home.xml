@@ -113,7 +113,7 @@
                     android:background="@drawable/pill_positive_translucent"
                     android:paddingHorizontal="11dp"
                     android:paddingVertical="5dp"
-                    android:text="▲ +0.00% today"
+                    android:text="▲ +0.00% hoy"
                     android:textColor="#10B981"
                     android:textSize="13sp"
                     android:textStyle="bold" />
