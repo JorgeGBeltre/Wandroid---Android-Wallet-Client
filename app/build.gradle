@@ -31,6 +31,11 @@ android {
         versionCode 1
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Ship Spanish only (the product/design language). English devices fall back to
+        // the default (Spanish) resources instead of values-en. Add locales here to offer
+        // a language switch later.
+        resConfigs "es"
     }
 
     // Release signing config, populated from environment variables or gradle.properties

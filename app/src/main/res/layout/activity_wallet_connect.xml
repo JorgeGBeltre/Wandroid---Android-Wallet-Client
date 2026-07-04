@@ -58,8 +58,8 @@
 
         <!-- Scanner bracket frame -->
         <FrameLayout
-            android:layout_width="220dp"
-            android:layout_height="220dp"
+            android:layout_width="357dp"
+            android:layout_height="251dp"
             android:layout_gravity="center">
 
             <View
