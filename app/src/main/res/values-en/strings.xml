@@ -167,6 +167,13 @@
     <string name="swap_rate_label">Rate</string>
     <string name="swap_network_fee_label">Network fee</string>
     <string name="swap_review_button">Review swap</string>
+    <string name="swap_value_unavailable">—</string>
+    <string name="swap_unavailable">Not available</string>
+    <string name="swap_asset_usd">USD</string>
+    <string name="swap_balance_usd">Balance $0.00</string>
+    <string name="swap_hint_eth">Enter amount in ETH</string>
+    <string name="swap_hint_usd">Enter amount in USD</string>
+    <string name="swap_select_in_development">Asset selection in development</string>
     <string name="transactions_title">History</string>
     <string name="action_back">Back</string>
     <string name="paypal_title">Top up with PayPal</string>

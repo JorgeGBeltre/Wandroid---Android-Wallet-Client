@@ -1,13 +1,22 @@
 package com.wallet.wandroid.ui.swap;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivitySwapBinding;
 import dagger.hilt.android.AndroidEntryPoint;
 
+/**
+ * Swap screen.
+ *
+ * On-chain swap is not yet available: the backend swap flow is intentionally
+ * disabled and there is no rate/quote source wired into the app. This screen
+ * therefore never quotes or executes a conversion. It renders a read-only
+ * "not available" state — the output amounts stay at "—" and the swap action is
+ * disabled. This deliberately avoids showing any fabricated exchange rate or
+ * conversion figure to the user.
+ */
 @AndroidEntryPoint
 public class SwapActivity extends AppCompatActivity {
     private ActivitySwapBinding binding;
@@ -21,70 +30,48 @@ public class SwapActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
 
+        // Swap is not available yet: never compute a rate or execute a conversion.
+        clearOutputs();
+        disableSwapAction();
+
+        // Cosmetic from/to toggle only — it swaps the asset labels but never
+        // derives an output amount (which would require a real rate source).
         binding.btnInvert.setOnClickListener(v -> {
             isEthToTokens = !isEthToTokens;
             if (isEthToTokens) {
-                binding.etAmountFrom.setHint("Enter amount ETH");
-                binding.btnSelectFrom.setText("ETH");
-                binding.btnSelectTo.setText("+ Select Asset");
-                binding.tvBalanceFrom.setText("Balance 0 ETH");
+                binding.etAmountFrom.setHint(R.string.swap_hint_eth);
+                binding.btnSelectFrom.setText(R.string.swap_asset_eth);
+                binding.btnSelectTo.setText(R.string.swap_select_asset);
+                binding.tvBalanceFrom.setText(R.string.swap_balance_eth);
             } else {
-                binding.etAmountFrom.setHint("Enter amount USD");
-                binding.btnSelectFrom.setText("USD");
-                binding.btnSelectTo.setText("ETH");
-                binding.tvBalanceFrom.setText("Balance $0.00");
+                binding.etAmountFrom.setHint(R.string.swap_hint_usd);
+                binding.btnSelectFrom.setText(R.string.swap_asset_usd);
+                binding.btnSelectTo.setText(R.string.swap_asset_eth);
+                binding.tvBalanceFrom.setText(R.string.swap_balance_usd);
             }
             binding.etAmountFrom.setText("");
-            binding.tvAmountTo.setText("0");
-            binding.tvAmountFromUsd.setText("$0.00");
+            clearOutputs();
         });
 
-        binding.etAmountFrom.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() > 0) {
-                    try {
-                        double val = Double.parseDouble(s.toString());
-                        if (isEthToTokens) {
-                            binding.tvAmountFromUsd.setText(String.format("$%.2f", val * 3200));
-                            binding.tvAmountTo.setText(String.format("%.4f POL", val * 3000));
-                        } else {
-                            binding.tvAmountFromUsd.setText(String.format("$%.2f", val));
-                            binding.tvAmountTo.setText(String.format("%.6f ETH", val / 3200));
-                        }
-                    } catch (NumberFormatException e) {
-                        binding.tvAmountFromUsd.setText("$0.00");
-                        binding.tvAmountTo.setText("0");
-                    }
-                } else {
-                    binding.tvAmountFromUsd.setText("$0.00");
-                    binding.tvAmountTo.setText("0");
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-
-        binding.btnSwapAction.setOnClickListener(v -> {
-            String val = binding.etAmountFrom.getText().toString();
-            if (val.isEmpty()) {
-                Toast.makeText(this, "Please enter an amount to swap", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            Toast.makeText(this, "Swap completed successfully!", Toast.LENGTH_LONG).show();
-            finish();
-        });
-
-        binding.btnSelectFrom.setOnClickListener(v -> 
-            Toast.makeText(this, "Token selection in development", Toast.LENGTH_SHORT).show()
+        binding.btnSelectFrom.setOnClickListener(v ->
+            Toast.makeText(this, R.string.swap_select_in_development, Toast.LENGTH_SHORT).show()
         );
-        binding.btnSelectTo.setOnClickListener(v -> 
-            Toast.makeText(this, "Token selection in development", Toast.LENGTH_SHORT).show()
+        binding.btnSelectTo.setOnClickListener(v ->
+            Toast.makeText(this, R.string.swap_select_in_development, Toast.LENGTH_SHORT).show()
         );
+    }
+
+    /** Keep both output fields at the "no quote available" placeholder. */
+    private void clearOutputs() {
+        binding.tvAmountFromUsd.setText(R.string.swap_value_unavailable);
+        binding.tvAmountTo.setText(R.string.swap_value_unavailable);
+    }
+
+    /** Grey out and disable the swap action while the feature is unavailable. */
+    private void disableSwapAction() {
+        binding.btnSwapAction.setText(R.string.swap_unavailable);
+        binding.btnSwapAction.setEnabled(false);
+        binding.btnSwapAction.setAlpha(0.5f);
     }
 
     @Override
