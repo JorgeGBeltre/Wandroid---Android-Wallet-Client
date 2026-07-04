@@ -43,8 +43,8 @@
 
     <!-- Bottom navigation (content descriptions) -->
     <string name="nav_home">Inicio</string>
-    <string name="nav_calendar">Calendario</string>
-    <string name="nav_add">Agregar</string>
-    <string name="nav_documents">Documentos</string>
-    <string name="nav_community">Comunidad</string>
+    <string name="nav_cards">Tarjetas</string>
+    <string name="nav_add">Acción rápida</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_profile">Perfil</string>
 </resources>

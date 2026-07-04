@@ -50,16 +50,16 @@
             app:tint="@color/nav_accent" />
 
         <ImageView
-            android:id="@+id/navCalendar"
+            android:id="@+id/navCards"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="@string/nav_calendar"
+            android:contentDescription="@string/nav_cards"
             android:focusable="true"
             android:scaleType="center"
-            android:src="@drawable/ic_nav_calendar"
+            android:src="@drawable/ic_nav_cards"
             app:tint="@color/nav_icon_inactive" />
 
         <!-- Centre gap under the FAB -->
@@ -69,29 +69,29 @@
             android:layout_weight="1" />
 
         <ImageView
-            android:id="@+id/navDocuments"
+            android:id="@+id/navHistory"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="@string/nav_documents"
+            android:contentDescription="@string/nav_history"
             android:focusable="true"
             android:scaleType="center"
-            android:src="@drawable/ic_nav_documents"
+            android:src="@drawable/ic_nav_history"
             app:tint="@color/nav_icon_inactive" />
 
         <ImageView
-            android:id="@+id/navCommunity"
+            android:id="@+id/navProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="@string/nav_community"
+            android:contentDescription="@string/nav_profile"
             android:focusable="true"
             android:scaleType="center"
-            android:src="@drawable/ic_nav_community"
+            android:src="@drawable/ic_nav_profile"
             app:tint="@color/nav_icon_inactive" />
     </LinearLayout>
 

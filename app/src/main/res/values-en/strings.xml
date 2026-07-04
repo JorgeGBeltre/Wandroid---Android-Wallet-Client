@@ -36,8 +36,8 @@
 
     <!-- Bottom navigation (content descriptions) -->
     <string name="nav_home">Home</string>
-    <string name="nav_calendar">Calendar</string>
-    <string name="nav_add">Add</string>
-    <string name="nav_documents">Documents</string>
-    <string name="nav_community">Community</string>
+    <string name="nav_cards">Cards</string>
+    <string name="nav_add">Quick action</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
 </resources>
