@@ -38,6 +38,11 @@ public final class DemoData {
         return new HashMap<>();
     }
 
+    // ===== DeFi yields =====
+    public static List<com.wallet.wandroid.domain.model.Yield> yields() {
+        return new ArrayList<>();
+    }
+
     // ===== Cards =====
     public static List<CardResponse> cards() {
         return new ArrayList<>();

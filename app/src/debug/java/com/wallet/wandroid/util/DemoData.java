@@ -59,6 +59,11 @@ public final class DemoData {
         return prices;
     }
 
+    // ===== DeFi yields (demo mode has no live feed — show the honest empty state, never a fabricated APY) =====
+    public static List<com.wallet.wandroid.domain.model.Yield> yields() {
+        return new ArrayList<>();
+    }
+
     // ===== Cards (mutable for the session) =====
     private static List<CardResponse> cards;
 

@@ -17,11 +17,24 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.FragmentExplorerBinding;
+import com.wallet.wandroid.domain.model.Yield;
+import com.wallet.wandroid.domain.usecase.GetYieldsUseCase;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.List;
+import java.util.Locale;
+import javax.inject.Inject;
 
 @AndroidEntryPoint
 public class ExplorerFragment extends Fragment {
     private FragmentExplorerBinding binding;
+
+    @Inject
+    GetYieldsUseCase getYieldsUseCase;
+
+    private LinearLayout[] yieldCards;
+    private TextView[] yieldTokens;
+    private TextView[] yieldProviders;
+    private TextView[] yieldApys;
 
     @Nullable
     @Override
@@ -41,8 +54,59 @@ public class ExplorerFragment extends Fragment {
             }
         });
 
+        yieldCards = new LinearLayout[] { binding.yieldCard1, binding.yieldCard2, binding.yieldCard3 };
+        yieldTokens = new TextView[] { binding.tvYield1Token, binding.tvYield2Token, binding.tvYield3Token };
+        yieldProviders = new TextView[] { binding.tvYield1Provider, binding.tvYield2Provider, binding.tvYield3Provider };
+        yieldApys = new TextView[] { binding.tvYield1Apy, binding.tvYield2Apy, binding.tvYield3Apy };
+
         populateStakingApps();
         populateNftApps();
+        observeYields();
+    }
+
+    /**
+     * Binds the yield cards to the backend's real DeFi APY feed (GET /api/v1/defi/yields).
+     * Never fabricates a number: if the feed returns fewer entries than cards, the extra
+     * cards are hidden; if it returns empty or errors, the APY shows the honest "—" placeholder.
+     */
+    private void observeYields() {
+        getYieldsUseCase.execute().observe(getViewLifecycleOwner(), resource -> {
+            if (resource == null) return;
+            switch (resource.status) {
+                case SUCCESS:
+                    bindYields(resource.data);
+                    break;
+                case ERROR:
+                    bindYields(null);
+                    break;
+                default:
+                    break;
+            }
+        });
+    }
+
+    private void bindYields(List<Yield> yields) {
+        int count = yields != null ? yields.size() : 0;
+        for (int i = 0; i < yieldCards.length; i++) {
+            if (i < count) {
+                Yield y = yields.get(i);
+                yieldCards[i].setVisibility(View.VISIBLE);
+                if (y.getSymbol() != null && !y.getSymbol().isEmpty()) {
+                    yieldTokens[i].setText(y.getSymbol());
+                }
+                if (y.getProject() != null && !y.getProject().isEmpty()) {
+                    yieldProviders[i].setText(y.getProject());
+                }
+                yieldApys[i].setText(String.format(Locale.US, "%.2f%%", y.getApy()));
+            } else if (count == 0) {
+                // Feed down / empty — keep the card visible with the honest placeholder.
+                yieldCards[i].setVisibility(View.VISIBLE);
+                yieldApys[i].setText("—");
+            } else {
+                // Fewer real entries than card slots — hide the extras rather than show stale copy.
+                yieldCards[i].setVisibility(View.GONE);
+            }
+        }
     }
 
     private void populateStakingApps() {

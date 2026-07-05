@@ -173,6 +173,7 @@
 
                     <!-- Yield Item 1 -->
                     <LinearLayout
+                        android:id="@+id/yieldCard1"
                         android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
@@ -186,6 +187,7 @@
                             android:background="@drawable/circle_accent_translucent" />
 
                         <TextView
+                            android:id="@+id/tvYield1Token"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/explorer_yield1_token"
@@ -194,6 +196,7 @@
                             android:textSize="15sp"
                             android:layout_marginTop="12dp" />
                         <TextView
+                            android:id="@+id/tvYield1Provider"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/explorer_yield1_provider"
@@ -201,6 +204,7 @@
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                         <TextView
+                            android:id="@+id/tvYield1Apy"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="—"
@@ -218,6 +222,7 @@
 
                     <!-- Yield Item 2 -->
                     <LinearLayout
+                        android:id="@+id/yieldCard2"
                         android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
@@ -231,6 +236,7 @@
                             android:background="@drawable/circle_accent_translucent" />
 
                         <TextView
+                            android:id="@+id/tvYield2Token"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/explorer_yield2_token"
@@ -239,6 +245,7 @@
                             android:textSize="15sp"
                             android:layout_marginTop="12dp" />
                         <TextView
+                            android:id="@+id/tvYield2Provider"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/explorer_yield2_provider"
@@ -246,6 +253,7 @@
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                         <TextView
+                            android:id="@+id/tvYield2Apy"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="—"
@@ -263,6 +271,7 @@
 
                     <!-- Yield Item 3 -->
                     <LinearLayout
+                        android:id="@+id/yieldCard3"
                         android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
@@ -275,6 +284,7 @@
                             android:background="@drawable/circle_accent_translucent" />
 
                         <TextView
+                            android:id="@+id/tvYield3Token"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/explorer_yield3_token"
@@ -283,6 +293,7 @@
                             android:textSize="15sp"
                             android:layout_marginTop="12dp" />
                         <TextView
+                            android:id="@+id/tvYield3Provider"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/explorer_yield3_provider"
@@ -290,6 +301,7 @@
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                         <TextView
+                            android:id="@+id/tvYield3Apy"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="—"

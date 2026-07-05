@@ -9,11 +9,13 @@ import com.wallet.wandroid.data.local.WalletEntity;
 import com.wallet.wandroid.domain.model.AssetBalance;
 import com.wallet.wandroid.domain.model.Wallet;
 import com.wallet.wandroid.domain.model.WalletBalance;
+import com.wallet.wandroid.domain.model.Yield;
 import com.wallet.wandroid.domain.repository.WalletRepository;
 import com.wallet.wandroid.network.AssetBalanceDto;
 import com.wallet.wandroid.network.PriceDto;
 import com.wallet.wandroid.network.WalletBalanceResponse;
 import com.wallet.wandroid.network.WalletDto;
+import com.wallet.wandroid.network.YieldDto;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
 import com.wallet.wandroid.data.remote.WalletRemoteDataSource;
@@ -154,6 +156,48 @@ public class WalletRepositoryImpl implements WalletRepository {
         });
 
         return result;
+    }
+
+    @Override
+    public LiveData<Resource<List<Yield>>> getYields() {
+        // Demo mode has no real session — return an empty list rather than a fabricated APY.
+        if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<List<Yield>>> demo = new MutableLiveData<>();
+            demo.setValue(Resource.success(DemoData.yields()));
+            return demo;
+        }
+
+        MediatorLiveData<Resource<List<Yield>>> result = new MediatorLiveData<>();
+        result.setValue(Resource.loading());
+
+        LiveData<Resource<List<YieldDto>>> remote = remoteDataSource.getYields();
+        result.addSource(remote, res -> {
+            if (res == null) return;
+            switch (res.status) {
+                case SUCCESS:
+                    result.setValue(Resource.success(mapYields(res.data)));
+                    result.removeSource(remote);
+                    break;
+                case ERROR:
+                    result.setValue(Resource.error(res.message, res.exception));
+                    result.removeSource(remote);
+                    break;
+                default:
+                    break;
+            }
+        });
+
+        return result;
+    }
+
+    private List<Yield> mapYields(List<YieldDto> dtos) {
+        List<Yield> yields = new ArrayList<>();
+        if (dtos != null) {
+            for (YieldDto y : dtos) {
+                yields.add(new Yield(y.project, y.symbol, y.apy, y.chain));
+            }
+        }
+        return yields;
     }
 
     private Map<String, Double> mapPrices(List<PriceDto> dtos) {

@@ -49,6 +49,12 @@ public interface ApiService {
     @GET("api/v1/wallet/prices")
     Call<ApiResponse<List<PriceDto>>> getPrices();
 
+    // ========== DEFI ==========
+
+    /** Real DeFi yield opportunities (project, symbol, APY, chain) sourced from DeFiLlama. */
+    @GET("api/v1/defi/yields")
+    Call<ApiResponse<List<YieldDto>>> getYields();
+
     // ========== SAFETIX RET (P2P transfer) ==========
 
     /** Receiver publishes its current rotating Entry Token (RET) — called on every 30s rotation. */

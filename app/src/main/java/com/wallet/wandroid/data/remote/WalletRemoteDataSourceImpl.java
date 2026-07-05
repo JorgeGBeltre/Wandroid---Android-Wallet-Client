@@ -9,6 +9,7 @@ import com.wallet.wandroid.network.ApiResponse;
 import com.wallet.wandroid.network.PriceDto;
 import com.wallet.wandroid.network.WalletBalanceResponse;
 import com.wallet.wandroid.network.WalletDto;
+import com.wallet.wandroid.network.YieldDto;
 import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -106,6 +107,35 @@ public class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
 
             @Override
             public void onFailure(Call<ApiResponse<List<PriceDto>>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<List<YieldDto>>> getYields() {
+        MutableLiveData<Resource<List<YieldDto>>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.getYields().enqueue(new Callback<ApiResponse<List<YieldDto>>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<List<YieldDto>>> call, Response<ApiResponse<List<YieldDto>>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<List<YieldDto>> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<List<YieldDto>>> call, Throwable t) {
                 result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
             }
         });
