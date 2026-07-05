@@ -49,6 +49,18 @@ public class LoginViewModel extends ViewModel {
         });
     }
 
+    /** Completes a password login that required a TOTP code (requiresTwoFactor == true on login()). */
+    public void verifyLogin2fa(String email, String password, String code) {
+        loginState.setValue(Resource.loading());
+        LiveData<Resource<User>> source = authRepository.verifyLogin2fa(email, password, code);
+        loginState.addSource(source, resource -> {
+            loginState.setValue(resource);
+            if (resource.status != Resource.Status.LOADING) {
+                loginState.removeSource(source);
+            }
+        });
+    }
+
     public boolean isLoggedIn() {
         return authRepository.isLoggedIn();
     }

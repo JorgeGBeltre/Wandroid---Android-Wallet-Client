@@ -55,6 +55,32 @@ public class AuthRepositoryImpl implements AuthRepository {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
+                    // Normal login — save the session immediately.
+                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                }
+                // requiresTwoFactor == true: the backend returned no tokens, so we do NOT save a
+                // session here — LoginActivity routes to the 2FA code dialog and completes the
+                // login via verifyLogin2fa().
+                mediator.setValue(Resource.success(user));
+            } else if (resource.status == Resource.Status.ERROR) {
+                mediator.setValue(Resource.error(resource.message, null));
+            }
+        });
+
+        return mediator;
+    }
+
+    @Override
+    public LiveData<Resource<User>> verifyLogin2fa(String email, String password, String code) {
+        LiveData<Resource<AuthResponse>> source = remoteDataSource.verifyLogin2fa(email, password, code);
+        MediatorLiveData<Resource<User>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                AuthResponse auth = resource.data;
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                // A valid password + TOTP code returns full tokens — save the session so the user is signed in.
                 tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {

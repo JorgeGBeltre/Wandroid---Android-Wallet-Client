@@ -18,6 +18,10 @@ public interface ApiService {
     @POST("api/v1/auth/login")
     Call<ApiResponse<AuthResponse>> login(@Body LoginRequest request);
 
+    /** Complete a password login that required a TOTP code (requiresTwoFactor == true). */
+    @POST("api/v1/auth/login/verify-2fa")
+    Call<ApiResponse<AuthResponse>> verifyLogin2fa(@Body VerifyLogin2faRequest request);
+
     /** Google Sign-In: pass the Firebase IdToken obtained on-device */
     @POST("api/v1/auth/google")
     Call<ApiResponse<AuthResponse>> googleLogin(@Body GoogleLoginRequest request);

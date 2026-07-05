@@ -7,6 +7,9 @@ import com.wallet.wandroid.network.TwoFactorSetupResponse;
 
 public interface AuthRemoteDataSource {
     LiveData<Resource<AuthResponse>> login(String email, String password);
+
+    /** Complete a password login that required a TOTP code (requiresTwoFactor == true on login()). */
+    LiveData<Resource<AuthResponse>> verifyLogin2fa(String email, String password, String code);
     LiveData<Resource<AuthResponse>> googleLogin(String firebaseIdToken);
     LiveData<Resource<AuthResponse>> activate(String email, String code);
     LiveData<Resource<AuthResponse>> register(String email, String password, String fullName);

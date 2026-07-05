@@ -227,6 +227,9 @@
     <string name="two_factor_auth_setup_failed">Couldn\'t start 2FA setup</string>
     <string name="two_factor_auth_loading_key">Generating key…</string>
     <string name="two_factor_auth_retry">Retry</string>
+    <string name="login_2fa_dialog_title">Two-factor verification</string>
+    <string name="login_2fa_dialog_message">Enter the code from your authenticator app</string>
+    <string name="login_2fa_dialog_confirm">Verify</string>
     <string name="wallet_connect_title">WalletConnect</string>
     <string name="wallet_connect_scan_title">Scan to connect</string>
     <string name="wallet_connect_scan_subtitle">Point your camera at a WalletConnect QR code on any dapp to connect instantly.</string>

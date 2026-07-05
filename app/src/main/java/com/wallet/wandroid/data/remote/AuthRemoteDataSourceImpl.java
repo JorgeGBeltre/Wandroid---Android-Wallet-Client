@@ -13,6 +13,7 @@ import com.wallet.wandroid.network.GoogleLoginRequest;
 import com.wallet.wandroid.network.ActivateRequest;
 import com.wallet.wandroid.network.TwoFactorCodeRequest;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
+import com.wallet.wandroid.network.VerifyLogin2faRequest;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import retrofit2.Call;
@@ -35,6 +36,35 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         result.setValue(Resource.loading());
 
         apiService.login(new LoginRequest(email, password)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<AuthResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<AuthResponse>> verifyLogin2fa(String email, String password, String code) {
+        MutableLiveData<Resource<AuthResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.verifyLogin2fa(new VerifyLogin2faRequest(email, password, code)).enqueue(new Callback<ApiResponse<AuthResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
                 if (response.isSuccessful() && response.body() != null) {

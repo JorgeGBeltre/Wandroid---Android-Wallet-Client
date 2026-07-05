@@ -2,10 +2,13 @@ package com.wallet.wandroid.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
@@ -33,6 +36,11 @@ public class LoginActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private GoogleSignInClient mGoogleSignInClient;
     private LoginViewModel viewModel;
+
+    // Tracks which flow produced the current loginState value, so a SUCCESS-but-no-session
+    // result can be routed correctly: password login → 2FA code dialog; Google sign-in →
+    // ConfirmEmailActivity (first-time email OTP). Only one flow runs at a time per submission.
+    private boolean pendingPasswordLogin = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,16 +92,22 @@ public class LoginActivity extends AppCompatActivity {
                     case SUCCESS:
                         setLoading(false);
                         if (viewModel.isLoggedIn()) {
-                            // Email login or an already-verified Google account: session saved → enter.
+                            // Email login, a password+2FA login just verified, or an already-verified
+                            // Google account: session saved → enter.
                             Toast.makeText(this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
                             startActivity(new Intent(this, MainActivity.class));
+                            finish();
+                        } else if (pendingPasswordLogin) {
+                            // Password login succeeded but no session was created: the account has
+                            // 2FA enabled (requiresTwoFactor == true). Collect the TOTP code.
+                            showTwoFactorCodeDialog();
                         } else {
                             // First-time Google user: confirm the email with the OTP we just sent.
                             Intent confirm = new Intent(this, ConfirmEmailActivity.class);
                             confirm.putExtra("email", resource.data != null ? resource.data.getEmail() : null);
                             startActivity(confirm);
+                            finish();
                         }
-                        finish();
                         break;
                     case ERROR:
                         setLoading(false);
@@ -113,6 +127,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        pendingPasswordLogin = true;
         viewModel.login(email, password);
     }
 
@@ -142,6 +157,7 @@ public class LoginActivity extends AppCompatActivity {
                         // POST /api/v1/auth/google, which validates it with GoogleJsonWebSignature.
                         // NOT the Firebase ID token (mAuth.getCurrentUser().getIdToken()) — the backend
                         // validates Google OAuth tokens, not Firebase securetoken JWTs.
+                        pendingPasswordLogin = false;
                         viewModel.googleLogin(idToken);
                     } else {
                         setLoading(false);
@@ -155,5 +171,45 @@ public class LoginActivity extends AppCompatActivity {
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnLogin.setEnabled(!loading);
         binding.btnGoogleSignIn.setEnabled(!loading);
+    }
+
+    /**
+     * The account has 2FA enabled: the password was already validated by the backend
+     * (requiresTwoFactor == true, no tokens issued). Collect the 6-digit TOTP code and
+     * complete the login via POST /api/v1/auth/login/verify-2fa.
+     */
+    private void showTwoFactorCodeDialog() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setHint(getString(R.string.two_factor_auth_code_hint));
+        int padding = (int) (24 * getResources().getDisplayMetrics().density);
+        input.setPadding(padding, padding / 2, padding, padding / 2);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.login_2fa_dialog_title)
+                .setMessage(R.string.login_2fa_dialog_message)
+                .setView(input)
+                .setCancelable(false)
+                .setPositiveButton(R.string.login_2fa_dialog_confirm, null)
+                .setNegativeButton(android.R.string.cancel, (d, which) -> {
+                    pendingPasswordLogin = false;
+                    d.dismiss();
+                })
+                .create();
+
+        // Override the positive button so an invalid/empty code doesn't dismiss the dialog.
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String code = input.getText().toString().trim();
+            if (code.isEmpty()) {
+                input.setError(getString(R.string.two_factor_auth_enter_code));
+                return;
+            }
+            String email = binding.etEmail.getText().toString().trim();
+            String password = binding.etPassword.getText().toString().trim();
+            dialog.dismiss();
+            viewModel.verifyLogin2fa(email, password, code);
+        }));
+
+        dialog.show();
     }
 }

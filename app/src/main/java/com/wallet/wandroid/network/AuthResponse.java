@@ -26,4 +26,7 @@ public class AuthResponse {
 
     @SerializedName("kycStatus")
     public String kycStatus;
+
+    @SerializedName("requiresTwoFactor")
+    public boolean requiresTwoFactor;
 }
