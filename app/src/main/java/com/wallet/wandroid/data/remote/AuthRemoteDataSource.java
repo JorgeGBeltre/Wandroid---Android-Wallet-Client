@@ -3,6 +3,7 @@ package com.wallet.wandroid.data.remote;
 import androidx.lifecycle.LiveData;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.network.AuthResponse;
+import com.wallet.wandroid.network.TwoFactorSetupResponse;
 
 public interface AuthRemoteDataSource {
     LiveData<Resource<AuthResponse>> login(String email, String password);
@@ -10,4 +11,13 @@ public interface AuthRemoteDataSource {
     LiveData<Resource<AuthResponse>> activate(String email, String code);
     LiveData<Resource<AuthResponse>> register(String email, String password, String fullName);
     LiveData<Resource<Void>> logout();
+
+    /** Begin TOTP 2FA enrollment; returns the real secret + otpauth URI from the backend. */
+    LiveData<Resource<TwoFactorSetupResponse>> enable2fa();
+
+    /** Confirm 2FA enrollment with the 6-digit code from the authenticator app. */
+    LiveData<Resource<Void>> verify2fa(String code);
+
+    /** Disable 2FA after confirming a current 6-digit code. */
+    LiveData<Resource<Void>> disable2fa(String code);
 }

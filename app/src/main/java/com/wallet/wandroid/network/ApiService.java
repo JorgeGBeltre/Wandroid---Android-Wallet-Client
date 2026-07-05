@@ -32,6 +32,18 @@ public interface ApiService {
     @POST("api/v1/auth/logout")
     Call<ApiResponse<Void>> logout();
 
+    /** Begin TOTP 2FA enrollment: returns the secret + otpauth URI to render as a QR. */
+    @POST("api/v1/auth/2fa/enable")
+    Call<ApiResponse<TwoFactorSetupResponse>> enable2fa();
+
+    /** Confirm enrollment (or an existing session) with a 6-digit TOTP code. */
+    @POST("api/v1/auth/2fa/verify")
+    Call<ApiResponse<Void>> verify2fa(@Body TwoFactorCodeRequest request);
+
+    /** Disable 2FA after confirming a current TOTP code. */
+    @POST("api/v1/auth/2fa/disable")
+    Call<ApiResponse<Void>> disable2fa(@Body TwoFactorCodeRequest request);
+
     // ========== WALLET ==========
 
     @GET("api/v1/wallet")

@@ -11,6 +11,8 @@ import com.wallet.wandroid.network.LoginRequest;
 import com.wallet.wandroid.network.RegisterRequest;
 import com.wallet.wandroid.network.GoogleLoginRequest;
 import com.wallet.wandroid.network.ActivateRequest;
+import com.wallet.wandroid.network.TwoFactorCodeRequest;
+import com.wallet.wandroid.network.TwoFactorSetupResponse;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import retrofit2.Call;
@@ -153,6 +155,93 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
             public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
                 if (response.isSuccessful()) {
                     result.setValue(Resource.success(null));
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<TwoFactorSetupResponse>> enable2fa() {
+        MutableLiveData<Resource<TwoFactorSetupResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.enable2fa().enqueue(new Callback<ApiResponse<TwoFactorSetupResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<TwoFactorSetupResponse>> call, Response<ApiResponse<TwoFactorSetupResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<TwoFactorSetupResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<TwoFactorSetupResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<Void>> verify2fa(String code) {
+        MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.verify2fa(new TwoFactorCodeRequest(code)).enqueue(new Callback<ApiResponse<Void>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<Void> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(null));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<Void>> disable2fa(String code) {
+        MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.disable2fa(new TwoFactorCodeRequest(code)).enqueue(new Callback<ApiResponse<Void>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<Void> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(null));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
                 } else {
                     result.setValue(Resource.error(parseError(response), null));
                 }

@@ -218,6 +218,15 @@
     <string name="two_factor_auth_back">Back</string>
     <string name="two_factor_auth_copy_key">Copy key</string>
     <string name="two_factor_auth_qr_desc">Two-factor authentication QR code</string>
+    <string name="two_factor_auth_code_hint">6-digit code</string>
+    <string name="two_factor_auth_verify_button">Verify and enable</string>
+    <string name="two_factor_auth_disable_button">Verify and disable</string>
+    <string name="two_factor_auth_enabled_success">Two-factor authentication enabled</string>
+    <string name="two_factor_auth_disabled_success">Two-factor authentication disabled</string>
+    <string name="two_factor_auth_enter_code">Enter the 6-digit code</string>
+    <string name="two_factor_auth_setup_failed">Couldn\'t start 2FA setup</string>
+    <string name="two_factor_auth_loading_key">Generating key…</string>
+    <string name="two_factor_auth_retry">Retry</string>
     <string name="wallet_connect_title">WalletConnect</string>
     <string name="wallet_connect_scan_title">Scan to connect</string>
     <string name="wallet_connect_scan_subtitle">Point your camera at a WalletConnect QR code on any dapp to connect instantly.</string>

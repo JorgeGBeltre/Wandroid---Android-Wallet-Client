@@ -225,6 +225,15 @@
     <string name="two_factor_auth_back">Atrás</string>
     <string name="two_factor_auth_copy_key">Copiar clave</string>
     <string name="two_factor_auth_qr_desc">Código QR de verificación en dos pasos</string>
+    <string name="two_factor_auth_code_hint">Código de 6 dígitos</string>
+    <string name="two_factor_auth_verify_button">Verificar y activar</string>
+    <string name="two_factor_auth_disable_button">Verificar y desactivar</string>
+    <string name="two_factor_auth_enabled_success">Verificación en dos pasos activada</string>
+    <string name="two_factor_auth_disabled_success">Verificación en dos pasos desactivada</string>
+    <string name="two_factor_auth_enter_code">Ingresa el código de 6 dígitos</string>
+    <string name="two_factor_auth_setup_failed">No se pudo iniciar la configuración de 2FA</string>
+    <string name="two_factor_auth_loading_key">Generando clave…</string>
+    <string name="two_factor_auth_retry">Reintentar</string>
     <string name="wallet_connect_title">WalletConnect</string>
     <string name="wallet_connect_scan_title">Escanear para conectar</string>
     <string name="wallet_connect_scan_subtitle">Apunta la cámara al código QR de WalletConnect en cualquier dapp para conectarte al instante.</string>

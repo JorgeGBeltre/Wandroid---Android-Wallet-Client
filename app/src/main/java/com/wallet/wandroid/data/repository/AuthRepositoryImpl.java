@@ -8,6 +8,7 @@ import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.domain.model.User;
 import com.wallet.wandroid.domain.repository.AuthRepository;
 import com.wallet.wandroid.network.AuthResponse;
+import com.wallet.wandroid.network.TwoFactorSetupResponse;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
 import com.wallet.wandroid.data.remote.AuthRemoteDataSource;
@@ -150,6 +151,21 @@ public class AuthRepositoryImpl implements AuthRepository {
         });
 
         return mediator;
+    }
+
+    @Override
+    public LiveData<Resource<TwoFactorSetupResponse>> enable2fa() {
+        return remoteDataSource.enable2fa();
+    }
+
+    @Override
+    public LiveData<Resource<Void>> verify2fa(String code) {
+        return remoteDataSource.verify2fa(code);
+    }
+
+    @Override
+    public LiveData<Resource<Void>> disable2fa(String code) {
+        return remoteDataSource.disable2fa(code);
     }
 
     @Override
