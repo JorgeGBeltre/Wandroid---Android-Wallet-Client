@@ -68,10 +68,22 @@ Wandroid leverages clean software boundaries. Business logic (Domain) contains z
 - **Robust Migrations Strategy** — Implemented schema migrations documentation specifying versioning, rollbacks, and column compatibility.
 - **TypeConverters** — Custom conversion mapping complex types (Date timestamps) to SQLite primitives.
 
+### Security, Authentication & Backup
+- **Two-Factor Authentication (2FA)** — Authenticator-app linked TOTP enrollment (enable/verify/disable) and login gate.
+- **Biometric Lock & Passcode** — Secure biometric unlock (`BiometricAuthManager`) and SHA-256 hashed passcode lock, with auto-re-lock on foreground.
+- **Secure Mnemonic Reveal** — Multi-factor verified reveal (device biometrics + password + emailed OTP verification) of the real wallet BIP39 recovery phrase.
+- **Hardware-backed Storage** — Secure token storage via `EncryptedSharedPreferences` backed by the Android Keystore.
+
 ### Networking & Security
 - **Silent Token Refresh** — Intercepts `401 Unauthorized` responses and refreshes access tokens automatically using `/api/auth/refresh` without blocking UI.
 - **Transport Security** — Encrypted headers injected on demand. Includes configuration for secure cleartext traffic.
-- **Secure Prefs** — Secure, hardware-backed token storage via `EncryptedSharedPreferences`.
+
+### Scanners & OCR
+- **Add Card OCR** — CameraX + ML Kit text recognition scanner (`CardScanActivity`) to read card numbers and expiries.
+- **WalletConnect** — Real camera scanner for `wc:` QR codes.
+
+### Localization & UX
+- **In-App Translation** — Native language switching (English / Spanish) with Spanish as the default locale.
 
 ### Testing
 - **JUnit 4 & Mockito** — Core business cases and ViewModel states validated with mocks and synchronous LiveData testing rules.
@@ -307,6 +319,18 @@ To spin up PostgreSQL, Redis, and the API locally for mobile network testing:
 ---
 
 ## Changelog
+
+### 2026-07-05 — Two-Factor Authentication, Secure Recovery Phrase Export, Real KYC & Multi-language Support
+
+**Security & Authentication**
+- Implemented real **Two-Factor Authentication (2FA TOTP)** enrollment (enable/verify/disable) and verification during login.
+- Replaced the hardcoded static recovery phrase with a **secure multi-factor reveal flow** (biometrics + password + emailed OTP verification) that fetches the real encrypted mnemonic from the backend.
+
+**Identity Verification (KYC)**
+- Cleaned up the local identity verification simulation. Wired the real backend `GET /kyc/token` endpoint to launch the Sumsub SDK and handle configuration errors gracefully.
+
+**Localization & UX**
+- Implemented an **in-app language switcher** supporting English and Spanish, with Spanish configured as the default locale. Translated all user-facing layouts and strings.
 
 ### 2026-06-29 — Real blockchain wiring, security lock, scanners
 
