@@ -63,7 +63,16 @@
         <activity android:name=".ui.settings.TwoFactorAuthActivity"
             android:exported="false" />
         <activity android:name=".ui.paypal.PayPalActivity"
-            android:exported="false" />
+            android:exported="true">
+            <!-- PayPal return deep-link (wandroid://paypal/success|cancel). Intercepted in-app by the
+                 WebView; the intent-filter registers the scheme so the return URLs resolve to this app. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wandroid" android:host="paypal" />
+            </intent-filter>
+        </activity>
         <activity android:name=".ui.settings.DeveloperSettingsActivity"
             android:exported="false" />
 

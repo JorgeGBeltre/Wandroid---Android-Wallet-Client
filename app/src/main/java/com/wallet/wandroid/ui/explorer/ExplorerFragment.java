@@ -1,5 +1,8 @@
 package com.wallet.wandroid.ui.explorer;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -48,6 +51,7 @@ public class ExplorerFragment extends Fragment {
 
         String[] titles = {"Lido", "RocketPool", "Marinade", "EigenLayer"};
         String[] descs = {"Largest liquid staking platform", "ETH liquid & node staking", "Solana liquid staking", "Popular restaking platform"};
+        String[] urls = {"https://lido.fi", "https://rocketpool.net", "https://marinade.finance", "https://www.eigenlayer.xyz"};
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (int i = 0; i < titles.length; i++) {
@@ -61,10 +65,8 @@ public class ExplorerFragment extends Fragment {
             tvTitle.setText(titles[i]);
             tvDesc.setText(descs[i]);
 
-            final String title = titles[i];
-            btnOpen.setOnClickListener(v -> 
-                Toast.makeText(requireContext(), "Opening " + title + " (mock)...", Toast.LENGTH_SHORT).show()
-            );
+            final String url = urls[i];
+            btnOpen.setOnClickListener(v -> openDapp(url));
 
             ivLogo.setImageResource(android.R.drawable.ic_menu_compass);
             ivLogo.setColorFilter(getResources().getColor(R.color.accent));
@@ -79,6 +81,7 @@ public class ExplorerFragment extends Fragment {
 
         String[] titles = {"Opensea", "MagicEden", "Blur", "Foundation"};
         String[] descs = {"Marketplace to buy & sell NFTs", "Offers wide range of NFTs", "DeFi NFT marketplace", "Discover & collect digital art"};
+        String[] urls = {"https://opensea.io", "https://magiceden.io", "https://blur.io", "https://foundation.app"};
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (int i = 0; i < titles.length; i++) {
@@ -92,15 +95,22 @@ public class ExplorerFragment extends Fragment {
             tvTitle.setText(titles[i]);
             tvDesc.setText(descs[i]);
 
-            final String title = titles[i];
-            btnOpen.setOnClickListener(v -> 
-                Toast.makeText(requireContext(), "Opening " + title + " (mock)...", Toast.LENGTH_SHORT).show()
-            );
+            final String url = urls[i];
+            btnOpen.setOnClickListener(v -> openDapp(url));
 
             ivLogo.setImageResource(android.R.drawable.ic_menu_compass);
             ivLogo.setColorFilter(getResources().getColor(R.color.goldAccent));
 
             container.addView(itemView);
+        }
+    }
+
+    /** Opens the dApp's real website in the user's browser. No fabricated in-app claims. */
+    private void openDapp(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(requireContext(), R.string.dapp_open_failed, Toast.LENGTH_SHORT).show();
         }
     }
 

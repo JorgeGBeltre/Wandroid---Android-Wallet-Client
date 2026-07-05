@@ -6,6 +6,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import com.wallet.wandroid.BuildConfig;
+import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityKycBinding;
 import com.wallet.wandroid.network.*;
 import com.wallet.wandroid.util.TokenManager;
@@ -43,6 +45,17 @@ public class KycActivity extends AppCompatActivity {
     }
 
     private void startKycProcess() {
+        // The identity-verification flow below is a debug-only simulation that submits a
+        // mock provider result ("approved"/"mock_sig"). A release build must NEVER send that
+        // fabricated payload, so outside debug we show an explicit "unavailable" state and
+        // keep the start button disabled. Real provider-SDK integration is Workstream D.
+        if (!BuildConfig.DEBUG) {
+            binding.progressBar.setVisibility(View.GONE);
+            binding.btnStartKyc.setEnabled(false);
+            binding.tvStatus.setText(R.string.kyc_unavailable);
+            return;
+        }
+
         binding.progressBar.setVisibility(View.VISIBLE);
         binding.btnStartKyc.setEnabled(false);
         binding.tvStatus.setText("Obteniendo token de sesión...");

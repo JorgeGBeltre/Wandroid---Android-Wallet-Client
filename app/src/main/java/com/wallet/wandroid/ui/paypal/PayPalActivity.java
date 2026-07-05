@@ -23,8 +23,11 @@ import retrofit2.Response;
 
 @AndroidEntryPoint
 public class PayPalActivity extends AppCompatActivity {
-    private static final String RETURN_URL = "https://yourapp.com/paypal/success";
-    private static final String CANCEL_URL = "https://yourapp.com/paypal/cancel";
+    // App deep-link return URLs — the in-app WebView intercepts these to detect approval/cancel.
+    // The scheme is registered in AndroidManifest.xml (.ui.paypal.PayPalActivity intent-filter).
+    // TODO(release): production return URLs (verified https App Link domain instead of a custom scheme).
+    private static final String RETURN_URL = "wandroid://paypal/success";
+    private static final String CANCEL_URL = "wandroid://paypal/cancel";
 
     private ActivityPaypalBinding binding;
 

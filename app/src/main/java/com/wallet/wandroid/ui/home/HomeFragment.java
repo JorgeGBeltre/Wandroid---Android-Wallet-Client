@@ -174,11 +174,13 @@ public class HomeFragment extends Fragment {
         LinearLayout walletListContainer = view.findViewById(R.id.walletListContainer);
         populateWalletList(walletListContainer);
 
+        // The backend exposes no create-wallet endpoint (see ApiService.java), so we do NOT
+        // fabricate a wallet client-side. Disable the affordance and state it honestly until
+        // a real endpoint exists.
         MaterialButton btnCreate = view.findViewById(R.id.btnCreateWallet);
-        btnCreate.setOnClickListener(v -> {
-            dialog.dismiss();
-            Toast.makeText(requireContext(), "Creating new wallet (mock)...", Toast.LENGTH_SHORT).show();
-        });
+        btnCreate.setEnabled(false);
+        btnCreate.setOnClickListener(v ->
+            Toast.makeText(requireContext(), R.string.wallet_create_unavailable, Toast.LENGTH_SHORT).show());
 
         MaterialButton btnManage = view.findViewById(R.id.btnManageWallets);
         btnManage.setOnClickListener(v -> {
