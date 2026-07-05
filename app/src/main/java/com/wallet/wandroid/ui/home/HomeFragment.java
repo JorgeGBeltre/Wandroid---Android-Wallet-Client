@@ -148,13 +148,10 @@ public class HomeFragment extends Fragment {
 
             ImageView ivIcon = itemView.findViewById(R.id.ivAssetIcon);
             TextView tvName = itemView.findViewById(R.id.tvAssetName);
-            TextView tvChange = itemView.findViewById(R.id.tvAssetChange);
             TextView tvBalanceUsd = itemView.findViewById(R.id.tvAssetBalanceUsd);
             TextView tvBalanceTokens = itemView.findViewById(R.id.tvAssetBalanceTokens);
 
             tvName.setText(asset.getName());
-            tvChange.setText(asset.getSymbol());
-            tvChange.setTextColor(getResources().getColor(R.color.textSecondary));
             tvBalanceUsd.setText(String.format("$%.2f", asset.getUsdValue()));
             tvBalanceTokens.setText(String.format("%s %s", trimAmount(asset.getBalance()), asset.getSymbol()));
 
