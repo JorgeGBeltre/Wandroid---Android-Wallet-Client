@@ -33,3 +33,6 @@ local.properties
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Java heap dumps — never commit (can exceed GitHub 100MB limit)
+*.hprof
