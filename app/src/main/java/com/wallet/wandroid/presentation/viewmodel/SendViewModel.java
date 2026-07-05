@@ -64,6 +64,7 @@ public class SendViewModel extends ViewModel {
         prices.setValue(Resource.loading());
         LiveData<Resource<Map<String, Double>>> source = getPricesUseCase.execute();
         prices.addSource(source, resource -> {
+            if (resource == null) return;
             prices.setValue(resource);
             if (resource.status != Resource.Status.LOADING) {
                 prices.removeSource(source);
