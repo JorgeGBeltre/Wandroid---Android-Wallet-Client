@@ -233,10 +233,7 @@
     <string name="wallet_selector_title">Carteras</string>
     <string name="wallet_selector_manage">Gestionar</string>
     <string name="wallet_selector_create">Crear cartera</string>
-    <string name="wallet_selector_wallet_one">Cartera 01</string>
-    <string name="wallet_selector_wallet_savings">Ahorros</string>
     <string name="wallet_selector_active_desc">Cartera activa</string>
-    <string name="wallet_selector_options_desc">Opciones de cartera</string>
     <string name="developer_settings_title">Desarrollador</string>
     <string name="developer_settings_back">Atras</string>
     <string name="developer_settings_network">Red</string>

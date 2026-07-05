@@ -55,121 +55,13 @@
             app:elevation="0dp" />
     </RelativeLayout>
 
-    <!-- Active wallet row (accent border) -->
-    <RelativeLayout
-        android:id="@+id/activeWalletCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="11dp"
-        android:background="@drawable/bg_wallet_row_selected"
-        android:padding="15dp">
-
-        <View
-            android:id="@+id/walletAvatar"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:background="@drawable/circle_icon_bg" />
-
-        <ImageView
-            android:id="@+id/btnWalletMenu"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:contentDescription="@string/wallet_selector_active_desc"
-            android:src="@android:drawable/checkbox_on_background"
-            app:tint="@color/accent" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="14dp"
-            android:layout_toStartOf="@id/btnWalletMenu"
-            android:layout_toEndOf="@id/walletAvatar"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvWalletNameItem"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/wallet_selector_wallet_one"
-                android:textColor="@color/textPrimary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvWalletBalanceItem"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="—"
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
-        </LinearLayout>
-    </RelativeLayout>
-
-    <!-- Second wallet row -->
-    <RelativeLayout
+    <!-- Dynamic wallet rows, populated in code from real wallet data -->
+    <LinearLayout
+        android:id="@+id/walletListContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="22dp"
-        android:background="@drawable/bg_surface_card_outline"
-        android:padding="15dp">
-
-        <View
-            android:id="@+id/walletAvatarSecondary"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:background="@drawable/circle_icon_bg" />
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:contentDescription="@string/wallet_selector_options_desc"
-            android:src="@android:drawable/ic_menu_more"
-            app:tint="@color/textMuted" />
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="14dp"
-            android:layout_toEndOf="@id/walletAvatarSecondary"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/wallet_selector_wallet_savings"
-                android:textColor="@color/textPrimary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="—"
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
-        </LinearLayout>
-    </RelativeLayout>
+        android:orientation="vertical" />
 
     <!-- Create wallet button -->
     <com.google.android.material.button.MaterialButton

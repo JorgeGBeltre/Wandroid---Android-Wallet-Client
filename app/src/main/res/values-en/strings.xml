@@ -226,10 +226,7 @@
     <string name="wallet_selector_title">Wallets</string>
     <string name="wallet_selector_manage">Manage</string>
     <string name="wallet_selector_create">Create wallet</string>
-    <string name="wallet_selector_wallet_one">Wallet 01</string>
-    <string name="wallet_selector_wallet_savings">Savings</string>
     <string name="wallet_selector_active_desc">Active wallet</string>
-    <string name="wallet_selector_options_desc">Wallet options</string>
     <string name="developer_settings_title">Developer</string>
     <string name="developer_settings_back">Back</string>
     <string name="developer_settings_network">Network</string>

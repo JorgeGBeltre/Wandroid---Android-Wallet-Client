@@ -17,6 +17,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.wallet.wandroid.R;
+import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.FragmentHomeBinding;
 import com.wallet.wandroid.domain.model.AssetBalance;
 import com.wallet.wandroid.domain.model.Wallet;
@@ -173,6 +174,9 @@ public class HomeFragment extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         View view = getLayoutInflater().inflate(R.layout.dialog_wallet_selector, null);
 
+        LinearLayout walletListContainer = view.findViewById(R.id.walletListContainer);
+        populateWalletList(walletListContainer);
+
         MaterialButton btnCreate = view.findViewById(R.id.btnCreateWallet);
         btnCreate.setOnClickListener(v -> {
             dialog.dismiss();
@@ -187,6 +191,100 @@ public class HomeFragment extends Fragment {
 
         dialog.setContentView(view);
         dialog.show();
+    }
+
+    /**
+     * Fills the wallet selector's dynamic container with one row per real wallet.
+     * Never fabricates a number: USD amounts come from the matching asset in the
+     * already-loaded balance; if no match exists, the native balance + symbol is shown.
+     */
+    private void populateWalletList(LinearLayout container) {
+        container.removeAllViews();
+
+        List<Wallet> wallets = null;
+        Resource<List<Wallet>> walletsResource = viewModel.getWalletsState().getValue();
+        if (walletsResource != null && walletsResource.status == Resource.Status.SUCCESS) {
+            wallets = walletsResource.data;
+        }
+
+        WalletBalance balance = null;
+        Resource<WalletBalance> balanceResource = viewModel.getBalanceState().getValue();
+        if (balanceResource != null && balanceResource.status == Resource.Status.SUCCESS) {
+            balance = balanceResource.data;
+        }
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+
+        if (wallets != null && !wallets.isEmpty()) {
+            for (int i = 0; i < wallets.size(); i++) {
+                Wallet wallet = wallets.get(i);
+                addWalletRow(container, inflater, wallet.getWalletName(), wallet.getBalance(),
+                        wallet.getBlockchainNetwork(), balance, i == 0);
+            }
+        } else {
+            // Wallets not yet loaded — fall back to the active wallet already shown in the
+            // Home header, never a fake row.
+            CharSequence activeName = binding.tvWalletName.getText();
+            if (activeName != null && activeName.length() > 0) {
+                addWalletRow(container, inflater, activeName.toString(), null, null, balance, true);
+            }
+        }
+    }
+
+    private void addWalletRow(LinearLayout container, LayoutInflater inflater, String walletName,
+            Double nativeBalance, String blockchainNetwork, WalletBalance balance, boolean isActive) {
+        View row = inflater.inflate(R.layout.item_wallet_selector_row, container, false);
+
+        TextView tvName = row.findViewById(R.id.walletRowName);
+        TextView tvBalance = row.findViewById(R.id.walletRowBalance);
+        ImageView ivActive = row.findViewById(R.id.walletRowActiveIcon);
+
+        tvName.setText(walletName);
+        tvBalance.setText(resolveBalanceText(blockchainNetwork, nativeBalance, balance));
+
+        if (isActive) {
+            row.setBackgroundResource(R.drawable.bg_wallet_row_selected);
+            ivActive.setVisibility(View.VISIBLE);
+        } else {
+            row.setBackgroundResource(R.drawable.bg_surface_card_outline);
+            ivActive.setVisibility(View.GONE);
+        }
+
+        container.addView(row);
+    }
+
+    /**
+     * Resolves the display balance for a wallet row: prefers the matching asset's real USD
+     * value from the loaded WalletBalance (matched by symbol/network); falls back to the
+     * wallet's own native balance + symbol; never a hardcoded number.
+     */
+    private String resolveBalanceText(String blockchainNetwork, Double nativeBalance, WalletBalance balance) {
+        String symbol = symbolForNetwork(blockchainNetwork);
+
+        if (balance != null && balance.getAssets() != null && symbol != null) {
+            for (AssetBalance asset : balance.getAssets()) {
+                if (symbol.equalsIgnoreCase(asset.getSymbol())) {
+                    return String.format(java.util.Locale.US, "$%,.2f", asset.getUsdValue());
+                }
+            }
+        }
+
+        if (nativeBalance != null) {
+            String shownSymbol = symbol != null ? symbol : blockchainNetwork;
+            return trimAmount(nativeBalance) + (shownSymbol != null ? " " + shownSymbol : "");
+        }
+
+        return "—";
+    }
+
+    private String symbolForNetwork(String network) {
+        if (network == null) return null;
+        switch (network) {
+            case "SOL_DEVNET": return "SOL";
+            case "ETH_SEPOLIA": return "ETH";
+            case "BTC_TESTNET": return "BTC";
+            default: return network;
+        }
     }
 
     @Override
