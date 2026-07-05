@@ -65,6 +65,14 @@ public interface ApiService {
     @GET("api/v1/wallet/prices")
     Call<ApiResponse<List<PriceDto>>> getPrices();
 
+    /** Sends a one-time code by email, required (together with the account password) to export the real seed phrase. */
+    @POST("api/v1/wallet/mnemonic/request-otp")
+    Call<ApiResponse<Void>> requestMnemonicOtp();
+
+    /** Reveals the user's real encrypted mnemonic. Requires both the account password and the emailed code. */
+    @POST("api/v1/wallet/mnemonic/export")
+    Call<ApiResponse<MnemonicResponse>> exportMnemonic(@Body ExportMnemonicRequest body);
+
     // ========== DEFI ==========
 
     /** Real DeFi yield opportunities (project, symbol, APY, chain) sourced from DeFiLlama. */
