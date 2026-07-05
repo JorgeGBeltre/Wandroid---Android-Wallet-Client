@@ -4,15 +4,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import com.wallet.wandroid.BuildConfig;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityKycBinding;
 import com.wallet.wandroid.network.*;
-import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
-import java.util.concurrent.Executors;
 import javax.inject.Inject;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -20,9 +16,12 @@ import retrofit2.Response;
 
 /**
  * KYC Verification Activity (Opción 1 — Provider SDK Pattern):
- * 1. Gets a session token from our backend
- * 2. Launches the provider SDK (Sumsub/Veriff) — simulated here
- * 3. After the user completes verification, provider fires a webhook to backend
+ * 1. Requests a session token from our backend (GET api/v1/kyc/token).
+ * 2. Until a real provider (Sumsub/Veriff) is configured on the backend, the token
+ *    endpoint honestly responds with success:false ("Kyc.NotConfigured"), and this
+ *    screen shows that state as-is — it never simulates a scan/liveness/approval.
+ * 3. Once the backend has real provider credentials and returns success:true with a
+ *    real sdkToken, launch the provider SDK here (see the TODO in onKycTokenReceived).
  */
 @AndroidEntryPoint
 public class KycActivity extends AppCompatActivity {
@@ -30,9 +29,6 @@ public class KycActivity extends AppCompatActivity {
 
     @Inject
     ApiService api;
-
-    @Inject
-    TokenManager tokenManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,89 +41,47 @@ public class KycActivity extends AppCompatActivity {
     }
 
     private void startKycProcess() {
-        // The identity-verification flow below is a debug-only simulation that submits a
-        // mock provider result ("approved"/"mock_sig"). A release build must NEVER send that
-        // fabricated payload, so outside debug we show an explicit "unavailable" state and
-        // keep the start button disabled. Real provider-SDK integration is Workstream D.
-        if (!BuildConfig.DEBUG) {
-            binding.progressBar.setVisibility(View.GONE);
-            binding.btnStartKyc.setEnabled(false);
-            binding.tvStatus.setText(R.string.kyc_unavailable);
-            return;
-        }
-
         binding.progressBar.setVisibility(View.VISIBLE);
         binding.btnStartKyc.setEnabled(false);
-        binding.tvStatus.setText("Obteniendo token de sesión...");
+        binding.tvStatus.setText(R.string.kyc_status_requesting_token);
 
         api.getKycToken().enqueue(new Callback<ApiResponse<KycTokenResponse>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<KycTokenResponse>> call, @NonNull Response<ApiResponse<KycTokenResponse>> response) {
-                if (response.isSuccessful() && response.body() != null && response.body().success) {
-                    KycTokenResponse tokenData = response.body().data;
-                    if (tokenData != null) {
-                        simulateProviderSdk(tokenData.sdkToken);
-                    } else {
-                        stopLoading("Error al obtener el token de KYC.");
-                    }
+                ApiResponse<KycTokenResponse> body = response.body();
+                if (response.isSuccessful() && body != null && body.success && body.data != null) {
+                    onKycTokenReceived(body.data);
                 } else {
-                    stopLoading("Error al obtener el token de KYC.");
+                    // Honest state: the backend does not have a KYC provider configured yet
+                    // (Kyc.NotConfigured) or returned another error. Never fabricate a
+                    // PENDING/VERIFIED status here.
+                    showUnavailable();
                 }
             }
+
             @Override
             public void onFailure(@NonNull Call<ApiResponse<KycTokenResponse>> call, @NonNull Throwable t) {
-                stopLoading("Error de red: " + t.getMessage());
+                stopLoading(getString(R.string.kyc_error_network, t.getMessage()));
             }
         });
     }
 
     /**
-     * MOCK: In production, replace this method with the real provider SDK call:
-     *   SumsubMobileSDK.Builder(this, sdkToken).withHandlers(...).build().launch();
+     * Reached only once the backend has real provider credentials configured and
+     * returns success:true with a real sdkToken.
+     *
+     * TODO(provider-sdk): launch the real provider SDK here with tokenData.sdkToken, e.g.:
+     *   SumsubMobileSDK.Builder(this, tokenData.sdkToken).withHandlers(...).build().launch();
+     * Deferred until Sumsub/Veriff credentials are supplied — do not simulate the flow.
      */
-    private void simulateProviderSdk(String token) {
-        binding.tvStatus.setText("Iniciando escáner de documento (MRZ)...\nToken: " + (token != null && token.length() > 20 ? token.substring(0, 20) : token) + "...");
-
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                // Step 1: Scanning document
-                Thread.sleep(2000);
-                runOnUiThread(() -> binding.tvStatus.setText("✅ Documento escaneado. Iniciando Liveness check..."));
-
-                // Step 2: Liveness detection
-                Thread.sleep(3000);
-                runOnUiThread(() -> binding.tvStatus.setText("✅ Liveness detectado. Enviando al backend..."));
-
-                // Step 3: Simulate webhook
-                Thread.sleep(1000);
-                runOnUiThread(() -> notifyBackend());
-
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
+    private void onKycTokenReceived(KycTokenResponse tokenData) {
+        showUnavailable();
     }
 
-    private void notifyBackend() {
-        KycWebhookPayload payload = new KycWebhookPayload();
-        payload.userId = tokenManager.getUserId();
-        payload.status = "approved";
-        payload.reason = "Passed Liveness and MRZ";
-        payload.signature = "mock_sig";
-
-        api.simulateKycWebhook(payload).enqueue(new Callback<ApiResponse<Void>>() {
-            @Override
-            public void onResponse(@NonNull Call<ApiResponse<Void>> call, @NonNull Response<ApiResponse<Void>> r) {
-                binding.progressBar.setVisibility(View.GONE);
-                binding.tvStatus.setText("🎉 ¡Identidad verificada exitosamente!\nEstado KYC: APROBADO");
-                binding.tvStatus.setTextColor(0xFF14B95B);
-                binding.btnStartKyc.setEnabled(false);
-            }
-            @Override
-            public void onFailure(@NonNull Call<ApiResponse<Void>> call, @NonNull Throwable t) {
-                stopLoading("Error al confirmar con el servidor.");
-            }
-        });
+    private void showUnavailable() {
+        binding.progressBar.setVisibility(View.GONE);
+        binding.btnStartKyc.setEnabled(false);
+        binding.tvStatus.setText(R.string.kyc_unavailable);
     }
 
     private void stopLoading(String message) {

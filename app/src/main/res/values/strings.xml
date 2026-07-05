@@ -111,7 +111,9 @@
     <string name="kyc_doc_hint">Toma una foto clara del frente y reverso de tu identificación oficial</string>
     <string name="kyc_status_idle">Presiona el botón para iniciar la verificación automática</string>
     <string name="kyc_start_button">Iniciar verificación</string>
-    <string name="kyc_unavailable">Verificación de identidad no disponible por el momento</string>
+    <string name="kyc_unavailable">La verificación de identidad no está disponible aún</string>
+    <string name="kyc_status_requesting_token">Consultando disponibilidad del servicio de verificación…</string>
+    <string name="kyc_error_network">Error de red: %1$s</string>
     <string name="dapp_open_failed">No se pudo abrir la aplicación</string>
     <string name="wallet_create_unavailable">Creación de billetera no disponible</string>
     <string name="cards_title">Mis tarjetas</string>

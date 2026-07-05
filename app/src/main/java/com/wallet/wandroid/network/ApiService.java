@@ -127,11 +127,11 @@ public interface ApiService {
 
     // ========== KYC ==========
 
-    /** Get a one-time KYC SDK token from the backend to start identity verification */
+    /**
+     * Get a one-time KYC SDK token from the backend to start identity verification.
+     * Until a real provider (Sumsub/Veriff) is configured server-side, this honestly
+     * returns success:false ("Kyc.NotConfigured") instead of a usable token.
+     */
     @GET("api/v1/kyc/token")
     Call<ApiResponse<KycTokenResponse>> getKycToken();
-
-    /** Simulate webhook (dev/testing only) */
-    @POST("api/v1/kyc/webhook-simulate")
-    Call<ApiResponse<Void>> simulateKycWebhook(@Body KycWebhookPayload payload);
 }
