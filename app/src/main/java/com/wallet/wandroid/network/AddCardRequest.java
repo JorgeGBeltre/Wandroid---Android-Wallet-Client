@@ -6,8 +6,8 @@ import java.util.List;
 
 public class AddCardRequest {
     public String cardholderName;
-    public String cardNumber;
-    public String cvv;
+    public String cardToken;
+    public String last4Digits;
     public String expirationMonth;
     public String expirationYear;
     public String cardType;

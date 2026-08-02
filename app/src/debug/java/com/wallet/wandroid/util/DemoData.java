@@ -99,8 +99,8 @@ public final class DemoData {
 
     /** Adds a card built from the add-card form. Returns the created card. */
     public static CardResponse addCard(AddCardRequest req) {
-        String last4 = req.cardNumber != null && req.cardNumber.length() >= 4
-                ? req.cardNumber.substring(req.cardNumber.length() - 4)
+        String last4 = req.last4Digits != null && !req.last4Digits.isEmpty()
+                ? req.last4Digits
                 : "0000";
         CardResponse c = card(
                 "demo-card-" + (cards().size() + 1),

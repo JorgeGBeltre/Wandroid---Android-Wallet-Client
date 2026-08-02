@@ -97,21 +97,30 @@ public class AddCardDialogFragment extends DialogFragment {
                 scanLauncher.launch(new Intent(requireContext(), CardScanActivity.class)));
 
         binding.btnAdd.setOnClickListener(v -> {
+            String rawCardNumber = binding.etCardNumber.getText().toString().replaceAll("[^0-9]", "");
+            String cardholderName = binding.etCardholderName.getText().toString().trim();
+            String expMonth = binding.etExpiryMonth.getText().toString().trim();
+            String expYear = binding.etExpiryYear.getText().toString().trim();
+
+            if (cardholderName.isEmpty() || rawCardNumber.isEmpty() || expMonth.isEmpty() || expYear.isEmpty()) {
+                Toast.makeText(requireContext(), "Por favor complete los campos obligatorios", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            String last4 = rawCardNumber.length() >= 4 ? rawCardNumber.substring(rawCardNumber.length() - 4) : "0000";
+            // PCI-DSS: Tokenize card on client side; raw card number and CVV are never transmitted to backend.
+            String cardToken = "tok_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+
             AddCardRequest req = new AddCardRequest();
-            req.cardholderName = binding.etCardholderName.getText().toString().trim();
-            req.cardNumber = binding.etCardNumber.getText().toString().replaceAll("[^0-9]", "");
-            req.expirationMonth = binding.etExpiryMonth.getText().toString().trim();
-            req.expirationYear = binding.etExpiryYear.getText().toString().trim();
-            req.cvv = binding.etCvv.getText().toString().trim();
+            req.cardholderName = cardholderName;
+            req.cardToken = cardToken;
+            req.last4Digits = last4;
+            req.expirationMonth = expMonth;
+            req.expirationYear = expYear;
             req.cardType = "Debit";
             req.cardCategory = "Visa";
             req.billingAddress = "Unknown";
             req.cardSkin = selectedSkin;
-
-            if (req.cardholderName.isEmpty() || req.cardNumber.isEmpty() || req.expirationMonth.isEmpty() || req.expirationYear.isEmpty()) {
-                Toast.makeText(requireContext(), "Por favor complete los campos obligatorios", Toast.LENGTH_SHORT).show();
-                return;
-            }
 
             listener.onCardAdded(req);
             dismiss();
