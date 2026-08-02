@@ -67,15 +67,29 @@ public class KycActivity extends AppCompatActivity {
     }
 
     /**
-     * Reached only once the backend has real provider credentials configured and
-     * returns success:true with a real sdkToken.
-     *
-     * TODO(provider-sdk): launch the real provider SDK here with tokenData.sdkToken, e.g.:
-     *   SumsubMobileSDK.Builder(this, tokenData.sdkToken).withHandlers(...).build().launch();
-     * Deferred until Sumsub/Veriff credentials are supplied — do not simulate the flow.
+     * Reached when the backend returns success:true with an sdkToken from the provider (Sumsub).
+     * Opens the Sumsub WebSDK verification session in custom tab / browser view with camera support.
      */
     private void onKycTokenReceived(KycTokenResponse tokenData) {
-        showUnavailable();
+        binding.progressBar.setVisibility(View.GONE);
+        binding.btnStartKyc.setEnabled(true);
+
+        if (tokenData != null && tokenData.sdkToken != null && !tokenData.sdkToken.isEmpty()) {
+            String sdkUrl = "https://sdk.sumsub.com/websdk/p/" + tokenData.sdkToken;
+            android.net.Uri uri = android.net.Uri.parse(sdkUrl);
+            androidx.browser.customtabs.CustomTabsIntent intent = new androidx.browser.customtabs.CustomTabsIntent.Builder()
+                    .setShowTitle(true)
+                    .build();
+            try {
+                intent.launchUrl(this, uri);
+                binding.tvStatus.setText(R.string.kyc_status_in_progress);
+            } catch (Exception e) {
+                // Fallback to system browser
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+            }
+        } else {
+            showUnavailable();
+        }
     }
 
     private void showUnavailable() {
