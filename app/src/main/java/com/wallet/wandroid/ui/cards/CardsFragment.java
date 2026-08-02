@@ -150,7 +150,8 @@ public class CardsFragment extends Fragment {
         AddCardDialogFragment dialog = new AddCardDialogFragment(request -> {
             viewModel.addCard(
                     request.cardholderName,
-                    request.cardNumber,
+                    request.cardToken,
+                    request.last4Digits,
                     request.expirationMonth,
                     request.expirationYear,
                     request.cardType,

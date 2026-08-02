@@ -50,10 +50,10 @@ public class CardsViewModel extends ViewModel {
         });
     }
 
-    public void addCard(String cardholderName, String cardNumber, String expirationMonth,
+    public void addCard(String cardholderName, String cardToken, String last4Digits, String expirationMonth,
                         String expirationYear, String cardType, String cardCategory, String cardSkin) {
         addCardState.setValue(Resource.loading());
-        LiveData<Resource<Card>> source = addCardUseCase.execute(cardholderName, cardNumber, expirationMonth, expirationYear, cardType, cardCategory, cardSkin);
+        LiveData<Resource<Card>> source = addCardUseCase.execute(cardholderName, cardToken, last4Digits, expirationMonth, expirationYear, cardType, cardCategory, cardSkin);
         addCardState.addSource(source, resource -> {
             addCardState.setValue(resource);
             if (resource.status != Resource.Status.LOADING) {

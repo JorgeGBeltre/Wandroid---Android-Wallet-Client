@@ -14,8 +14,8 @@ public class AddCardUseCase {
         this.cardRepository = cardRepository;
     }
 
-    public LiveData<Resource<Card>> execute(String cardholderName, String cardNumber, String expirationMonth,
+    public LiveData<Resource<Card>> execute(String cardholderName, String cardToken, String last4Digits, String expirationMonth,
                                            String expirationYear, String cardType, String cardCategory, String cardSkin) {
-        return cardRepository.addCard(cardholderName, cardNumber, expirationMonth, expirationYear, cardType, cardCategory, cardSkin);
+        return cardRepository.addCard(cardholderName, cardToken, last4Digits, expirationMonth, expirationYear, cardType, cardCategory, cardSkin);
     }
 }

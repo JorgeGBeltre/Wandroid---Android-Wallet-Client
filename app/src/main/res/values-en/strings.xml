@@ -106,6 +106,7 @@
     <string name="kyc_start_button">Start verification</string>
     <string name="kyc_unavailable">Identity verification is not available yet</string>
     <string name="kyc_status_requesting_token">Checking verification service availability…</string>
+    <string name="kyc_status_in_progress">Identity verification in progress…</string>
     <string name="kyc_error_network">Network error: %1$s</string>
     <string name="dapp_open_failed">Could not open the app</string>
     <string name="wallet_create_unavailable">Wallet creation is not available</string>
