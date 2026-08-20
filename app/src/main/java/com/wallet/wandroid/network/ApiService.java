@@ -134,4 +134,18 @@ public interface ApiService {
      */
     @GET("api/v1/kyc/token")
     Call<ApiResponse<KycTokenResponse>> getKycToken();
+
+    // ========== SWAPPED.COM ON-RAMP & OFF-RAMP ==========
+
+    /** Get signed On-ramp widget URL to buy cryptocurrency */
+    @POST("api/v1/swapped/onramp-url")
+    Call<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> getSwappedOnrampUrl(@Body SwappedModels.SwappedGetWidgetUrlRequest request);
+
+    /** Get signed Off-ramp widget URL to sell cryptocurrency */
+    @POST("api/v1/swapped/offramp-url")
+    Call<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> getSwappedOfframpUrl(@Body SwappedModels.SwappedGetOfframpWidgetUrlRequest request);
+
+    /** Get live pricing and fee breakdown */
+    @POST("api/v1/swapped/pricing")
+    Call<ApiResponse<SwappedModels.SwappedPricingResponse>> getSwappedPricing(@Body SwappedModels.SwappedPricingRequest request);
 }

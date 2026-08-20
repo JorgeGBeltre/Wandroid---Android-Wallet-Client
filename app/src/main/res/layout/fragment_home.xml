@@ -125,7 +125,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
-                android:weightSum="3"
+                android:weightSum="4"
                 android:layout_marginBottom="32dp">
 
                 <!-- Send -->
@@ -134,7 +134,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp"
+                    android:layout_marginHorizontal="3dp"
                     android:background="@drawable/card_dark_translucent"
                     android:paddingVertical="15dp"
                     android:orientation="vertical"
@@ -143,10 +143,10 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground">
                     <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="@drawable/circle_accent_translucent"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:src="@drawable/ic_send"
                         app:tint="@color/accent" />
                     <TextView
@@ -154,9 +154,9 @@
                         android:layout_height="wrap_content"
                         android:text="Enviar"
                         android:textColor="@color/white"
-                        android:layout_marginTop="9dp"
+                        android:layout_marginTop="8dp"
                         android:textStyle="bold"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <!-- Receive -->
@@ -165,7 +165,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp"
+                    android:layout_marginHorizontal="3dp"
                     android:background="@drawable/card_dark_translucent"
                     android:paddingVertical="15dp"
                     android:orientation="vertical"
@@ -174,10 +174,10 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground">
                     <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="@drawable/circle_accent_translucent"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:src="@drawable/ic_receive"
                         app:tint="@color/accent" />
                     <TextView
@@ -185,9 +185,9 @@
                         android:layout_height="wrap_content"
                         android:text="Recibir"
                         android:textColor="@color/white"
-                        android:layout_marginTop="9dp"
+                        android:layout_marginTop="8dp"
                         android:textStyle="bold"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <!-- Swap -->
@@ -196,7 +196,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp"
+                    android:layout_marginHorizontal="3dp"
                     android:background="@drawable/card_dark_translucent"
                     android:paddingVertical="15dp"
                     android:orientation="vertical"
@@ -205,20 +205,51 @@
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground">
                     <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="@drawable/circle_accent_translucent"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:src="@drawable/ic_swap"
                         app:tint="@color/accent" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Intercambiar"
+                        android:text="Swap"
                         android:textColor="@color/white"
-                        android:layout_marginTop="9dp"
+                        android:layout_marginTop="8dp"
                         android:textStyle="bold"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- Swapped Ramp (Buy/Sell) -->
+                <LinearLayout
+                    android:id="@+id/btnNavRamp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="3dp"
+                    android:background="@drawable/card_dark_translucent"
+                    android:paddingVertical="15dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/circle_accent_translucent"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_nav_cards"
+                        app:tint="@color/accent" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ramp"
+                        android:textColor="@color/white"
+                        android:layout_marginTop="8dp"
+                        android:textStyle="bold"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 

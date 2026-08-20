@@ -60,6 +60,10 @@ public class HomeFragment extends Fragment {
             startActivity(new Intent(requireContext(), SwapActivity.class));
         });
 
+        binding.btnNavRamp.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), com.wallet.wandroid.ui.swapped.SwappedActivity.class));
+        });
+
         binding.btnAllActivity.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), TransactionsActivity.class));
         });

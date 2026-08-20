@@ -73,6 +73,8 @@
                 <data android:scheme="wandroid" android:host="paypal" />
             </intent-filter>
         </activity>
+        <activity android:name=".ui.swapped.SwappedActivity"
+            android:exported="false" />
         <activity android:name=".ui.settings.DeveloperSettingsActivity"
             android:exported="false" />
 
