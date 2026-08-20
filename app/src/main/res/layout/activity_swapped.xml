@@ -32,44 +32,13 @@
             android:textStyle="bold" />
     </RelativeLayout>
 
-    <!-- Segmented Tab Switcher (Comprar / Vender) -->
-    <LinearLayout
+    <!-- Liquid Melting Segmented Tab Switcher (Comprar / Vender) -->
+    <com.wallet.wandroid.ui.common.LiquidSegmentedControl
+        android:id="@+id/tabSegmentedControl"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginVertical="12dp"
-        android:background="@drawable/bg_surface_card_outline"
-        android:padding="4dp"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTabBuy"
-            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_weight="1"
-            android:text="Comprar Cripto"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/accent"
-            app:cornerRadius="12dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTabSell"
-            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_weight="1"
-            android:text="Vender Cripto"
-            android:textAllCaps="false"
-            android:textColor="@color/textSecondary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/transparent"
-            app:cornerRadius="12dp" />
-    </LinearLayout>
+        android:layout_marginVertical="12dp" />
 
     <!-- Main Container / WebView Frame -->
     <FrameLayout

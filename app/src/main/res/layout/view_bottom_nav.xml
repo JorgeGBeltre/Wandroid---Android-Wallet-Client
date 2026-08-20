@@ -12,12 +12,11 @@
     android:layout_height="106dp"
     android:background="@android:color/transparent">
 
-    <!-- Lavender bar surface, pinned to the bottom -->
-    <View
+    <!-- Fluid Liquid Bar surface, pinned to the bottom -->
+    <com.wallet.wandroid.ui.common.LiquidNavBackgroundView
         android:id="@+id/navBar"
         android:layout_width="0dp"
         android:layout_height="78dp"
-        android:background="@drawable/bg_bottom_nav"
         android:elevation="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

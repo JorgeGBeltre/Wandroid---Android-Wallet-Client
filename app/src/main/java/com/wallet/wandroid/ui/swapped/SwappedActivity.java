@@ -65,44 +65,15 @@ public class SwappedActivity extends AppCompatActivity {
     private void setupViews() {
         binding.btnBack.setOnClickListener(v -> finish());
 
-        binding.btnTabBuy.setOnClickListener(v -> {
-            if (!isBuyMode) {
-                isBuyMode = true;
-                updateTabsUI();
-                loadActiveRamp();
-            }
-        });
-
-        binding.btnTabSell.setOnClickListener(v -> {
-            if (isBuyMode) {
-                isBuyMode = false;
-                updateTabsUI();
+        binding.tabSegmentedControl.setOnTabSelectedListener((index, title) -> {
+            boolean shouldBeBuy = (index == 0);
+            if (isBuyMode != shouldBeBuy) {
+                isBuyMode = shouldBeBuy;
                 loadActiveRamp();
             }
         });
 
         binding.btnRetry.setOnClickListener(v -> loadActiveRamp());
-    }
-
-    private void updateTabsUI() {
-        int colorAccent = getResources().getColor(R.color.accent);
-        int colorTransparent = getResources().getColor(R.color.transparent);
-        int colorWhite = getResources().getColor(R.color.white);
-        int colorSecondary = getResources().getColor(R.color.textSecondary);
-
-        if (isBuyMode) {
-            binding.btnTabBuy.setBackgroundTintList(ColorStateList.valueOf(colorAccent));
-            binding.btnTabBuy.setTextColor(colorWhite);
-
-            binding.btnTabSell.setBackgroundTintList(ColorStateList.valueOf(colorTransparent));
-            binding.btnTabSell.setTextColor(colorSecondary);
-        } else {
-            binding.btnTabSell.setBackgroundTintList(ColorStateList.valueOf(colorAccent));
-            binding.btnTabSell.setTextColor(colorWhite);
-
-            binding.btnTabBuy.setBackgroundTintList(ColorStateList.valueOf(colorTransparent));
-            binding.btnTabBuy.setTextColor(colorSecondary);
-        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")

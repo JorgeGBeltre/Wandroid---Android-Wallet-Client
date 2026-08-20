@@ -33,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         loadFragment(new HomeFragment());
-        setActiveTab(binding.bottomNav.navHome);
+        binding.bottomNav.navHome.post(() -> setActiveTab(binding.bottomNav.navHome));
 
         binding.bottomNav.navHome.setOnClickListener(v -> {
             loadFragment(new HomeFragment());
@@ -55,7 +55,7 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, SendActivity.class)));
     }
 
-    /** Highlights the selected tab in the accent colour and dims the rest. */
+    /** Highlights the selected tab in the accent colour, animates fluid liquid socket, and dims the rest. */
     private void setActiveTab(ImageView active) {
         int accent = ContextCompat.getColor(this, R.color.nav_accent);
         int inactive = ContextCompat.getColor(this, R.color.nav_icon_inactive);
@@ -67,6 +67,12 @@ public class MainActivity extends AppCompatActivity {
         };
         for (ImageView tab : tabs) {
             tab.setColorFilter(tab == active ? accent : inactive);
+        }
+
+        // Animate fluid liquid socket on the bottom bar to the center of the active tab
+        if (active != null) {
+            float tabCenterX = active.getX() + active.getWidth() / 2f;
+            binding.bottomNav.navBar.animateToPosition(tabCenterX);
         }
     }
 
