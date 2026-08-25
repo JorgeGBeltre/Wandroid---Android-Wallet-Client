@@ -97,15 +97,27 @@ public class LoginActivity extends AppCompatActivity {
                             Toast.makeText(this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
                             startActivity(new Intent(this, MainActivity.class));
                             finish();
-                        } else if (pendingPasswordLogin) {
+                        } else if (pendingPasswordLogin && resource.data != null && resource.data.isRequiresTwoFactor()) {
                             // Password login succeeded but no session was created: the account has
                             // 2FA enabled (requiresTwoFactor == true). Collect the TOTP code.
                             showTwoFactorCodeDialog();
                         } else {
-                            // First-time Google user: confirm the email with the OTP we just sent.
-                            Intent confirm = new Intent(this, ConfirmEmailActivity.class);
-                            confirm.putExtra("email", resource.data != null ? resource.data.getEmail() : null);
-                            startActivity(confirm);
+                            // Onboarding verification pending (Email, Phone, or Google pending user)
+                            String nextStep = resource.data != null ? resource.data.getNextStep() : "";
+                            String emailParam = resource.data != null ? resource.data.getEmail() : "";
+                            String sessionTokenParam = (resource.data != null && resource.data.getSignupSessionToken() != null) ? resource.data.getSignupSessionToken() : "";
+
+                            if ("PhoneVerification".equalsIgnoreCase(nextStep)) {
+                                Intent phoneIntent = new Intent(this, PhoneAuthActivity.class);
+                                phoneIntent.putExtra("email", emailParam);
+                                phoneIntent.putExtra("sessionToken", sessionTokenParam);
+                                startActivity(phoneIntent);
+                            } else {
+                                Intent confirm = new Intent(this, ConfirmEmailActivity.class);
+                                confirm.putExtra("email", emailParam);
+                                confirm.putExtra("sessionToken", sessionTokenParam);
+                                startActivity(confirm);
+                            }
                             finish();
                         }
                         break;

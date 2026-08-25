@@ -15,6 +15,33 @@ public interface ApiService {
     @POST("api/v1/auth/register")
     Call<ApiResponse<AuthResponse>> register(@Body RegisterRequest request);
 
+    @POST("api/v1/auth/signup/email")
+    Call<ApiResponse<SignupSessionResponse>> signupEmail(@Body SignupEmailRequest request);
+
+    @POST("api/v1/auth/signup/phone")
+    Call<ApiResponse<SignupSessionResponse>> signupPhone(@Body SignupPhoneRequest request);
+
+    @POST("api/v1/auth/verification/email/send")
+    Call<ApiResponse<SignupSessionResponse>> sendVerificationEmail(@Body SendVerificationOtpRequest request);
+
+    @POST("api/v1/auth/verification/email/verify")
+    Call<ApiResponse<SignupSessionResponse>> verifyVerificationEmail(@Body VerifyOtpRequest request);
+
+    @POST("api/v1/auth/verification/phone/send")
+    Call<ApiResponse<SignupSessionResponse>> sendVerificationPhone(@Body SendVerificationOtpRequest request);
+
+    @POST("api/v1/auth/verification/phone/verify")
+    Call<ApiResponse<SignupSessionResponse>> verifyVerificationPhone(@Body VerifyOtpRequest request);
+
+    @POST("api/v1/auth/verification/resend")
+    Call<ApiResponse<SignupSessionResponse>> resendVerification(@Body SendVerificationOtpRequest request);
+
+    @POST("api/v1/auth/signup/accept-terms")
+    Call<ApiResponse<SignupSessionResponse>> acceptTerms(@Body AcceptTermsRequest request);
+
+    @POST("api/v1/auth/signup/complete")
+    Call<ApiResponse<AuthResponse>> completeSignup(@Body CompleteSignupRequest request);
+
     @POST("api/v1/auth/login")
     Call<ApiResponse<AuthResponse>> login(@Body LoginRequest request);
 

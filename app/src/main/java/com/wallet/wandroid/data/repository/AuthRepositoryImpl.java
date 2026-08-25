@@ -54,7 +54,8 @@ public class AuthRepositoryImpl implements AuthRepository {
         mediator.addSource(source, resource -> {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
-                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
+                        auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
                     // Normal login — save the session immediately.
                     tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
@@ -79,7 +80,8 @@ public class AuthRepositoryImpl implements AuthRepository {
         mediator.addSource(source, resource -> {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
-                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
+                        auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 // A valid password + TOTP code returns full tokens — save the session so the user is signed in.
                 tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
                 mediator.setValue(Resource.success(user));
@@ -99,7 +101,8 @@ public class AuthRepositoryImpl implements AuthRepository {
         mediator.addSource(source, resource -> {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
-                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
+                        auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
                     // Existing / already-verified account — sign in immediately.
                     tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
@@ -123,7 +126,8 @@ public class AuthRepositoryImpl implements AuthRepository {
         mediator.addSource(source, resource -> {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
-                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
+                        auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 // Activation returns full tokens — save the session so the user is signed in.
                 tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
                 mediator.setValue(Resource.success(user));
@@ -143,7 +147,8 @@ public class AuthRepositoryImpl implements AuthRepository {
         mediator.addSource(source, resource -> {
             if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AuthResponse auth = resource.data;
-                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus);
+                User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
+                        auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
