@@ -111,7 +111,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:textColor="@color/danger"
+        android:textColor="@color/error"
         android:textSize="13sp"
         android:gravity="center"
         android:visibility="gone" />

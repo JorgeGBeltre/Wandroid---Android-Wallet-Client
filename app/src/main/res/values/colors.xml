@@ -23,6 +23,7 @@
     <color name="glass_border">#1D2D284F</color>
     <color name="success">#10B981</color>
     <color name="error">#EF4444</color>
+    <color name="danger">#EF4444</color>
     <color name="warning">#F59E0B</color>
 
     <!-- Tabler-style bottom navigation — mapped to the app's dark + green theme -->
