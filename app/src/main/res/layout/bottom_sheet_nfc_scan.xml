@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/add_card_bg_sheet"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="28dp"
+    android:gravity="center_horizontal">
+
+    <!-- Grab handle -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/circle_bg_light"
+        android:backgroundTint="@color/divider" />
+
+    <!-- Sheet title -->
+    <TextView
+        android:id="@+id/tvNfcTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/nfc_scan_title"
+        android:textColor="@color/textPrimary"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <!-- Subtitle instructions -->
+    <TextView
+        android:id="@+id/tvNfcSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/nfc_scan_subtitle"
+        android:textColor="@color/textSecondary"
+        android:textSize="14sp"
+        android:gravity="center" />
+
+    <!-- Animated NFC Pulse Visual Container -->
+    <FrameLayout
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="24dp">
+
+        <!-- Outer Pulse Ring -->
+        <View
+            android:id="@+id/pulseOuterRing"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_gravity="center"
+            android:background="@drawable/circle_bg_light"
+            android:backgroundTint="#267C3AED" />
+
+        <!-- Inner Pulse Ring -->
+        <View
+            android:id="@+id/pulseInnerRing"
+            android:layout_width="110dp"
+            android:layout_height="110dp"
+            android:layout_gravity="center"
+            android:background="@drawable/circle_bg_light"
+            android:backgroundTint="#4D7C3AED" />
+
+        <!-- Central NFC Badge -->
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:background="@drawable/circle_bg_light"
+            android:backgroundTint="@color/accent">
+
+            <ImageView
+                android:id="@+id/ivNfcIcon"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:src="@drawable/add_card_ic_scan"
+                app:tint="@color/white" />
+        </FrameLayout>
+
+        <!-- Progress Spinner overlay for reading/tokenizing -->
+        <ProgressBar
+            android:id="@+id/progressBarNfc"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/accent"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Status Text -->
+    <TextView
+        android:id="@+id/tvNfcStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/nfc_scan_waiting"
+        android:textColor="@color/accent"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <!-- Error / Helper Details -->
+    <TextView
+        android:id="@+id/tvNfcErrorDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/danger"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:visibility="gone" />
+
+    <!-- Cancel Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancelNfc"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:text="@string/nfc_scan_cancel"
+        android:textColor="@color/textSecondary"
+        android:textSize="15sp"
+        android:textAllCaps="false"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>

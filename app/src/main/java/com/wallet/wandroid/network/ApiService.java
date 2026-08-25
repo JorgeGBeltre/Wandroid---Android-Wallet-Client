@@ -115,6 +115,10 @@ public interface ApiService {
     @PATCH("api/v1/cards/{cardId}/default")
     Call<ApiResponse<Void>> setDefaultCard(@Path("cardId") String cardId);
 
+    /** Tokenize contactless card read via NFC and bind to user */
+    @POST("api/v1/payment-methods/nfc/tokenize")
+    Call<ApiResponse<TokenizeNfcCardResponse>> tokenizeNfcCard(@Body TokenizeNfcCardRequest request);
+
     // ========== PAYPAL ==========
 
     /** Create a PayPal order — returns the approvalUrl to open in browser/WebView */

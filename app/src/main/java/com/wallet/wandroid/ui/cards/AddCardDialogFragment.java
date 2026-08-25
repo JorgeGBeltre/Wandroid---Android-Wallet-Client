@@ -96,6 +96,12 @@ public class AddCardDialogFragment extends DialogFragment {
         binding.btnScanCard.setOnClickListener(v ->
                 scanLauncher.launch(new Intent(requireContext(), CardScanActivity.class)));
 
+        // Setup NFC scan button listener — opens contactless NFC reader sheet.
+        binding.btnScanNfc.setOnClickListener(v -> {
+            NfcScanBottomSheet nfcSheet = NfcScanBottomSheet.newInstance(this::fillFromNfc);
+            nfcSheet.show(getChildFragmentManager(), "NfcScan");
+        });
+
         binding.btnAdd.setOnClickListener(v -> {
             String rawCardNumber = binding.etCardNumber.getText().toString().replaceAll("[^0-9]", "");
             String cardholderName = binding.etCardholderName.getText().toString().trim();
@@ -151,6 +157,28 @@ public class AddCardDialogFragment extends DialogFragment {
         }
 
         Toast.makeText(requireContext(), "Tarjeta escaneada. Revisa los datos.", Toast.LENGTH_LONG).show();
+    }
+
+    private void fillFromNfc(com.wallet.wandroid.core.nfc.EmvCard card) {
+        if (card == null) return;
+        if (card.getPan() != null && !card.getPan().isEmpty()) {
+            binding.etCardNumber.setText(card.getPan());
+        }
+        if (card.getExpirationMonth() != null && !card.getExpirationMonth().isEmpty()) {
+            binding.etExpiryMonth.setText(card.getExpirationMonth());
+        }
+        if (card.getExpirationYear() != null && !card.getExpirationYear().isEmpty()) {
+            String yr = card.getExpirationYear();
+            if (yr.length() == 4) {
+                yr = yr.substring(2);
+            }
+            binding.etExpiryYear.setText(yr);
+        }
+        if (card.getCardholderName() != null && !card.getCardholderName().isEmpty()) {
+            binding.etCardholderName.setText(card.getCardholderName());
+        }
+
+        Toast.makeText(requireContext(), "Tarjeta leída con éxito vía NFC", Toast.LENGTH_SHORT).show();
     }
 
     @Override
