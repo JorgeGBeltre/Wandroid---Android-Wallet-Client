@@ -185,6 +185,22 @@
 
                     <View style="@style/SettingsDivider" />
 
+                    <!-- Change Password -->
+                    <LinearLayout
+                        android:id="@+id/btnChangePassword"
+                        style="@style/SettingsOptionRow">
+                        <ImageView
+                            style="@style/SettingsOptionIcon"
+                            android:src="@drawable/ic_reset_key" />
+                        <TextView
+                            style="@style/SettingsOptionText"
+                            android:text="Cambiar contraseña" />
+                        <ImageView
+                            style="@style/SettingsOptionChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
                     <!-- Biometrics / Face ID -->
                     <RelativeLayout
                         android:layout_width="match_parent"

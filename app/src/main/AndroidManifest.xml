@@ -65,6 +65,8 @@
             android:exported="false" />
         <activity android:name=".ui.settings.TwoFactorAuthActivity"
             android:exported="false" />
+        <activity android:name=".ui.settings.ChangePasswordActivity"
+            android:exported="false" />
         <activity android:name=".ui.paypal.PayPalActivity"
             android:exported="false">
             <!-- PayPal return deep-link (wandroid://paypal/success|cancel). Intercepted in-app by the

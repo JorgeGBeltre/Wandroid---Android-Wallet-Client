@@ -23,4 +23,7 @@ public interface AuthRemoteDataSource {
 
     /** Disable 2FA after confirming a current 6-digit code. */
     LiveData<Resource<Void>> disable2fa(String code);
+
+    /** Change password for authenticated user; server revokes all active sessions. */
+    LiveData<Resource<Void>> changePassword(String currentPassword, String newPassword);
 }

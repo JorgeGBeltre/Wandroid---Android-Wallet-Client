@@ -11,9 +11,12 @@ import com.wallet.wandroid.network.LoginRequest;
 import com.wallet.wandroid.network.RegisterRequest;
 import com.wallet.wandroid.network.GoogleLoginRequest;
 import com.wallet.wandroid.network.ActivateRequest;
+import com.wallet.wandroid.network.ChangePasswordRequest;
+import com.wallet.wandroid.network.LogoutRequest;
 import com.wallet.wandroid.network.TwoFactorCodeRequest;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
 import com.wallet.wandroid.network.VerifyLogin2faRequest;
+import com.wallet.wandroid.util.TokenManager;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import retrofit2.Call;
@@ -23,11 +26,13 @@ import retrofit2.Response;
 @Singleton
 public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     private final ApiService apiService;
+    private final TokenManager tokenManager;
     private final Gson gson = new Gson();
 
     @Inject
-    public AuthRemoteDataSourceImpl(ApiService apiService) {
+    public AuthRemoteDataSourceImpl(ApiService apiService, TokenManager tokenManager) {
         this.apiService = apiService;
+        this.tokenManager = tokenManager;
     }
 
     @Override
@@ -180,7 +185,8 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
         result.setValue(Resource.loading());
 
-        apiService.logout().enqueue(new Callback<ApiResponse<Void>>() {
+        String refreshToken = tokenManager.getRefreshToken();
+        apiService.logout(new LogoutRequest(refreshToken != null ? refreshToken : "")).enqueue(new Callback<ApiResponse<Void>>() {
             @Override
             public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
                 if (response.isSuccessful()) {
@@ -272,6 +278,30 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
                     } else {
                         result.setValue(Resource.error(body.message, null));
                     }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<Void>> changePassword(String currentPassword, String newPassword) {
+        MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.changePassword(new ChangePasswordRequest(currentPassword, newPassword)).enqueue(new Callback<ApiResponse<Void>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                if (response.isSuccessful()) {
+                    result.setValue(Resource.success(null));
                 } else {
                     result.setValue(Resource.error(parseError(response), null));
                 }

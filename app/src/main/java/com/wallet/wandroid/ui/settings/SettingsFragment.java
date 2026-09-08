@@ -30,6 +30,9 @@ public class SettingsFragment extends Fragment {
     @Inject
     TokenManager tokenManager;
 
+    @Inject
+    com.wallet.wandroid.data.remote.AuthRemoteDataSource authRemoteDataSource;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -46,6 +49,10 @@ public class SettingsFragment extends Fragment {
 
         binding.btnRecoveryPhrase.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), RecoveryPhraseActivity.class))
+        );
+
+        binding.btnChangePassword.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), ChangePasswordActivity.class))
         );
 
         binding.btnPasscode.setOnClickListener(v ->
@@ -123,6 +130,8 @@ public class SettingsFragment extends Fragment {
         });
 
         binding.btnLogout.setOnClickListener(v -> {
+            // Notify backend to deactivate session and blacklist access token jti
+            authRemoteDataSource.logout();
             tokenManager.clearSession();
             Intent intent = new Intent(requireContext(), LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

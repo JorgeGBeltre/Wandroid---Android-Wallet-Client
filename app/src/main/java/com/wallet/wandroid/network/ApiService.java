@@ -61,7 +61,10 @@ public interface ApiService {
     Call<ApiResponse<AuthResponse>> refreshToken(@Body RefreshRequest request);
 
     @POST("api/v1/auth/logout")
-    Call<ApiResponse<Void>> logout();
+    Call<ApiResponse<Void>> logout(@Body LogoutRequest request);
+
+    @POST("api/v1/auth/change-password")
+    Call<ApiResponse<Void>> changePassword(@Body ChangePasswordRequest request);
 
     /** Begin TOTP 2FA enrollment: returns the secret + otpauth URI to render as a QR. */
     @POST("api/v1/auth/2fa/enable")
