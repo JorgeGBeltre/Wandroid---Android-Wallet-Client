@@ -12,7 +12,7 @@
 
     <application
         android:name=".WalletApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -66,7 +66,7 @@
         <activity android:name=".ui.settings.TwoFactorAuthActivity"
             android:exported="false" />
         <activity android:name=".ui.paypal.PayPalActivity"
-            android:exported="true">
+            android:exported="false">
             <!-- PayPal return deep-link (wandroid://paypal/success|cancel). Intercepted in-app by the
                  WebView; the intent-filter registers the scheme so the return URLs resolve to this app. -->
             <intent-filter android:autoVerify="false">

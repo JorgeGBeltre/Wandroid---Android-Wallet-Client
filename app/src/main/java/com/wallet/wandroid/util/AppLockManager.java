@@ -68,7 +68,12 @@ public class AppLockManager implements Application.ActivityLifecycleCallbacks, D
     }
 
     @Override
-    public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) { }
+    public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
+        // OWASP MASVS-STORAGE / CWE-200: Prevenir capturas de pantalla, grabación y filtrado en el selector de tareas del SO
+        activity.getWindow().setFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                android.view.WindowManager.LayoutParams.FLAG_SECURE);
+    }
 
     @Override
     public void onActivityStarted(@NonNull Activity activity) { }

@@ -125,7 +125,10 @@ public class TokenManager {
 
     public boolean verifyPasscode(String passcode) {
         String stored = prefs.getString(KEY_PASSCODE_HASH, null);
-        return stored != null && stored.equals(sha256(passcode));
+        if (stored == null) return false;
+        byte[] storedBytes = stored.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] computedBytes = sha256(passcode).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        return java.security.MessageDigest.isEqual(storedBytes, computedBytes);
     }
 
     public void clearPasscode() { prefs.edit().remove(KEY_PASSCODE_HASH).apply(); }
