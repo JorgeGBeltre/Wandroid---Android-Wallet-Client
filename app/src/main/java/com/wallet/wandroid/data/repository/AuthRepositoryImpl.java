@@ -11,6 +11,7 @@ import com.wallet.wandroid.network.AuthResponse;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
+import com.wallet.wandroid.data.local.WalletDatabase;
 import com.wallet.wandroid.data.remote.AuthRemoteDataSource;
 import java.util.concurrent.Executor;
 import javax.inject.Inject;
@@ -20,12 +21,14 @@ import javax.inject.Singleton;
 public class AuthRepositoryImpl implements AuthRepository {
     private final AuthRemoteDataSource remoteDataSource;
     private final TokenManager tokenManager;
+    private final WalletDatabase walletDatabase;
     private final Executor executor;
 
     @Inject
-    public AuthRepositoryImpl(AuthRemoteDataSource remoteDataSource, TokenManager tokenManager, Executor executor) {
+    public AuthRepositoryImpl(AuthRemoteDataSource remoteDataSource, TokenManager tokenManager, WalletDatabase walletDatabase, Executor executor) {
         this.remoteDataSource = remoteDataSource;
         this.tokenManager = tokenManager;
+        this.walletDatabase = walletDatabase;
         this.executor = executor;
     }
 
@@ -164,6 +167,7 @@ public class AuthRepositoryImpl implements AuthRepository {
         if (tokenManager.isDemoMode()) {
             MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
             tokenManager.clearSession();
+            executor.execute(walletDatabase::clearAllTables);
             liveData.setValue(Resource.success(null));
             return liveData;
         }
@@ -172,13 +176,9 @@ public class AuthRepositoryImpl implements AuthRepository {
         MediatorLiveData<Resource<Void>> mediator = new MediatorLiveData<>();
         mediator.setValue(Resource.loading());
         mediator.addSource(source, resource -> {
-            if (resource.status == Resource.Status.SUCCESS) {
-                tokenManager.clearSession();
-                mediator.setValue(Resource.success(null));
-            } else if (resource.status == Resource.Status.ERROR) {
-                tokenManager.clearSession();
-                mediator.setValue(Resource.success(null));
-            }
+            tokenManager.clearSession();
+            executor.execute(walletDatabase::clearAllTables);
+            mediator.setValue(Resource.success(null));
         });
 
         return mediator;

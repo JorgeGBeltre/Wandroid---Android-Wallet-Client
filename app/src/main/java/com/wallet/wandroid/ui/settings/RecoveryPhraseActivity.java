@@ -64,17 +64,24 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
             if (revealedPhrase == null) {
                 return; // Safety net: never copy anything before a real export succeeded.
             }
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            ClipData clip = ClipData.newPlainText("Recovery Phrase", revealedPhrase);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                android.os.PersistableBundle extras = new android.os.PersistableBundle();
-                extras.putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true);
-                clip.getDescription().setExtras(extras);
-            }
-            if (clipboard != null) {
-                clipboard.setPrimaryClip(clip);
-                Toast.makeText(this, R.string.recovery_phrase_copied_toast, Toast.LENGTH_SHORT).show();
-            }
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.recovery_phrase_copy_warning_title)
+                    .setMessage(R.string.recovery_phrase_copy_warning_msg)
+                    .setPositiveButton(R.string.recovery_phrase_copy_action, (dialog, which) -> {
+                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipData clip = ClipData.newPlainText("Recovery Phrase", revealedPhrase);
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                            android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                            extras.putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true);
+                            clip.getDescription().setExtras(extras);
+                        }
+                        if (clipboard != null) {
+                            clipboard.setPrimaryClip(clip);
+                            Toast.makeText(this, R.string.recovery_phrase_copied_toast, Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton(R.string.recovery_phrase_cancel, null)
+                    .show();
         });
 
         observeViewModel();

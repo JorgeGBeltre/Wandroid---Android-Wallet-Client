@@ -84,7 +84,7 @@
     <string name="phone_auth_verify">Verificar y continuar</string>
     <string name="phone_auth_back_to_login">Volver al inicio de sesión</string>
     <string name="confirm_email_title">Confirma tu correo</string>
-    <string name="confirm_email_subtitle">Enviamos un código de 4 dígitos a tu correo electrónico</string>
+    <string name="confirm_email_subtitle">Enviamos un código de 6 dígitos a tu correo electrónico</string>
     <string name="confirm_email_resend_in">Reenviar código en </string>
     <string name="confirm_email_timer_placeholder">00:59</string>
     <string name="confirm_email_confirm">Confirmar</string>
@@ -246,6 +246,9 @@
     <string name="recovery_phrase_code_sent">Te enviamos un código por correo.</string>
     <string name="recovery_phrase_reveal_action">Revelar</string>
     <string name="recovery_phrase_cancel">Cancelar</string>
+    <string name="recovery_phrase_copy_warning_title">Advertencia de Seguridad</string>
+    <string name="recovery_phrase_copy_warning_msg">Copiar tu frase de recuperación al portapapeles puede permitir que otras aplicaciones instaladas la lean. Se recomienda anotarla en un lugar físico seguro. ¿Deseas copiarla de todos modos?</string>
+    <string name="recovery_phrase_copy_action">Copiar de todos modos</string>
     <string name="recovery_phrase_copied_toast">Frase de recuperación copiada al portapapeles</string>
     <string name="recovery_phrase_generic_error">No se pudo revelar la frase. Verifica tus datos e inténtalo de nuevo.</string>
     <string name="two_factor_auth_title">Verificación en dos pasos</string>

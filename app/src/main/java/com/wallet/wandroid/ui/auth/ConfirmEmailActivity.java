@@ -11,9 +11,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityConfirmEmailBinding;
+import com.wallet.wandroid.network.ApiResponse;
+import com.wallet.wandroid.network.ApiService;
+import com.wallet.wandroid.network.SendVerificationOtpRequest;
+import com.wallet.wandroid.network.SignupSessionResponse;
 import com.wallet.wandroid.presentation.viewmodel.ConfirmEmailViewModel;
 import com.wallet.wandroid.ui.main.MainActivity;
 import dagger.hilt.android.AndroidEntryPoint;
+import javax.inject.Inject;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
  * Collects the 6-digit OTP emailed to the user and confirms it against
@@ -25,6 +33,9 @@ import dagger.hilt.android.AndroidEntryPoint;
 public class ConfirmEmailActivity extends AppCompatActivity {
 
     private static final int OTP_LENGTH = 6;
+
+    @Inject
+    ApiService apiService;
 
     private ActivityConfirmEmailBinding binding;
     private ConfirmEmailViewModel viewModel;
@@ -135,6 +146,19 @@ public class ConfirmEmailActivity extends AppCompatActivity {
                 if (binding == null) return;
                 binding.tvTimer.setText(R.string.confirm_email_resend);
                 binding.tvTimer.setOnClickListener(v -> {
+                    String sessionToken = getIntent().getStringExtra("sessionToken");
+                    apiService.resendVerification(new SendVerificationOtpRequest(sessionToken, email, null, "EMAIL"))
+                            .enqueue(new Callback<ApiResponse<SignupSessionResponse>>() {
+                                @Override
+                                public void onResponse(Call<ApiResponse<SignupSessionResponse>> call, Response<ApiResponse<SignupSessionResponse>> response) {
+                                    Toast.makeText(ConfirmEmailActivity.this, "Código reenviado a tu correo.", Toast.LENGTH_SHORT).show();
+                                }
+
+                                @Override
+                                public void onFailure(Call<ApiResponse<SignupSessionResponse>> call, Throwable t) {
+                                    Toast.makeText(ConfirmEmailActivity.this, "Error al reenviar código: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                                }
+                            });
                     startTimer();
                     binding.tvTimer.setOnClickListener(null);
                 });

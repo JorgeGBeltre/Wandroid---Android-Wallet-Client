@@ -1,6 +1,5 @@
 package com.wallet.wandroid.ui.auth;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.view.View;
@@ -8,13 +7,25 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
 import com.wallet.wandroid.databinding.ActivityForgotPasswordBinding;
+import com.wallet.wandroid.network.ApiResponse;
+import com.wallet.wandroid.network.ApiService;
+import com.wallet.wandroid.network.ForgotPasswordRequest;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.AndroidEntryPoint;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+@AndroidEntryPoint
 public class ForgotPasswordActivity extends AppCompatActivity {
 
+    @Inject
+    ApiService apiService;
+
     private ActivityForgotPasswordBinding binding;
-    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,10 +33,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         binding = ActivityForgotPasswordBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        mAuth = FirebaseAuth.getInstance();
-
         binding.btnReset.setOnClickListener(v -> performPasswordReset());
-
         binding.tvBackToLogin.setOnClickListener(v -> finish());
     }
 
@@ -39,16 +47,24 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        mAuth.sendPasswordResetEmail(email)
-                .addOnCompleteListener(task -> {
-                    setLoading(false);
-                    if (task.isSuccessful()) {
-                        Toast.makeText(ForgotPasswordActivity.this, "Correo de recuperación enviado. Revisa tu bandeja.", Toast.LENGTH_LONG).show();
-                        finish();
-                    } else {
-                        Toast.makeText(ForgotPasswordActivity.this, "Error al enviar el correo: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                });
+        apiService.forgotPassword(new ForgotPasswordRequest(email)).enqueue(new Callback<ApiResponse<Void>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                setLoading(false);
+                if (response.isSuccessful()) {
+                    Toast.makeText(ForgotPasswordActivity.this, "Si el correo existe, se ha enviado un código de recuperación.", Toast.LENGTH_LONG).show();
+                    finish();
+                } else {
+                    Toast.makeText(ForgotPasswordActivity.this, "Error al procesar la solicitud.", Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                setLoading(false);
+                Toast.makeText(ForgotPasswordActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void setLoading(boolean loading) {

@@ -119,7 +119,7 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
 
                     String otpauth = resource.data.otpauthUri;
                     if (TextUtils.isEmpty(otpauth)) {
-                        otpauth = "otpauth://totp/Safetix:?secret=" + currentSecret + "&issuer=Safetix";
+                        otpauth = "otpauth://totp/WalletApp:?secret=" + currentSecret + "&issuer=WalletApp";
                     }
                     Bitmap qrBitmap = qrGenerator.generateQrCode(otpauth, 300);
                     binding.iv2faQr.setImageBitmap(qrBitmap);

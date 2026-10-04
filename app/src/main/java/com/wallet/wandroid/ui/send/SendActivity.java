@@ -245,7 +245,7 @@ public class SendActivity extends AppCompatActivity {
     }
 
     private void triggerQrScanner() {
-        barcodeScannerManager.startScan(this, "Escanea el código QR Safetix");
+        barcodeScannerManager.startScan(this, "Escanea el código QR de WalletApp");
     }
 
     @Override

@@ -66,6 +66,12 @@ public interface ApiService {
     @POST("api/v1/auth/change-password")
     Call<ApiResponse<Void>> changePassword(@Body ChangePasswordRequest request);
 
+    @POST("api/v1/auth/forgot-password")
+    Call<ApiResponse<Void>> forgotPassword(@Body ForgotPasswordRequest request);
+
+    @POST("api/v1/auth/reset-password")
+    Call<ApiResponse<Void>> resetPassword(@Body ResetPasswordRequest request);
+
     /** Begin TOTP 2FA enrollment: returns the secret + otpauth URI to render as a QR. */
     @POST("api/v1/auth/2fa/enable")
     Call<ApiResponse<TwoFactorSetupResponse>> enable2fa();

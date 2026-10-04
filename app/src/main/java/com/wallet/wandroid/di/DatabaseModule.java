@@ -2,6 +2,7 @@ package com.wallet.wandroid.di;
 
 import android.content.Context;
 import androidx.room.Room;
+import com.wallet.wandroid.BuildConfig;
 import com.wallet.wandroid.data.local.CardDao;
 import com.wallet.wandroid.data.local.TransactionDao;
 import com.wallet.wandroid.data.local.WalletDao;
@@ -20,13 +21,15 @@ public class DatabaseModule {
     @Provides
     @Singleton
     public WalletDatabase provideDatabase(@ApplicationContext Context context) {
-        return Room.databaseBuilder(
+        androidx.room.RoomDatabase.Builder<WalletDatabase> builder = Room.databaseBuilder(
                 context,
                 WalletDatabase.class,
                 "wallet_database"
-        )
-        .fallbackToDestructiveMigration()
-        .build();
+        );
+        if (BuildConfig.DEBUG) {
+            builder.fallbackToDestructiveMigration();
+        }
+        return builder.build();
     }
 
     @Provides
