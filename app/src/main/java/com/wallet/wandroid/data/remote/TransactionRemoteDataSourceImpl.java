@@ -6,7 +6,9 @@ import com.google.gson.Gson;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.network.ApiResponse;
 import com.wallet.wandroid.network.ApiService;
+import com.wallet.wandroid.network.PagedResponse;
 import com.wallet.wandroid.network.TransactionDto;
+import java.util.Collections;
 import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -29,13 +31,18 @@ public class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSou
         MutableLiveData<Resource<List<TransactionDto>>> result = new MutableLiveData<>();
         result.setValue(Resource.loading());
 
-        apiService.getTransactions().enqueue(new Callback<ApiResponse<List<TransactionDto>>>() {
+        apiService.getTransactions(1, 50).enqueue(new Callback<ApiResponse<PagedResponse<TransactionDto>>>() {
             @Override
-            public void onResponse(Call<ApiResponse<List<TransactionDto>>> call, Response<ApiResponse<List<TransactionDto>>> response) {
+            public void onResponse(
+                    Call<ApiResponse<PagedResponse<TransactionDto>>> call,
+                    Response<ApiResponse<PagedResponse<TransactionDto>>> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    ApiResponse<List<TransactionDto>> body = response.body();
+                    ApiResponse<PagedResponse<TransactionDto>> body = response.body();
                     if (body.success) {
-                        result.setValue(Resource.success(body.data));
+                        List<TransactionDto> items = (body.data != null && body.data.items != null)
+                                ? body.data.items
+                                : Collections.emptyList();
+                        result.setValue(Resource.success(items));
                     } else {
                         result.setValue(Resource.error(body.message, null));
                     }
@@ -45,7 +52,7 @@ public class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSou
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<List<TransactionDto>>> call, Throwable t) {
+            public void onFailure(Call<ApiResponse<PagedResponse<TransactionDto>>> call, Throwable t) {
                 result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
             }
         });

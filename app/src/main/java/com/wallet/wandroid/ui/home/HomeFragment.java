@@ -282,12 +282,11 @@ public class HomeFragment extends Fragment {
 
     private String symbolForNetwork(String network) {
         if (network == null) return null;
-        switch (network) {
-            case "SOL_DEVNET": return "SOL";
-            case "ETH_SEPOLIA": return "ETH";
-            case "BTC_TESTNET": return "BTC";
-            default: return network;
-        }
+        String upper = network.toUpperCase(java.util.Locale.US);
+        if (upper.startsWith("SOL")) return "SOL";
+        if (upper.startsWith("ETH")) return "ETH";
+        if (upper.startsWith("BTC")) return "BTC";
+        return network;
     }
 
     @Override

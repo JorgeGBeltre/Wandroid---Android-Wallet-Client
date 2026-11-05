@@ -143,3 +143,11 @@
 -dontwarn com.google.zxing.**
 -keep class com.journeyapps.** { *; }
 -dontwarn com.journeyapps.**
+
+# =====================================================================
+# Swapped.com WebView JavaScript Bridge (@JavascriptInterface)
+# =====================================================================
+-keepattributes JavascriptInterface
+-keepclassmembers class com.wallet.wandroid.ui.swapped.SwappedActivity$SwappedJsBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}

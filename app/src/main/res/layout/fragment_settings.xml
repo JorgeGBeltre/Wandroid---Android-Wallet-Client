@@ -333,7 +333,9 @@
                             style="@style/SettingsOptionChevron" />
                     </LinearLayout>
 
-                    <View style="@style/SettingsDivider" />
+                    <View
+                        android:id="@+id/dividerDeveloperSettings"
+                        style="@style/SettingsDivider" />
 
                     <!-- Language selector -->
                     <LinearLayout

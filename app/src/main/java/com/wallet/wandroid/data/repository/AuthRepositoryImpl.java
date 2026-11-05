@@ -176,6 +176,10 @@ public class AuthRepositoryImpl implements AuthRepository {
         MediatorLiveData<Resource<Void>> mediator = new MediatorLiveData<>();
         mediator.setValue(Resource.loading());
         mediator.addSource(source, resource -> {
+            if (resource == null || resource.status == Resource.Status.LOADING) {
+                return;
+            }
+            mediator.removeSource(source);
             tokenManager.clearSession();
             executor.execute(walletDatabase::clearAllTables);
             mediator.setValue(Resource.success(null));

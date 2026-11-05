@@ -1,19 +1,28 @@
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'  // Firebase plugin
+    id 'com.google.gms.google-services'
     id 'com.google.dagger.hilt.android'
 }
 
-// Dev BASE_URL resolution (debug builds only):
-//   1. local.properties  wallet.baseUrl  (per-developer override, git-ignored)
-//   2. gradle.properties wallet.baseUrl  (committed team default)
-//   3. fallback: emulator loopback to the host's Docker API on :18080
+// Per-environment configuration resolution (never commit live secrets to VCS):
+//   - Debug BASE_URL: local.properties `wallet.baseUrl` -> gradle.properties -> `http://10.0.2.2:18080/`
+//   - Release BASE_URL: env `WANDROID_PROD_BASE_URL` -> local.properties `wallet.prodBaseUrl` -> gradle `-PWANDROID_PROD_BASE_URL=...`
+//   - Stripe Publishable Key: env `WANDROID_STRIPE_PUBLISHABLE_KEY` -> local.properties `stripe.publishableKey` -> gradle `-PWANDROID_STRIPE_PUBLISHABLE_KEY=...`
 def localProps = new Properties()
 def localPropsFile = rootProject.file('local.properties')
 if (localPropsFile.exists()) {
     localPropsFile.withInputStream { localProps.load(it) }
 }
-def resolvedBaseUrl = localProps.getProperty('wallet.baseUrl') ?: (project.findProperty('wallet.baseUrl') ?: 'http://10.0.2.2:18080/')
+def resolvedDebugBaseUrl = localProps.getProperty('wallet.baseUrl') ?: (project.findProperty('wallet.baseUrl') ?: 'http://10.0.2.2:18080/')
+def resolvedProdBaseUrl = System.getenv('WANDROID_PROD_BASE_URL')
+        ?: (localProps.getProperty('wallet.prodBaseUrl')
+        ?: (project.findProperty('WANDROID_PROD_BASE_URL') ?: 'https://api.walletapp.example.com/'))
+if (!resolvedProdBaseUrl.endsWith('/')) {
+    resolvedProdBaseUrl = resolvedProdBaseUrl + '/'
+}
+def resolvedStripePublishableKey = System.getenv('WANDROID_STRIPE_PUBLISHABLE_KEY')
+        ?: (localProps.getProperty('stripe.publishableKey')
+        ?: (project.findProperty('WANDROID_STRIPE_PUBLISHABLE_KEY') ?: ''))
 
 android {
     namespace 'com.wallet.wandroid'
@@ -23,26 +32,12 @@ android {
         applicationId "com.wallet.wandroid"
         minSdk 26
         targetSdk 35
-        // Version scheme: versionName follows semantic versioning "MAJOR.MINOR.PATCH"
-        // (MAJOR = breaking/incompatible changes, MINOR = backwards-compatible features,
-        // PATCH = backwards-compatible fixes). versionCode is a separate monotonic integer
-        // that must be incremented by 1 (or more) on every release uploaded to Play, and
-        // never reused or decreased.
         versionCode 1
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "String", "STRIPE_PUBLISHABLE_KEY", "\"${resolvedStripePublishableKey}\""
     }
 
-    // Release signing config, populated from environment variables or gradle.properties
-    // so no secrets are ever committed to source control. Required keys (set ALL four
-    // via env vars or ~/.gradle/gradle.properties / project gradle.properties):
-    //   WANDROID_KEYSTORE           - absolute path to the .jks/.keystore file
-    //   WANDROID_KEYSTORE_PASSWORD  - keystore password
-    //   WANDROID_KEY_ALIAS          - key alias inside the keystore
-    //   WANDROID_KEY_PASSWORD       - password for that key alias
-    // When none of these are set, signingConfigs.release stays unconfigured and is NOT
-    // attached to buildTypes.release, so `assembleRelease`/`assembleDebug` still work
-    // unsigned for local development. Never commit the keystore file itself.
     signingConfigs {
         release {
             def ksPath = System.getenv("WANDROID_KEYSTORE") ?: (project.findProperty("WANDROID_KEYSTORE") ?: "")
@@ -57,18 +52,13 @@ android {
 
     buildTypes {
         debug {
-            // Emulator loopback to host machine; see src/debug network_security_config.xml for cleartext allowance.
-            buildConfigField "String", "BASE_URL", "\"${resolvedBaseUrl}\""
+            buildConfigField "String", "BASE_URL", "\"${resolvedDebugBaseUrl}\""
         }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // TODO: replace with the team's real production HTTPS domain before shipping.
-            buildConfigField "String", "BASE_URL", "\"https://api.walletapp.example.com/\""
-            // Only attach the release signing config when a keystore has actually been
-            // supplied (see signingConfigs.release above); otherwise leave the build
-            // unsigned so local/CI builds without secrets configured don't fail.
+            buildConfigField "String", "BASE_URL", "\"${resolvedProdBaseUrl}\""
             if (System.getenv("WANDROID_KEYSTORE") || project.hasProperty("WANDROID_KEYSTORE")) {
                 signingConfig signingConfigs.release
             }
@@ -83,12 +73,6 @@ android {
     buildFeatures {
         buildConfig true
         viewBinding true
-    }
-
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
     }
 }
 
@@ -107,6 +91,7 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-process:2.7.0'
     implementation 'androidx.security:security-crypto:1.1.0-alpha06'
     implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.browser:browser:1.8.0'
 
     // Firebase Authentication + Google Sign-In
     implementation platform('com.google.firebase:firebase-bom:32.8.0')

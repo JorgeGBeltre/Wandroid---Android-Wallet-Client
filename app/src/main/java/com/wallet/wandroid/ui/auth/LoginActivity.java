@@ -7,7 +7,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -21,7 +20,6 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.wallet.wandroid.R;
-import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.ActivityLoginBinding;
 import com.wallet.wandroid.presentation.viewmodel.LoginViewModel;
 import com.wallet.wandroid.ui.main.MainActivity;
@@ -37,10 +35,8 @@ public class LoginActivity extends AppCompatActivity {
     private GoogleSignInClient mGoogleSignInClient;
     private LoginViewModel viewModel;
 
-    // Tracks which flow produced the current loginState value, so a SUCCESS-but-no-session
-    // result can be routed correctly: password login → 2FA code dialog; Google sign-in →
-    // ConfirmEmailActivity (first-time email OTP). Only one flow runs at a time per submission.
     private boolean pendingPasswordLogin = false;
+    private String lastGoogleIdToken = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,38 +47,31 @@ public class LoginActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
-        // Configure Google Sign-In
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(getString(R.string.web_client_id))
                 .requestEmail()
                 .build();
         mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
 
-        // Email/Password login
         binding.btnLogin.setOnClickListener(v -> performEmailLogin());
 
-        // Google Sign-In button
         binding.btnGoogleSignIn.setOnClickListener(v -> {
             Intent signInIntent = mGoogleSignInClient.getSignInIntent();
             startActivityForResult(signInIntent, RC_SIGN_IN);
         });
 
-        // Navigate to register
         binding.tvRegister.setOnClickListener(v ->
-            startActivity(new Intent(this, RegisterActivity.class))
+                startActivity(new Intent(this, RegisterActivity.class))
         );
 
-        // Navigate to forgot password
-        binding.tvForgotPassword.setOnClickListener(v -> 
-            startActivity(new Intent(this, ForgotPasswordActivity.class))
+        binding.tvForgotPassword.setOnClickListener(v ->
+                startActivity(new Intent(this, ForgotPasswordActivity.class))
         );
 
-        // Navigate to phone auth
-        binding.btnPhoneSignIn.setOnClickListener(v -> 
-            startActivity(new Intent(this, PhoneAuthActivity.class))
+        binding.btnPhoneSignIn.setOnClickListener(v ->
+                startActivity(new Intent(this, PhoneAuthActivity.class))
         );
 
-        // Observe login state
         viewModel.getLoginState().observe(this, resource -> {
             if (resource != null) {
                 switch (resource.status) {
@@ -92,20 +81,20 @@ public class LoginActivity extends AppCompatActivity {
                     case SUCCESS:
                         setLoading(false);
                         if (viewModel.isLoggedIn()) {
-                            // Email login, a password+2FA login just verified, or an already-verified
-                            // Google account: session saved → enter.
                             Toast.makeText(this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
                             startActivity(new Intent(this, MainActivity.class));
                             finish();
-                        } else if (pendingPasswordLogin && resource.data != null && resource.data.isRequiresTwoFactor()) {
-                            // Password login succeeded but no session was created: the account has
-                            // 2FA enabled (requiresTwoFactor == true). Collect the TOTP code.
-                            showTwoFactorCodeDialog();
+                        } else if (resource.data != null && resource.data.isRequiresTwoFactor()) {
+                            // Supports TOTP 2FA for BOTH password login and Google Sign-In
+                            String twoFactorEmail = resource.data.getEmail() != null && !resource.data.getEmail().isEmpty()
+                                    ? resource.data.getEmail()
+                                    : binding.etEmail.getText().toString().trim();
+                            showTwoFactorCodeDialog(twoFactorEmail);
                         } else {
-                            // Onboarding verification pending (Email, Phone, or Google pending user)
                             String nextStep = resource.data != null ? resource.data.getNextStep() : "";
                             String emailParam = resource.data != null ? resource.data.getEmail() : "";
-                            String sessionTokenParam = (resource.data != null && resource.data.getSignupSessionToken() != null) ? resource.data.getSignupSessionToken() : "";
+                            String sessionTokenParam = (resource.data != null && resource.data.getSignupSessionToken() != null)
+                                    ? resource.data.getSignupSessionToken() : "";
 
                             if ("PhoneVerification".equalsIgnoreCase(nextStep)) {
                                 Intent phoneIntent = new Intent(this, PhoneAuthActivity.class);
@@ -135,11 +124,12 @@ public class LoginActivity extends AppCompatActivity {
         String password = binding.etPassword.getText().toString().trim();
 
         if (email.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, "Please enter email and password", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Ingresa tu correo y contraseña", Toast.LENGTH_SHORT).show();
             return;
         }
 
         pendingPasswordLogin = true;
+        lastGoogleIdToken = null;
         viewModel.login(email, password);
     }
 
@@ -153,7 +143,7 @@ public class LoginActivity extends AppCompatActivity {
                 firebaseAuthWithGoogle(account.getIdToken());
             } catch (ApiException e) {
                 Log.w(TAG, "Google sign in failed", e);
-                Toast.makeText(this, "Google sign-in failed: " + e.getStatusCode(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Inicio con Google cancelado o fallido (" + e.getStatusCode() + ")", Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -164,17 +154,13 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.signInWithCredential(credential)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
-                        // Send the GOOGLE OAuth ID token (the one Google Sign-In returned, i.e. the
-                        // `idToken` argument = account.getIdToken()) to our backend at
-                        // POST /api/v1/auth/google, which validates it with GoogleJsonWebSignature.
-                        // NOT the Firebase ID token (mAuth.getCurrentUser().getIdToken()) — the backend
-                        // validates Google OAuth tokens, not Firebase securetoken JWTs.
                         pendingPasswordLogin = false;
+                        lastGoogleIdToken = idToken;
                         viewModel.googleLogin(idToken);
                     } else {
                         setLoading(false);
                         Log.w(TAG, "signInWithCredential:failure", task.getException());
-                        Toast.makeText(this, "Firebase Auth failed.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Error al autenticar con Google.", Toast.LENGTH_LONG).show();
                     }
                 });
     }
@@ -185,12 +171,7 @@ public class LoginActivity extends AppCompatActivity {
         binding.btnGoogleSignIn.setEnabled(!loading);
     }
 
-    /**
-     * The account has 2FA enabled: the password was already validated by the backend
-     * (requiresTwoFactor == true, no tokens issued). Collect the 6-digit TOTP code and
-     * complete the login via POST /api/v1/auth/login/verify-2fa.
-     */
-    private void showTwoFactorCodeDialog() {
+    private void showTwoFactorCodeDialog(String emailFromBackend) {
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setHint(getString(R.string.two_factor_auth_code_hint));
@@ -209,17 +190,17 @@ public class LoginActivity extends AppCompatActivity {
                 })
                 .create();
 
-        // Override the positive button so an invalid/empty code doesn't dismiss the dialog.
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String code = input.getText().toString().trim();
             if (code.isEmpty()) {
                 input.setError(getString(R.string.two_factor_auth_enter_code));
                 return;
             }
-            String email = binding.etEmail.getText().toString().trim();
-            String password = binding.etPassword.getText().toString().trim();
+            String factorOneSecret = pendingPasswordLogin
+                    ? binding.etPassword.getText().toString().trim()
+                    : (lastGoogleIdToken != null ? lastGoogleIdToken : "");
             dialog.dismiss();
-            viewModel.verifyLogin2fa(email, password, code);
+            viewModel.verifyLogin2fa(emailFromBackend, factorOneSecret, code);
         }));
 
         dialog.show();

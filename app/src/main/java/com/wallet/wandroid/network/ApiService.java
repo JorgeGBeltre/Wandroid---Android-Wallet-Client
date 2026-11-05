@@ -95,7 +95,7 @@ public interface ApiService {
 
     /** Crypto transaction history for the authenticated user. */
     @GET("api/v1/wallet/transactions")
-    Call<ApiResponse<List<TransactionDto>>> getTransactions();
+    Call<ApiResponse<PagedResponse<TransactionDto>>> getTransactions(@Query("page") int page, @Query("pageSize") int pageSize);
 
     /** Live USD prices per asset symbol, computed by the backend's price oracle. */
     @GET("api/v1/wallet/prices")

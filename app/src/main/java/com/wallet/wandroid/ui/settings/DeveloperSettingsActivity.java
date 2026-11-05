@@ -3,6 +3,7 @@ package com.wallet.wandroid.ui.settings;
 import android.os.Bundle;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import com.wallet.wandroid.BuildConfig;
 import com.wallet.wandroid.databinding.ActivityDeveloperSettingsBinding;
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -13,19 +14,17 @@ public class DeveloperSettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!BuildConfig.DEBUG) {
+            finish();
+            return;
+        }
         binding = ActivityDeveloperSettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         binding.btnBack.setOnClickListener(v -> finish());
 
         binding.rgNetwork.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == binding.rbMainnet.getId()) {
-                Toast.makeText(this, "Switched to Mainnet Node", Toast.LENGTH_SHORT).show();
-                binding.etRpcUrl.setText("https://rpc.safetix.network");
-            } else if (checkedId == binding.rbTestnet.getId()) {
-                Toast.makeText(this, "Switched to Testnet Node", Toast.LENGTH_SHORT).show();
-                binding.etRpcUrl.setText("https://rpc-testnet.safetix.network");
-            }
+            Toast.makeText(this, "La red activa se configura en el servidor (.env)", Toast.LENGTH_SHORT).show();
         });
 
         binding.switchLogs.setOnCheckedChangeListener((buttonView, isChecked) -> {

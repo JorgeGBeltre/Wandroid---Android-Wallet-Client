@@ -68,7 +68,8 @@
         <activity android:name=".ui.settings.ChangePasswordActivity"
             android:exported="false" />
         <activity android:name=".ui.paypal.PayPalActivity"
-            android:exported="false">
+            android:exported="true"
+            android:launchMode="singleTop">
             <!-- PayPal return deep-link (wandroid://paypal/success|cancel). Intercepted in-app by the
                  WebView; the intent-filter registers the scheme so the return URLs resolve to this app. -->
             <intent-filter android:autoVerify="false">

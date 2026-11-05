@@ -158,9 +158,9 @@ public class WalletConnectActivity extends AppCompatActivity {
         }
         String value = content.trim();
         if (value.startsWith("wc:")) {
-            // A real WalletConnect URI — pairing requires the WalletConnect SDK (not yet integrated).
-            Toast.makeText(this, "Código WalletConnect detectado. Conectando…", Toast.LENGTH_LONG).show();
-            finish();
+            // Honest status until the WalletConnect Sign v2 SDK is wired.
+            handled = false;
+            Toast.makeText(this, "Código WalletConnect detectado, pero el emparejamiento WalletConnect aún no está disponible en esta versión.", Toast.LENGTH_LONG).show();
         } else {
             // A pasted non-WC value: let the user try again and keep the live scanner running.
             handled = false;

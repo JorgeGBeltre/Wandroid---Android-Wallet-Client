@@ -1,18 +1,30 @@
 package com.wallet.wandroid.ui.settings;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivityRecoveryPhraseBinding;
 import com.wallet.wandroid.network.MnemonicResponse;
@@ -20,35 +32,57 @@ import com.wallet.wandroid.presentation.viewmodel.RecoveryPhraseViewModel;
 import com.wallet.wandroid.util.BiometricAuthManager;
 import dagger.hilt.android.AndroidEntryPoint;
 
-/**
- * Shows the user's REAL wallet recovery phrase. The phrase is never fabricated or cached —
- * it stays hidden until: (1) a successful biometric/device-credential check, then (2) a
- * successful backend export that requires both the account password and an emailed one-time
- * code. Only on a successful export response are the 12 cells populated and the copy button
- * enabled.
- */
 @AndroidEntryPoint
 public class RecoveryPhraseActivity extends AppCompatActivity {
     private ActivityRecoveryPhraseBinding binding;
     private RecoveryPhraseViewModel viewModel;
+    private GoogleSignInClient googleSignInClient;
+    private ActivityResultLauncher<Intent> googleVerifyLauncher;
 
     private TextView[] wordViews;
     private String revealedPhrase;
 
-    // Views of the currently-shown verification dialog (password + code), kept so the
-    // "send code" button can update its own state without rebuilding the dialog.
     private AlertDialog verifyDialog;
     private EditText etPassword;
     private EditText etCode;
     private TextView tvCodeStatus;
+    private String googleFactorToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Prevent screenshots, screen recording, and task-switcher snapshots of the seed phrase
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         super.onCreate(savedInstanceState);
         binding = ActivityRecoveryPhraseBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         viewModel = new ViewModelProvider(this).get(RecoveryPhraseViewModel.class);
+
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.web_client_id))
+                .requestEmail()
+                .build();
+        googleSignInClient = GoogleSignIn.getClient(this, gso);
+
+        googleVerifyLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
+                        try {
+                            GoogleSignInAccount account = task.getResult(ApiException.class);
+                            googleFactorToken = account.getIdToken();
+                            if (etPassword != null) {
+                                etPassword.setText("");
+                                etPassword.setHint("Cuenta Google verificada ✓");
+                                etPassword.setEnabled(false);
+                            }
+                            Toast.makeText(this, "Identidad de Google verificada. Ingresa el código enviado a tu correo.", Toast.LENGTH_SHORT).show();
+                        } catch (ApiException e) {
+                            Toast.makeText(this, "No se pudo verificar con Google (" + e.getStatusCode() + ")", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
 
         wordViews = new TextView[]{
                 binding.word1, binding.word2, binding.word3, binding.word4,
@@ -57,14 +91,13 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
         };
 
         binding.btnBack.setOnClickListener(v -> finish());
-
         binding.btnReveal.setOnClickListener(v -> startRevealFlow());
 
         binding.btnCopyPhrase.setOnClickListener(v -> {
             if (revealedPhrase == null) {
-                return; // Safety net: never copy anything before a real export succeeded.
+                return;
             }
-            new androidx.appcompat.app.AlertDialog.Builder(this)
+            new AlertDialog.Builder(this)
                     .setTitle(R.string.recovery_phrase_copy_warning_title)
                     .setMessage(R.string.recovery_phrase_copy_warning_msg)
                     .setPositiveButton(R.string.recovery_phrase_copy_action, (dialog, which) -> {
@@ -120,7 +153,6 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
         });
     }
 
-    /** Step 1: gate the whole flow behind biometric/device-credential authentication. */
     private void startRevealFlow() {
         if (!BiometricAuthManager.canAuthenticate(this)) {
             Toast.makeText(this, BiometricAuthManager.unavailableReason(this), Toast.LENGTH_LONG).show();
@@ -147,13 +179,13 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
 
                     @Override
                     public void onCancelled() {
-                        // No-op: user chose not to proceed.
                     }
                 });
     }
 
-    /** Step 2: collect the account password + emailed OTP code, with a button to (re)send the code. */
     private void showVerifyDialog() {
+        googleFactorToken = null;
+
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (24 * getResources().getDisplayMetrics().density);
@@ -163,6 +195,15 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
         etPassword.setHint(R.string.recovery_phrase_hint_password);
         etPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         container.addView(etPassword);
+
+        Button btnGoogleFactor = new Button(this);
+        btnGoogleFactor.setText("O verificar con cuenta de Google");
+        btnGoogleFactor.setAllCaps(false);
+        LinearLayout.LayoutParams googleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        googleParams.topMargin = pad / 4;
+        btnGoogleFactor.setOnClickListener(v -> googleVerifyLauncher.launch(googleSignInClient.getSignInIntent()));
+        container.addView(btnGoogleFactor, googleParams);
 
         etCode = new EditText(this);
         etCode.setHint(R.string.recovery_phrase_hint_code);
@@ -190,18 +231,16 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
                 .create();
 
         verifyDialog.setOnShowListener(dialogInterface -> {
-            // Overriding the click listeners after show() keeps the dialog open on validation errors.
             verifyDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> viewModel.requestOtp());
             verifyDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String password = etPassword.getText() != null ? etPassword.getText().toString() : "";
+                String password = etPassword.getText() != null ? etPassword.getText().toString().trim() : "";
+                String secret = !password.isEmpty() ? password : (googleFactorToken != null ? googleFactorToken : "");
                 String code = etCode.getText() != null ? etCode.getText().toString() : "";
-                viewModel.exportMnemonic(password, code);
+                viewModel.exportMnemonic(secret, code);
             });
         });
 
         verifyDialog.show();
-
-        // Kick off the OTP email immediately so the user usually just has to check their inbox.
         viewModel.requestOtp();
     }
 

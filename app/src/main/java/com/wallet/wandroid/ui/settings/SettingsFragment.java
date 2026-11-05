@@ -12,8 +12,11 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
+import com.wallet.wandroid.BuildConfig;
 import com.wallet.wandroid.R;
+import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.FragmentSettingsBinding;
+import com.wallet.wandroid.domain.repository.AuthRepository;
 import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.ui.kyc.KycActivity;
 import com.wallet.wandroid.ui.paypal.PayPalActivity;
@@ -31,7 +34,7 @@ public class SettingsFragment extends Fragment {
     TokenManager tokenManager;
 
     @Inject
-    com.wallet.wandroid.data.remote.AuthRemoteDataSource authRemoteDataSource;
+    AuthRepository authRepository;
 
     @Nullable
     @Override
@@ -75,9 +78,16 @@ public class SettingsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), KycActivity.class))
         );
 
-        binding.btnDeveloperSettings.setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), DeveloperSettingsActivity.class))
-        );
+        if (BuildConfig.DEBUG) {
+            binding.btnDeveloperSettings.setVisibility(View.VISIBLE);
+            binding.dividerDeveloperSettings.setVisibility(View.VISIBLE);
+            binding.btnDeveloperSettings.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), DeveloperSettingsActivity.class))
+            );
+        } else {
+            binding.btnDeveloperSettings.setVisibility(View.GONE);
+            binding.dividerDeveloperSettings.setVisibility(View.GONE);
+        }
 
         // Language selector
         updateLanguageLabel();
@@ -93,7 +103,6 @@ public class SettingsFragment extends Fragment {
                     buttonView.setChecked(false);
                     return;
                 }
-                // Require a successful biometric check before turning it on.
                 BiometricAuthManager.authenticate(
                         requireActivity(),
                         "Activar desbloqueo biométrico",
@@ -130,12 +139,19 @@ public class SettingsFragment extends Fragment {
         });
 
         binding.btnLogout.setOnClickListener(v -> {
-            // Notify backend to deactivate session and blacklist access token jti
-            authRemoteDataSource.logout();
-            tokenManager.clearSession();
-            Intent intent = new Intent(requireContext(), LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+            binding.btnLogout.setEnabled(false);
+            // Await server-side session revocation + jti blacklist + Room cache purge before clearing TokenManager
+            authRepository.logout().observe(getViewLifecycleOwner(), resource -> {
+                if (resource == null || resource.status == Resource.Status.LOADING) {
+                    return;
+                }
+                if (!isAdded()) {
+                    return;
+                }
+                Intent intent = new Intent(requireContext(), LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            });
         });
     }
 
@@ -163,7 +179,6 @@ public class SettingsFragment extends Fragment {
                 .setSingleChoiceItems(options, checked, (dialog, which) -> {
                     String tag = which == 1 ? "en" : "es";
                     dialog.dismiss();
-                    // Recreates activities and persists the choice via autoStoreLocales.
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
                 })
                 .setNegativeButton(android.R.string.cancel, null)

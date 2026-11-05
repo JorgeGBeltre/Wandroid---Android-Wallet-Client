@@ -1,8 +1,8 @@
 package com.wallet.wandroid.ui.swapped;
 
 import android.annotation.SuppressLint;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -14,13 +14,13 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import com.wallet.wandroid.R;
 import com.wallet.wandroid.databinding.ActivitySwappedBinding;
 import com.wallet.wandroid.network.ApiResponse;
 import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.SwappedModels;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.Locale;
 import javax.inject.Inject;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -30,7 +30,7 @@ import retrofit2.Response;
 public class SwappedActivity extends AppCompatActivity {
 
     private ActivitySwappedBinding binding;
-    private boolean isBuyMode = true; // true = on-ramp (buy), false = off-ramp (sell)
+    private boolean isBuyMode = true;
 
     @Inject
     ApiService api;
@@ -62,6 +62,19 @@ public class SwappedActivity extends AppCompatActivity {
         loadActiveRamp();
     }
 
+    private static boolean isTrustedSwappedUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
+        try {
+            Uri uri = Uri.parse(rawUrl.trim());
+            String scheme = uri.getScheme();
+            String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
+            return "https".equalsIgnoreCase(scheme)
+                    && (host.equals("swapped.com") || host.endsWith(".swapped.com"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void setupViews() {
         binding.btnBack.setOnClickListener(v -> finish());
 
@@ -83,14 +96,15 @@ public class SwappedActivity extends AppCompatActivity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setLoadWithOverviewMode(true);
         webView.getSettings().setUseWideViewPort(true);
-        webView.getSettings().setDatabaseEnabled(true);
+        webView.getSettings().setAllowFileAccess(false);
+        webView.getSettings().setAllowContentAccess(false);
 
         webView.addJavascriptInterface(new SwappedJsBridge(this), "SwappedAndroidBridge");
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
-                if (newProgress >= 90) {
+                if (newProgress >= 90 && binding != null) {
                     binding.loadingContainer.setVisibility(View.GONE);
                 }
             }
@@ -98,7 +112,19 @@ public class SwappedActivity extends AppCompatActivity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String targetUrl = request != null && request.getUrl() != null
+                        ? request.getUrl().toString() : "";
+                if (request != null && request.isForMainFrame() && !isTrustedSwappedUrl(targetUrl)) {
+                    showError("Redirección bloqueada hacia un dominio externo no autorizado.");
+                    return true;
+                }
+                return false;
+            }
+
+            @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                if (binding == null) return;
                 binding.errorContainer.setVisibility(View.GONE);
                 binding.loadingContainer.setVisibility(View.VISIBLE);
                 binding.tvLoadingMessage.setText(isBuyMode ? "Cargando Swapped On-Ramp..." : "Cargando Swapped Off-Ramp...");
@@ -106,11 +132,17 @@ public class SwappedActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                if (binding == null) return;
                 binding.loadingContainer.setVisibility(View.GONE);
+                if (!isTrustedSwappedUrl(url)) {
+                    return;
+                }
 
-                // Inject event listener for Swapped postMessages
+                // Restrict postMessage forwarding strictly to https://*.swapped.com origins
                 String jsListener = "(function() {" +
                         "  window.addEventListener('message', function(event) {" +
+                        "    if (!event || typeof event.origin !== 'string') return;" +
+                        "    if (!/^https:\\/\\/([a-z0-9-]+\\.)?swapped\\.com$/i.test(event.origin)) return;" +
                         "    if (event.data && event.data.type === 'SWAPPED_ORDER_DATA') {" +
                         "      if (window.SwappedAndroidBridge) {" +
                         "        window.SwappedAndroidBridge.onOrderData(JSON.stringify(event.data));" +
@@ -123,7 +155,7 @@ public class SwappedActivity extends AppCompatActivity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) {
+                if (binding != null && request.isForMainFrame()) {
                     binding.loadingContainer.setVisibility(View.GONE);
                     binding.errorContainer.setVisibility(View.VISIBLE);
                     binding.tvErrorMessage.setText("Error al cargar Swapped: " + error.getDescription());
@@ -138,10 +170,7 @@ public class SwappedActivity extends AppCompatActivity {
         binding.tvLoadingMessage.setText("Obteniendo URL firmada de Swapped...");
 
         if (tokenManager.isDemoMode()) {
-            String demoUrl = isBuyMode
-                    ? "https://widget.swapped.com/?apiKey=pk_live_demo&currencyCode=ETH"
-                    : "https://widget.swapped.com/sell?apiKey=pk_live_demo&currencyCode=ETH";
-            binding.webView.loadUrl(demoUrl);
+            showError("La compra/venta con Swapped.com no está disponible en modo demo.");
             return;
         }
 
@@ -155,9 +184,13 @@ public class SwappedActivity extends AppCompatActivity {
                                        @NonNull Response<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> response) {
                     if (response.isSuccessful() && response.body() != null && response.body().data != null) {
                         String signedUrl = response.body().data.url;
-                        binding.webView.loadUrl(signedUrl);
+                        if (isTrustedSwappedUrl(signedUrl)) {
+                            binding.webView.loadUrl(signedUrl);
+                        } else {
+                            showError("URL de Swapped no válida o proveedor no configurado.");
+                        }
                     } else {
-                        showError("No se pudo iniciar la sesión de On-Ramp");
+                        showError("El proveedor de compra/venta aún no está configurado en el servidor.");
                     }
                 }
 
@@ -176,9 +209,13 @@ public class SwappedActivity extends AppCompatActivity {
                                        @NonNull Response<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> response) {
                     if (response.isSuccessful() && response.body() != null && response.body().data != null) {
                         String signedUrl = response.body().data.url;
-                        binding.webView.loadUrl(signedUrl);
+                        if (isTrustedSwappedUrl(signedUrl)) {
+                            binding.webView.loadUrl(signedUrl);
+                        } else {
+                            showError("URL de Swapped no válida o proveedor no configurado.");
+                        }
                     } else {
-                        showError("No se pudo iniciar la sesión de Off-Ramp");
+                        showError("El proveedor de compra/venta aún no está configurado en el servidor.");
                     }
                 }
 
@@ -191,6 +228,7 @@ public class SwappedActivity extends AppCompatActivity {
     }
 
     private void showError(String message) {
+        if (binding == null) return;
         binding.loadingContainer.setVisibility(View.GONE);
         binding.errorContainer.setVisibility(View.VISIBLE);
         binding.tvErrorMessage.setText(message);
@@ -202,7 +240,7 @@ public class SwappedActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (binding.webView.canGoBack()) {
+        if (binding != null && binding.webView.canGoBack()) {
             binding.webView.goBack();
         } else {
             super.onBackPressed();
@@ -211,9 +249,10 @@ public class SwappedActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (binding.webView != null) {
+        if (binding != null && binding.webView != null) {
             binding.webView.destroy();
         }
+        binding = null;
         super.onDestroy();
     }
 }
