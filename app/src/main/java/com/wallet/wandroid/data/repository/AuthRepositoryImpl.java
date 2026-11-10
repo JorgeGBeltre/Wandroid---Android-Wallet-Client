@@ -9,6 +9,7 @@ import com.wallet.wandroid.domain.model.User;
 import com.wallet.wandroid.domain.repository.AuthRepository;
 import com.wallet.wandroid.network.AuthResponse;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
+import com.wallet.wandroid.network.TwoFactorStatusResponse;
 import com.wallet.wandroid.util.DemoData;
 import com.wallet.wandroid.util.TokenManager;
 import com.wallet.wandroid.data.local.WalletDatabase;
@@ -39,13 +40,14 @@ public class AuthRepositoryImpl implements AuthRepository {
         // build, even if someone learns/guesses the demo credentials.
         if (BuildConfig.DEBUG && "demo@wallet.com".equalsIgnoreCase(email) && "1234".equals(password)) {
             MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
-            User demoUser = new User("demo-user-id", "demo@wallet.com", "Demo User", "VERIFIED");
+            User demoUser = new User("demo-user-id", "demo@wallet.com", "Demo User", "APPROVED");
             tokenManager.saveSession(
                     DemoData.DEMO_TOKEN,
                     "demo-refresh-token",
                     demoUser.getId(),
                     demoUser.getEmail(),
-                    demoUser.getFullName()
+                    demoUser.getFullName(),
+                    demoUser.getKycStatus()
             );
             liveData.setValue(Resource.success(demoUser));
             return liveData;
@@ -61,7 +63,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
                     // Normal login — save the session immediately.
-                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
                 }
                 // requiresTwoFactor == true: the backend returned no tokens, so we do NOT save a
                 // session here — LoginActivity routes to the 2FA code dialog and completes the
@@ -86,7 +88,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 // A valid password + TOTP code returns full tokens — save the session so the user is signed in.
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
@@ -108,7 +110,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
                     // Existing / already-verified account — sign in immediately.
-                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
                 }
                 // First-time Google user: the backend emailed an OTP and returned no tokens, so
                 // we do NOT save a session here — LoginActivity routes to the confirmation screen.
@@ -132,7 +134,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 // Activation returns full tokens — save the session so the user is signed in.
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
@@ -152,7 +154,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                 AuthResponse auth = resource.data;
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName());
+                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
@@ -186,6 +188,41 @@ public class AuthRepositoryImpl implements AuthRepository {
         });
 
         return mediator;
+    }
+
+    @Override
+    public LiveData<Resource<Void>> deleteAccount(String password, String googleIdToken, String confirmation) {
+        if (tokenManager.isDemoMode()) {
+            MutableLiveData<Resource<Void>> liveData = new MutableLiveData<>();
+            tokenManager.clearSession();
+            executor.execute(walletDatabase::clearAllTables);
+            liveData.setValue(Resource.success(null));
+            return liveData;
+        }
+
+        LiveData<Resource<Void>> source = remoteDataSource.deleteAccount(password, googleIdToken, confirmation);
+        MediatorLiveData<Resource<Void>> mediator = new MediatorLiveData<>();
+        mediator.setValue(Resource.loading());
+        mediator.addSource(source, resource -> {
+            if (resource == null || resource.status == Resource.Status.LOADING) {
+                return;
+            }
+            mediator.removeSource(source);
+            if (resource.status == Resource.Status.SUCCESS) {
+                tokenManager.clearSession();
+                executor.execute(walletDatabase::clearAllTables);
+                mediator.setValue(Resource.success(null));
+            } else {
+                mediator.setValue(Resource.error(resource.message, null));
+            }
+        });
+
+        return mediator;
+    }
+
+    @Override
+    public LiveData<Resource<TwoFactorStatusResponse>> get2faStatus() {
+        return remoteDataSource.get2faStatus();
     }
 
     @Override

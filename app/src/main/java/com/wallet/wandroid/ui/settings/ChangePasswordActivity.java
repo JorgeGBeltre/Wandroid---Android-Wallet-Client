@@ -7,11 +7,13 @@ import android.view.View;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.wallet.wandroid.core.Resource;
+import com.wallet.wandroid.data.local.WalletDatabase;
 import com.wallet.wandroid.data.remote.AuthRemoteDataSource;
 import com.wallet.wandroid.databinding.ActivityChangePasswordBinding;
 import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 
@@ -25,6 +27,12 @@ public class ChangePasswordActivity extends AppCompatActivity {
 
     @Inject
     TokenManager tokenManager;
+
+    @Inject
+    WalletDatabase walletDatabase;
+
+    @Inject
+    Executor executor;
 
     private static final Pattern UPPER_CASE = Pattern.compile("[A-Z]");
     private static final Pattern LOWER_CASE = Pattern.compile("[a-z]");
@@ -103,8 +111,9 @@ public class ChangePasswordActivity extends AppCompatActivity {
                 binding.progressBar.setVisibility(View.GONE);
                 Toast.makeText(this, "Contraseña actualizada exitosamente. Inicia sesión de nuevo.", Toast.LENGTH_LONG).show();
 
-                // Clear session locally since all server sessions and tokens were revoked
+                // Clear session and local Room cache since all server sessions and tokens were revoked
                 tokenManager.clearSession();
+                executor.execute(walletDatabase::clearAllTables);
 
                 Intent intent = new Intent(this, LoginActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

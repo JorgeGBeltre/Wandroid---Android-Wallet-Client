@@ -2,12 +2,15 @@ package com.wallet.wandroid.data.remote;
 
 import android.content.Context;
 import android.content.Intent;
+import com.wallet.wandroid.BuildConfig;
+import com.wallet.wandroid.data.local.WalletDatabase;
 import com.wallet.wandroid.network.ApiService;
 import com.wallet.wandroid.network.AuthResponse;
 import com.wallet.wandroid.network.ApiResponse;
 import com.wallet.wandroid.network.RefreshRequest;
 import com.wallet.wandroid.util.TokenManager;
 import java.io.IOException;
+import java.util.concurrent.Executor;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import okhttp3.Authenticator;
@@ -23,11 +26,15 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class TokenAuthenticator implements Authenticator {
     private final TokenManager tokenManager;
     private final Context context;
+    private final WalletDatabase walletDatabase;
+    private final Executor executor;
 
     @Inject
-    public TokenAuthenticator(TokenManager tokenManager, Context context) {
+    public TokenAuthenticator(TokenManager tokenManager, Context context, WalletDatabase walletDatabase, Executor executor) {
         this.tokenManager = tokenManager;
         this.context = context;
+        this.walletDatabase = walletDatabase;
+        this.executor = executor;
     }
 
     @Override
@@ -51,9 +58,7 @@ public class TokenAuthenticator implements Authenticator {
                         .build();
             }
 
-            String baseUrl = response.request().url().scheme() + "://" 
-                    + response.request().url().host() + ":" 
-                    + response.request().url().port() + "/";
+            String baseUrl = BuildConfig.BASE_URL;
 
             String refreshedToken = refreshAccessToken(baseUrl, expiredToken, refreshToken);
             if (refreshedToken != null) {
@@ -62,6 +67,7 @@ public class TokenAuthenticator implements Authenticator {
                         .build();
             } else {
                 tokenManager.clearSession();
+                executor.execute(walletDatabase::clearAllTables);
                 redirectToLogin();
                 return null;
             }

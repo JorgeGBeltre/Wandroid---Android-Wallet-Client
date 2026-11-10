@@ -1,10 +1,13 @@
 package com.wallet.wandroid.ui.settings;
 
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.text.TextUtils;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,6 +16,7 @@ import com.wallet.wandroid.R;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.databinding.ActivityTwoFactorAuthBinding;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
+import com.wallet.wandroid.network.TwoFactorStatusResponse;
 import com.wallet.wandroid.presentation.viewmodel.TwoFactorViewModel;
 import com.wallet.wandroid.util.QrGenerator;
 import dagger.hilt.android.AndroidEntryPoint;
@@ -58,6 +62,11 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
             }
             ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             ClipData clip = ClipData.newPlainText("2FA Secret Key", currentSecret);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && clip.getDescription() != null) {
+                PersistableBundle extras = new PersistableBundle();
+                extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
+                clip.getDescription().setExtras(extras);
+            }
             if (clipboard != null) {
                 clipboard.setPrimaryClip(clip);
                 Toast.makeText(this, R.string.two_factor_auth_copy_key, Toast.LENGTH_SHORT).show();
@@ -91,11 +100,47 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
             }
         });
 
+        viewModel.getStatusState().observe(this, this::handleStatusState);
         viewModel.getSetupState().observe(this, this::handleSetupState);
         viewModel.getVerifyState().observe(this, this::handleVerifyState);
         viewModel.getDisableState().observe(this, this::handleDisableState);
 
-        startEnrollment();
+        viewModel.loadStatus();
+    }
+
+    private void handleStatusState(Resource<TwoFactorStatusResponse> resource) {
+        if (resource == null || binding == null) return;
+        switch (resource.status) {
+            case LOADING:
+                binding.progressQr.setVisibility(android.view.View.VISIBLE);
+                binding.iv2faQr.setVisibility(android.view.View.INVISIBLE);
+                binding.tvSecretKey.setText(R.string.two_factor_auth_loading_key);
+                break;
+            case SUCCESS:
+                binding.progressQr.setVisibility(android.view.View.GONE);
+                if (resource.data != null && resource.data.totpEnabled) {
+                    isEnabled = true;
+                    currentSecret = null;
+                    setSwitchState(true);
+                    updateVerifyButtonLabel();
+                    binding.iv2faQr.setVisibility(android.view.View.GONE);
+                    binding.btnCopySecret.setVisibility(android.view.View.GONE);
+                    binding.tvSecretKey.setText(R.string.two_factor_auth_active_status);
+                } else {
+                    isEnabled = false;
+                    setSwitchState(false);
+                    updateVerifyButtonLabel();
+                    binding.btnCopySecret.setVisibility(android.view.View.VISIBLE);
+                    startEnrollment();
+                }
+                break;
+            case ERROR:
+                binding.progressQr.setVisibility(android.view.View.GONE);
+                startEnrollment();
+                break;
+            default:
+                break;
+        }
     }
 
     /** Kicks off enrollment: calls POST /api/v1/auth/2fa/enable for a fresh secret + otpauth URI. */
@@ -153,8 +198,12 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
             case SUCCESS:
                 setVerifyLoading(false);
                 isEnabled = true;
+                currentSecret = null;
                 setSwitchState(true);
                 binding.etCode.setText("");
+                binding.iv2faQr.setVisibility(android.view.View.GONE);
+                binding.btnCopySecret.setVisibility(android.view.View.GONE);
+                binding.tvSecretKey.setText(R.string.two_factor_auth_active_status);
                 Toast.makeText(this, R.string.two_factor_auth_enabled_success, Toast.LENGTH_SHORT).show();
                 updateVerifyButtonLabel();
                 break;
@@ -178,8 +227,10 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
                 isEnabled = false;
                 setSwitchState(false);
                 binding.etCode.setText("");
+                binding.btnCopySecret.setVisibility(android.view.View.VISIBLE);
                 Toast.makeText(this, R.string.two_factor_auth_disabled_success, Toast.LENGTH_SHORT).show();
                 updateVerifyButtonLabel();
+                startEnrollment();
                 break;
             case ERROR:
                 setVerifyLoading(false);

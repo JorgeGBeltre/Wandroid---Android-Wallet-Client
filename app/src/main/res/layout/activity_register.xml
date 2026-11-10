@@ -17,6 +17,7 @@
 
         <!-- Back button -->
         <ImageButton
+            android:id="@+id/btnBack"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginBottom="20dp"

@@ -12,9 +12,11 @@ import com.wallet.wandroid.network.RegisterRequest;
 import com.wallet.wandroid.network.GoogleLoginRequest;
 import com.wallet.wandroid.network.ActivateRequest;
 import com.wallet.wandroid.network.ChangePasswordRequest;
+import com.wallet.wandroid.network.DeleteAccountRequest;
 import com.wallet.wandroid.network.LogoutRequest;
 import com.wallet.wandroid.network.TwoFactorCodeRequest;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
+import com.wallet.wandroid.network.TwoFactorStatusResponse;
 import com.wallet.wandroid.network.VerifyLogin2faRequest;
 import com.wallet.wandroid.util.TokenManager;
 import javax.inject.Inject;
@@ -206,6 +208,35 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
 
     @Override
+    public LiveData<Resource<TwoFactorStatusResponse>> get2faStatus() {
+        MutableLiveData<Resource<TwoFactorStatusResponse>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.get2faStatus().enqueue(new Callback<ApiResponse<TwoFactorStatusResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<TwoFactorStatusResponse>> call, Response<ApiResponse<TwoFactorStatusResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<TwoFactorStatusResponse> body = response.body();
+                    if (body.success) {
+                        result.setValue(Resource.success(body.data));
+                    } else {
+                        result.setValue(Resource.error(body.message, null));
+                    }
+                } else {
+                    result.setValue(Resource.error(parseError(response), null));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<TwoFactorStatusResponse>> call, Throwable t) {
+                result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
     public LiveData<Resource<TwoFactorSetupResponse>> enable2fa() {
         MutableLiveData<Resource<TwoFactorSetupResponse>> result = new MutableLiveData<>();
         result.setValue(Resource.loading());
@@ -312,6 +343,34 @@ public class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
                 result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
             }
         });
+
+        return result;
+    }
+
+    @Override
+    public LiveData<Resource<Void>> deleteAccount(String password, String googleIdToken, String confirmation) {
+        MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        apiService.deleteAccount(new DeleteAccountRequest(password, googleIdToken, confirmation))
+                .enqueue(new Callback<ApiResponse<Void>>() {
+                    @Override
+                    public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                        if (response.isSuccessful() && response.body() != null && response.body().success) {
+                            result.setValue(Resource.success(null));
+                        } else if (response.isSuccessful()) {
+                            result.setValue(Resource.error(
+                                    response.body() != null ? response.body().message : "No se pudo eliminar la cuenta", null));
+                        } else {
+                            result.setValue(Resource.error(parseError(response), null));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                        result.setValue(Resource.error("Error de red: " + t.getMessage(), t));
+                    }
+                });
 
         return result;
     }

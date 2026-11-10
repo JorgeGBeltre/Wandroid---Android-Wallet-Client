@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.domain.model.User;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
+import com.wallet.wandroid.network.TwoFactorStatusResponse;
 
 public interface AuthRepository {
     LiveData<Resource<User>> login(String email, String password);
@@ -14,6 +15,10 @@ public interface AuthRepository {
     LiveData<Resource<User>> activate(String email, String code);
     LiveData<Resource<User>> register(String email, String password, String fullName);
     LiveData<Resource<Void>> logout();
+    LiveData<Resource<Void>> deleteAccount(String password, String googleIdToken, String confirmation);
+
+    /** Query whether TOTP 2FA is currently active for the authenticated user. */
+    LiveData<Resource<TwoFactorStatusResponse>> get2faStatus();
 
     /** Begin TOTP 2FA enrollment; returns the real secret + otpauth URI from the backend. */
     LiveData<Resource<TwoFactorSetupResponse>> enable2fa();

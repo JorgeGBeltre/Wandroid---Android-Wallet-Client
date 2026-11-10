@@ -72,6 +72,14 @@ public interface ApiService {
     @POST("api/v1/auth/reset-password")
     Call<ApiResponse<Void>> resetPassword(@Body ResetPasswordRequest request);
 
+    /** Permanently delete the authenticated user's account and revoke all active sessions. */
+    @POST("api/v1/auth/account/delete")
+    Call<ApiResponse<Void>> deleteAccount(@Body DeleteAccountRequest request);
+
+    /** Query whether TOTP 2FA is currently active on the authenticated user's account. */
+    @GET("api/v1/auth/2fa/status")
+    Call<ApiResponse<TwoFactorStatusResponse>> get2faStatus();
+
     /** Begin TOTP 2FA enrollment: returns the secret + otpauth URI to render as a QR. */
     @POST("api/v1/auth/2fa/enable")
     Call<ApiResponse<TwoFactorSetupResponse>> enable2fa();
@@ -174,6 +182,14 @@ public interface ApiService {
      */
     @GET("api/v1/kyc/token")
     Call<ApiResponse<KycTokenResponse>> getKycToken();
+
+    /** Get current KYC verification status for the authenticated user. */
+    @GET("api/v1/kyc/status")
+    Call<ApiResponse<KycStatusResponse>> getKycStatus();
+
+    /** Submit identity document details for KYC verification. */
+    @POST("api/v1/kyc/submit")
+    Call<ApiResponse<KycStatusResponse>> submitKyc(@Body KycSubmitRequest request);
 
     // ========== SWAPPED.COM ON-RAMP & OFF-RAMP ==========
 

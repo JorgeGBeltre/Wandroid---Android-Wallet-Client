@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 import com.wallet.wandroid.core.Resource;
 import com.wallet.wandroid.domain.repository.AuthRepository;
 import com.wallet.wandroid.network.TwoFactorSetupResponse;
+import com.wallet.wandroid.network.TwoFactorStatusResponse;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import javax.inject.Inject;
 
@@ -13,6 +14,7 @@ import javax.inject.Inject;
 public class TwoFactorViewModel extends ViewModel {
     private final AuthRepository authRepository;
 
+    private final MediatorLiveData<Resource<TwoFactorStatusResponse>> statusState = new MediatorLiveData<>();
     private final MediatorLiveData<Resource<TwoFactorSetupResponse>> setupState = new MediatorLiveData<>();
     private final MediatorLiveData<Resource<Void>> verifyState = new MediatorLiveData<>();
     private final MediatorLiveData<Resource<Void>> disableState = new MediatorLiveData<>();
@@ -20,6 +22,10 @@ public class TwoFactorViewModel extends ViewModel {
     @Inject
     public TwoFactorViewModel(AuthRepository authRepository) {
         this.authRepository = authRepository;
+    }
+
+    public LiveData<Resource<TwoFactorStatusResponse>> getStatusState() {
+        return statusState;
     }
 
     public LiveData<Resource<TwoFactorSetupResponse>> getSetupState() {
@@ -32,6 +38,18 @@ public class TwoFactorViewModel extends ViewModel {
 
     public LiveData<Resource<Void>> getDisableState() {
         return disableState;
+    }
+
+    /** Queries whether TOTP 2FA is already enabled on the account. */
+    public void loadStatus() {
+        statusState.setValue(Resource.loading());
+        LiveData<Resource<TwoFactorStatusResponse>> source = authRepository.get2faStatus();
+        statusState.addSource(source, resource -> {
+            statusState.setValue(resource);
+            if (resource.status != Resource.Status.LOADING) {
+                statusState.removeSource(source);
+            }
+        });
     }
 
     /** Starts TOTP enrollment: asks the backend for a fresh secret + otpauth URI. */
