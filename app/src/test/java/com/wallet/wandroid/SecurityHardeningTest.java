@@ -72,6 +72,37 @@ public class SecurityHardeningTest {
         assertEquals("654321", req.otpCode);
     }
 
+    @Test
+    public void addCardDialogFragment_hasPublicNoArgConstructor_andValidatesExpiryDate() {
+        com.wallet.wandroid.ui.cards.AddCardDialogFragment fragment =
+                new com.wallet.wandroid.ui.cards.AddCardDialogFragment();
+        assertNotNull(fragment);
+
+        assertTrue(com.wallet.wandroid.ui.cards.AddCardDialogFragment.isValidCardExpiry("12", "28", 2026, 11));
+        assertTrue(com.wallet.wandroid.ui.cards.AddCardDialogFragment.isValidCardExpiry("11", "2026", 2026, 11));
+        assertFalse(com.wallet.wandroid.ui.cards.AddCardDialogFragment.isValidCardExpiry("10", "26", 2026, 11));
+        assertFalse(com.wallet.wandroid.ui.cards.AddCardDialogFragment.isValidCardExpiry("12", "2020", 2026, 11));
+        assertFalse(com.wallet.wandroid.ui.cards.AddCardDialogFragment.isValidCardExpiry("13", "28", 2026, 11));
+        assertFalse(com.wallet.wandroid.ui.cards.AddCardDialogFragment.isValidCardExpiry("05", "2A", 2026, 11));
+    }
+
+    @Test
+    public void forgotPasswordActivity_enforcesFullBackendPasswordPolicy() {
+        assertTrue(com.wallet.wandroid.ui.auth.ForgotPasswordActivity.meetsPasswordPolicy("StrongPass1!"));
+        assertFalse(com.wallet.wandroid.ui.auth.ForgotPasswordActivity.meetsPasswordPolicy("weakpass"));
+        assertFalse(com.wallet.wandroid.ui.auth.ForgotPasswordActivity.meetsPasswordPolicy("NoSpecial123"));
+        assertFalse(com.wallet.wandroid.ui.auth.ForgotPasswordActivity.meetsPasswordPolicy("noupper1!"));
+    }
+
+    @Test
+    public void swappedActivity_allowsOnlyHttpsSwappedDomains() {
+        assertTrue(com.wallet.wandroid.ui.swapped.SwappedActivity.isTrustedSwappedUrl("https://widget.swapped.com/buy?currency=ETH"));
+        assertTrue(com.wallet.wandroid.ui.swapped.SwappedActivity.isTrustedSwappedUrl("https://swapped.com/order"));
+        assertFalse(com.wallet.wandroid.ui.swapped.SwappedActivity.isTrustedSwappedUrl("http://widget.swapped.com/buy"));
+        assertFalse(com.wallet.wandroid.ui.swapped.SwappedActivity.isTrustedSwappedUrl("https://evil-swapped.com/phish"));
+        assertFalse(com.wallet.wandroid.ui.swapped.SwappedActivity.isTrustedSwappedUrl("javascript:alert(1)"));
+    }
+
     private static Interceptor.Chain mockChain(Request request) throws Exception {
         Interceptor.Chain chain = mock(Interceptor.Chain.class);
         when(chain.request()).thenReturn(request);

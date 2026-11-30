@@ -20,16 +20,27 @@ import com.wallet.wandroid.databinding.BottomSheetNfcScanBinding;
 
 public class NfcScanBottomSheet extends BottomSheetDialogFragment implements NfcReadCallback {
 
+    public static final String REQUEST_KEY_NFC_CARD = "nfc_card_result";
+    public static final String EXTRA_PAN = "pan";
+    public static final String EXTRA_EXP_MONTH = "expMonth";
+    public static final String EXTRA_EXP_YEAR = "expYear";
+    public static final String EXTRA_HOLDER = "cardholderName";
+
     public interface OnCardNfcReadListener {
         void onCardNfcRead(EmvCard card);
     }
 
     private BottomSheetNfcScanBinding binding;
     private NfcCardReader nfcCardReader;
+    @Nullable
     private OnCardNfcReadListener listener;
     private ObjectAnimator pulseAnimator;
 
-    public static NfcScanBottomSheet newInstance(OnCardNfcReadListener listener) {
+    public NfcScanBottomSheet() {
+        this.listener = null;
+    }
+
+    public static NfcScanBottomSheet newInstance(@Nullable OnCardNfcReadListener listener) {
         NfcScanBottomSheet sheet = new NfcScanBottomSheet();
         sheet.listener = listener;
         return sheet;
@@ -146,6 +157,13 @@ public class NfcScanBottomSheet extends BottomSheetDialogFragment implements Nfc
 
         if (listener != null) {
             listener.onCardNfcRead(card);
+        } else if (isAdded() && card != null) {
+            Bundle result = new Bundle();
+            result.putString(EXTRA_PAN, card.getPan());
+            result.putString(EXTRA_EXP_MONTH, card.getExpirationMonth());
+            result.putString(EXTRA_EXP_YEAR, card.getExpirationYear());
+            result.putString(EXTRA_HOLDER, card.getCardholderName());
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY_NFC_CARD, result);
         }
 
         // Delay dismissal slightly to let the user see success confirmation

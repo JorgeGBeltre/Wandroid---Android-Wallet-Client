@@ -50,8 +50,28 @@ public class CardsFragment extends Fragment {
 
         stateView = new StateView(view.findViewById(R.id.stateContainer));
 
+        getChildFragmentManager().setFragmentResultListener(
+                AddCardDialogFragment.REQUEST_KEY_ADD_CARD,
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> viewModel.addCard(
+                        bundle.getString(AddCardDialogFragment.EXTRA_CARDHOLDER, ""),
+                        bundle.getString(AddCardDialogFragment.EXTRA_TOKEN, ""),
+                        bundle.getString(AddCardDialogFragment.EXTRA_LAST4, ""),
+                        bundle.getString(AddCardDialogFragment.EXTRA_EXP_MONTH, ""),
+                        bundle.getString(AddCardDialogFragment.EXTRA_EXP_YEAR, ""),
+                        bundle.getString(AddCardDialogFragment.EXTRA_CARD_TYPE, "CARD"),
+                        bundle.getString(AddCardDialogFragment.EXTRA_CARD_CATEGORY, "DEBIT"),
+                        bundle.getString(AddCardDialogFragment.EXTRA_CARD_SKIN, "purple")
+                ));
+
         setupObservers();
         viewModel.loadCards(false);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 
     private void setupObservers() {

@@ -243,8 +243,8 @@
     <string name="recovery_phrase_biometric_cancel">Cancel</string>
     <string name="recovery_phrase_biometric_unavailable_generic">We couldn\'t verify your identity on this device.</string>
     <string name="recovery_phrase_dialog_title">Verify your identity</string>
-    <string name="recovery_phrase_dialog_message">Enter your password and the code we emailed you to reveal your real phrase.</string>
-    <string name="recovery_phrase_hint_password">Your account password</string>
+    <string name="recovery_phrase_dialog_message">Enter your password (or type EXPORT if you signed up with phone only) and the 6-digit code sent via email or SMS.</string>
+    <string name="recovery_phrase_hint_password">Password or EXPORT (phone account)</string>
     <string name="recovery_phrase_hint_code">Verification code</string>
     <string name="recovery_phrase_send_code">Send code</string>
     <string name="recovery_phrase_code_sent">We sent a code to your email.</string>

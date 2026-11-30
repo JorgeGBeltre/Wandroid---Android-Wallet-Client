@@ -56,6 +56,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         apiService.forgotPassword(new ForgotPasswordRequest(email)).enqueue(new Callback<ApiResponse<Void>>() {
             @Override
             public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 if (response.isSuccessful()) {
                     codeSent = true;
@@ -74,10 +75,24 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 Toast.makeText(ForgotPasswordActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    public static boolean meetsPasswordPolicy(String pwd) {
+        if (pwd == null || pwd.length() < 8 || pwd.length() > 128) return false;
+        boolean hasUpper = false, hasLower = false, hasDigit = false, hasSpecial = false;
+        for (int i = 0; i < pwd.length(); i++) {
+            char c = pwd.charAt(i);
+            if (Character.isUpperCase(c)) hasUpper = true;
+            else if (Character.isLowerCase(c)) hasLower = true;
+            else if (Character.isDigit(c)) hasDigit = true;
+            else hasSpecial = true;
+        }
+        return hasUpper && hasLower && hasDigit && hasSpecial;
     }
 
     private void submitNewPassword() {
@@ -90,8 +105,10 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             Toast.makeText(this, "Ingresa el código de 6 dígitos", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (newPwd.length() < 8) {
-            Toast.makeText(this, "La nueva contraseña debe tener al menos 8 caracteres", Toast.LENGTH_SHORT).show();
+        if (!meetsPasswordPolicy(newPwd)) {
+            Toast.makeText(this,
+                    "La contraseña debe tener 8-128 caracteres e incluir mayúscula, minúscula, número y símbolo.",
+                    Toast.LENGTH_LONG).show();
             return;
         }
         if (!newPwd.equals(confirmPwd)) {
@@ -103,6 +120,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         apiService.resetPassword(new ResetPasswordRequest(email, code, newPwd)).enqueue(new Callback<ApiResponse<Void>>() {
             @Override
             public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 if (response.isSuccessful() && (response.body() == null || response.body().success)) {
                     Toast.makeText(ForgotPasswordActivity.this,
@@ -118,6 +136,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 Toast.makeText(ForgotPasswordActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -139,7 +158,14 @@ public class ForgotPasswordActivity extends AppCompatActivity {
     }
 
     private void setLoading(boolean loading) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnReset.setEnabled(!loading);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
     }
 }

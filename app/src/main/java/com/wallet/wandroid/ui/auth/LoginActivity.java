@@ -120,8 +120,8 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void performEmailLogin() {
-        String email = binding.etEmail.getText().toString().trim();
-        String password = binding.etPassword.getText().toString().trim();
+        String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString().trim() : "";
+        String password = binding.etPassword.getText() != null ? binding.etPassword.getText().toString() : "";
 
         if (email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Ingresa tu correo y contraseña", Toast.LENGTH_SHORT).show();
@@ -197,12 +197,19 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
             String factorOneSecret = pendingPasswordLogin
-                    ? binding.etPassword.getText().toString().trim()
+                    ? (binding.etPassword != null && binding.etPassword.getText() != null
+                            ? binding.etPassword.getText().toString() : "")
                     : (lastGoogleIdToken != null ? lastGoogleIdToken : "");
             dialog.dismiss();
             viewModel.verifyLogin2fa(emailFromBackend, factorOneSecret, code);
         }));
 
         dialog.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
     }
 }

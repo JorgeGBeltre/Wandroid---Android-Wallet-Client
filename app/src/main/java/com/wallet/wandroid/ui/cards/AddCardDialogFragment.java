@@ -30,22 +30,41 @@ import okhttp3.Response;
 
 public class AddCardDialogFragment extends DialogFragment {
 
+    public static final String REQUEST_KEY_ADD_CARD = "add_card_result";
+    public static final String EXTRA_CARDHOLDER = "cardholderName";
+    public static final String EXTRA_TOKEN = "cardToken";
+    public static final String EXTRA_LAST4 = "last4Digits";
+    public static final String EXTRA_EXP_MONTH = "expirationMonth";
+    public static final String EXTRA_EXP_YEAR = "expirationYear";
+    public static final String EXTRA_CARD_TYPE = "cardType";
+    public static final String EXTRA_CARD_CATEGORY = "cardCategory";
+    public static final String EXTRA_CARD_SKIN = "cardSkin";
+    private static final String STATE_SELECTED_SKIN = "state_selected_skin";
+
     public interface OnCardAddedListener {
         void onCardAdded(AddCardRequest request);
     }
 
-    private final OnCardAddedListener listener;
+    @Nullable
+    private OnCardAddedListener listener;
     private DialogAddCardBinding binding;
     private ActivityResultLauncher<Intent> scanLauncher;
     private final OkHttpClient stripeHttpClient = new OkHttpClient();
 
-    public AddCardDialogFragment(OnCardAddedListener listener) {
+    public AddCardDialogFragment() {
+        this.listener = null;
+    }
+
+    public AddCardDialogFragment(@Nullable OnCardAddedListener listener) {
         this.listener = listener;
     }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedSkin = savedInstanceState.getString(STATE_SELECTED_SKIN, "purple");
+        }
         scanLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -53,6 +72,12 @@ public class AddCardDialogFragment extends DialogFragment {
                         fillFromScan(result.getData());
                     }
                 });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_SELECTED_SKIN, selectedSkin);
     }
 
     @Nullable
@@ -66,10 +91,29 @@ public class AddCardDialogFragment extends DialogFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        selectSkin(selectedSkin);
         binding.btnSkinPurple.setOnClickListener(v -> selectSkin("purple"));
         binding.btnSkinDark.setOnClickListener(v -> selectSkin("dark"));
         binding.btnSkinMagenta.setOnClickListener(v -> selectSkin("magenta"));
         binding.btnSkinBlue.setOnClickListener(v -> selectSkin("blue"));
+
+        getChildFragmentManager().setFragmentResultListener(
+                NfcScanBottomSheet.REQUEST_KEY_NFC_CARD,
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> {
+                    if (binding == null) return;
+                    String pan = bundle.getString(NfcScanBottomSheet.EXTRA_PAN, "");
+                    String month = bundle.getString(NfcScanBottomSheet.EXTRA_EXP_MONTH, "");
+                    String year = bundle.getString(NfcScanBottomSheet.EXTRA_EXP_YEAR, "");
+                    String holder = bundle.getString(NfcScanBottomSheet.EXTRA_HOLDER, "");
+                    if (!pan.isEmpty()) binding.etCardNumber.setText(pan);
+                    if (!month.isEmpty()) binding.etExpiryMonth.setText(month);
+                    if (!year.isEmpty()) {
+                        binding.etExpiryYear.setText(year.length() == 4 ? year.substring(2) : year);
+                    }
+                    if (!holder.isEmpty()) binding.etCardholderName.setText(holder);
+                    Toast.makeText(requireContext(), "Tarjeta leída con éxito vía NFC", Toast.LENGTH_SHORT).show();
+                });
 
         binding.etCardNumber.setKeyListener(
                 android.text.method.DigitsKeyListener.getInstance("0123456789 "));
@@ -132,17 +176,13 @@ public class AddCardDialogFragment extends DialogFragment {
             return;
         }
 
-        int monthInt;
-        try {
-            monthInt = Integer.parseInt(expMonth);
-        } catch (NumberFormatException e) {
-            monthInt = 0;
-        }
-        if (monthInt < 1 || monthInt > 12) {
-            Toast.makeText(requireContext(), "Mes de expiración inválido (01-12)", Toast.LENGTH_SHORT).show();
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        if (!isValidCardExpiry(expMonth, expYear, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1)) {
+            Toast.makeText(requireContext(), "Fecha de expiración inválida o tarjeta vencida", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        int monthInt = Integer.parseInt(expMonth);
         String normalizedMonth = String.format(java.util.Locale.US, "%02d", monthInt);
         String normalizedYear = expYear.length() == 2 ? "20" + expYear : expYear;
         String last4 = rawCardNumber.substring(rawCardNumber.length() - 4);
@@ -267,8 +307,44 @@ public class AddCardDialogFragment extends DialogFragment {
         req.billingAddress = "";
         req.cardSkin = selectedSkin;
 
-        listener.onCardAdded(req);
-        dismiss();
+        if (listener != null) {
+            listener.onCardAdded(req);
+        } else if (isAdded()) {
+            Bundle result = new Bundle();
+            result.putString(EXTRA_CARDHOLDER, req.cardholderName);
+            result.putString(EXTRA_TOKEN, req.cardToken);
+            result.putString(EXTRA_LAST4, req.last4Digits);
+            result.putString(EXTRA_EXP_MONTH, req.expirationMonth);
+            result.putString(EXTRA_EXP_YEAR, req.expirationYear);
+            result.putString(EXTRA_CARD_TYPE, req.cardType);
+            result.putString(EXTRA_CARD_CATEGORY, req.cardCategory);
+            result.putString(EXTRA_CARD_SKIN, req.cardSkin);
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY_ADD_CARD, result);
+        }
+        dismissAllowingStateLoss();
+    }
+
+    public static boolean isValidCardExpiry(String monthStr, String yearStr, int currentYear, int currentMonth) {
+        if (monthStr == null || yearStr == null) return false;
+        String m = monthStr.trim();
+        String y = yearStr.trim();
+        if (y.length() == 2) {
+            y = "20" + y;
+        }
+        if (!m.matches("^\\d{1,2}$") || !y.matches("^\\d{4}$")) {
+            return false;
+        }
+        int month;
+        int year;
+        try {
+            month = Integer.parseInt(m);
+            year = Integer.parseInt(y);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        if (month < 1 || month > 12) return false;
+        if (year < currentYear || year > currentYear + 25) return false;
+        return !(year == currentYear && month < currentMonth);
     }
 
     private static boolean passesLuhn(String digits) {
@@ -348,5 +424,11 @@ public class AddCardDialogFragment extends DialogFragment {
         if (dialog != null && dialog.getWindow() != null) {
             dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

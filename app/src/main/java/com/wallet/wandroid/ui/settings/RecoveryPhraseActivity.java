@@ -243,9 +243,13 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
         verifyDialog.setOnShowListener(dialogInterface -> {
             verifyDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> viewModel.requestOtp());
             verifyDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String password = etPassword.getText() != null ? etPassword.getText().toString().trim() : "";
-                String secret = !password.isEmpty() ? password : (googleFactorToken != null ? googleFactorToken : "");
-                String code = etCode.getText() != null ? etCode.getText().toString() : "";
+                String rawPassword = etPassword.getText() != null ? etPassword.getText().toString() : "";
+                String trimmedInput = rawPassword.trim();
+                String normalizedPassword = ("EXPORTAR".equalsIgnoreCase(trimmedInput) || "EXPORT".equalsIgnoreCase(trimmedInput))
+                        ? trimmedInput
+                        : rawPassword;
+                String secret = !normalizedPassword.isEmpty() ? normalizedPassword : (googleFactorToken != null ? googleFactorToken : "");
+                String code = etCode.getText() != null ? etCode.getText().toString().trim() : "";
                 viewModel.exportMnemonic(secret, code);
             });
         });

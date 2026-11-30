@@ -48,6 +48,9 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        getWindow().setFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                android.view.WindowManager.LayoutParams.FLAG_SECURE);
         super.onCreate(savedInstanceState);
         binding = ActivityTwoFactorAuthBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -257,8 +260,25 @@ public class TwoFactorAuthActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        if (currentSecret != null) {
+            currentSecret = null;
+            if (binding != null) {
+                binding.iv2faQr.setImageDrawable(null);
+                binding.iv2faQr.setVisibility(android.view.View.GONE);
+                binding.btnCopySecret.setVisibility(android.view.View.GONE);
+                if (!isEnabled) {
+                    binding.tvSecretKey.setText("••••••••");
+                }
+            }
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
+        currentSecret = null;
         binding = null;
     }
 }

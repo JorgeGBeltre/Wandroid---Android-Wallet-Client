@@ -39,15 +39,21 @@ public class SwappedActivity extends AppCompatActivity {
     TokenManager tokenManager;
 
     public static class SwappedJsBridge {
-        private final SwappedActivity activity;
+        private final java.lang.ref.WeakReference<SwappedActivity> activityRef;
 
         public SwappedJsBridge(SwappedActivity activity) {
-            this.activity = activity;
+            this.activityRef = new java.lang.ref.WeakReference<>(activity);
         }
 
         @JavascriptInterface
         public void onOrderData(String orderDataJson) {
-            activity.runOnUiThread(() -> activity.handleSwappedOrderData(orderDataJson));
+            SwappedActivity act = activityRef.get();
+            if (act == null || act.isFinishing() || act.isDestroyed()) return;
+            act.runOnUiThread(() -> {
+                if (act.binding == null || act.isFinishing() || act.isDestroyed()) return;
+                if (!isTrustedSwappedUrl(act.binding.webView.getUrl())) return;
+                act.handleSwappedOrderData(orderDataJson);
+            });
         }
     }
 
@@ -62,10 +68,10 @@ public class SwappedActivity extends AppCompatActivity {
         loadActiveRamp();
     }
 
-    private static boolean isTrustedSwappedUrl(String rawUrl) {
+    public static boolean isTrustedSwappedUrl(String rawUrl) {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
         try {
-            Uri uri = Uri.parse(rawUrl.trim());
+            java.net.URI uri = new java.net.URI(rawUrl.trim());
             String scheme = uri.getScheme();
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
             return "https".equalsIgnoreCase(scheme)
@@ -115,8 +121,10 @@ public class SwappedActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String targetUrl = request != null && request.getUrl() != null
                         ? request.getUrl().toString() : "";
-                if (request != null && request.isForMainFrame() && !isTrustedSwappedUrl(targetUrl)) {
-                    showError("Redirección bloqueada hacia un dominio externo no autorizado.");
+                if (!isTrustedSwappedUrl(targetUrl)) {
+                    if (request != null && request.isForMainFrame()) {
+                        showError("Redirección bloqueada hacia un dominio externo no autorizado.");
+                    }
                     return true;
                 }
                 return false;

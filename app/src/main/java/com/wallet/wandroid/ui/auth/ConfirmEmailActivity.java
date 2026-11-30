@@ -42,6 +42,7 @@ public class ConfirmEmailActivity extends AppCompatActivity {
     private final StringBuilder otpBuilder = new StringBuilder();
     private CountDownTimer timer;
     private String email;
+    private String sessionToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +54,9 @@ public class ConfirmEmailActivity extends AppCompatActivity {
 
         email = getIntent().getStringExtra("email");
         if (email == null) email = "";
+        sessionToken = savedInstanceState != null
+                ? savedInstanceState.getString("sessionToken", getIntent().getStringExtra("sessionToken"))
+                : getIntent().getStringExtra("sessionToken");
         binding.tvSubtitle.setText(getString(R.string.confirm_email_sent_to, email));
 
         binding.btnBack.setOnClickListener(v -> finish());
@@ -133,37 +137,70 @@ public class ConfirmEmailActivity extends AppCompatActivity {
     }
 
     private void startTimer() {
+        if (timer != null) {
+            timer.cancel();
+        }
         timer = new CountDownTimer(60000, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
-                if (binding == null) return;
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 int seconds = (int) (millisUntilFinished / 1000);
-                binding.tvTimer.setText(String.format("00:%02d", seconds));
+                binding.tvTimer.setText(String.format(java.util.Locale.US, "00:%02d", seconds));
             }
 
             @Override
             public void onFinish() {
-                if (binding == null) return;
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 binding.tvTimer.setText(R.string.confirm_email_resend);
+                binding.tvTimer.setEnabled(true);
                 binding.tvTimer.setOnClickListener(v -> {
-                    String sessionToken = getIntent().getStringExtra("sessionToken");
+                    if (binding == null || isFinishing() || isDestroyed()) return;
+                    binding.tvTimer.setEnabled(false);
+                    binding.tvTimer.setText("Enviando…");
                     apiService.resendVerification(new SendVerificationOtpRequest(sessionToken, email, null, "EMAIL"))
                             .enqueue(new Callback<ApiResponse<SignupSessionResponse>>() {
                                 @Override
                                 public void onResponse(Call<ApiResponse<SignupSessionResponse>> call, Response<ApiResponse<SignupSessionResponse>> response) {
-                                    Toast.makeText(ConfirmEmailActivity.this, "Código reenviado a tu correo.", Toast.LENGTH_SHORT).show();
+                                    if (binding == null || isFinishing() || isDestroyed()) return;
+                                    binding.tvTimer.setEnabled(true);
+                                    if (response.isSuccessful() && (response.body() == null || response.body().success)) {
+                                        if (response.body() != null
+                                                && response.body().data != null
+                                                && response.body().data.sessionToken != null
+                                                && !response.body().data.sessionToken.isEmpty()) {
+                                            sessionToken = response.body().data.sessionToken;
+                                        }
+                                        binding.tvTimer.setOnClickListener(null);
+                                        Toast.makeText(ConfirmEmailActivity.this, "Código reenviado a tu correo.", Toast.LENGTH_SHORT).show();
+                                        startTimer();
+                                    } else {
+                                        binding.tvTimer.setText(R.string.confirm_email_resend);
+                                        String errMsg = (response.body() != null && response.body().message != null)
+                                                ? response.body().message
+                                                : "No se pudo reenviar el código (" + response.code() + ").";
+                                        Toast.makeText(ConfirmEmailActivity.this, errMsg, Toast.LENGTH_LONG).show();
+                                    }
                                 }
 
                                 @Override
                                 public void onFailure(Call<ApiResponse<SignupSessionResponse>> call, Throwable t) {
+                                    if (binding == null || isFinishing() || isDestroyed()) return;
+                                    binding.tvTimer.setEnabled(true);
+                                    binding.tvTimer.setText(R.string.confirm_email_resend);
                                     Toast.makeText(ConfirmEmailActivity.this, "Error al reenviar código: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                                 }
                             });
-                    startTimer();
-                    binding.tvTimer.setOnClickListener(null);
                 });
             }
         }.start();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (sessionToken != null) {
+            outState.putString("sessionToken", sessionToken);
+        }
     }
 
     @Override
