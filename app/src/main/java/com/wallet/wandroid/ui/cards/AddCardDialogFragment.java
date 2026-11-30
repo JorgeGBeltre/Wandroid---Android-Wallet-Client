@@ -167,7 +167,7 @@ public class AddCardDialogFragment extends DialogFragment {
 
         // Debug-only fallback when Stripe publishable key is unset locally
         String devToken = "tok_dev_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        dispatchAddCard(cardholderName, devToken, last4, normalizedMonth, expYear.length() == 4 ? expYear.substring(2) : expYear, detectedBrand);
+        dispatchAddCard(cardholderName, devToken, last4, normalizedMonth, normalizedYear, detectedBrand);
     }
 
     private void tokenizeViaStripe(
@@ -246,8 +246,7 @@ public class AddCardDialogFragment extends DialogFragment {
                                 last4 = cardObj.get("last4").getAsString();
                             }
                         }
-                        String yr2 = expYear4.length() == 4 ? expYear4.substring(2) : expYear4;
-                        dispatchAddCard(cardholderName, pmId, last4, expMonth, yr2, brand);
+                        dispatchAddCard(cardholderName, pmId, last4, expMonth, expYear4, brand);
                     } catch (Exception ex) {
                         Toast.makeText(requireContext(), "Respuesta inválida del procesador de pagos", Toast.LENGTH_LONG).show();
                     }
@@ -256,13 +255,13 @@ public class AddCardDialogFragment extends DialogFragment {
         });
     }
 
-    private void dispatchAddCard(String cardholderName, String cardToken, String last4, String expMonth, String expYear2, String brand) {
+    private void dispatchAddCard(String cardholderName, String cardToken, String last4, String expMonth, String expYear4, String brand) {
         AddCardRequest req = new AddCardRequest();
         req.cardholderName = cardholderName;
         req.cardToken = cardToken;
         req.last4Digits = last4;
         req.expirationMonth = expMonth;
-        req.expirationYear = expYear2;
+        req.expirationYear = expYear4;
         req.cardType = brand;
         req.cardCategory = "DEBIT";
         req.billingAddress = "";

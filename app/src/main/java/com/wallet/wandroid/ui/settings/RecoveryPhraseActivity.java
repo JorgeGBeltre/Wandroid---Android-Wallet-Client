@@ -50,7 +50,8 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Prevent screenshots, screen recording, and task-switcher snapshots of the seed phrase
+        // Prevent screenshots, screen recording, and task-switcher snapshots of the
+        // seed phrase
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         super.onCreate(savedInstanceState);
         binding = ActivityRecoveryPhraseBinding.inflate(getLayoutInflater());
@@ -77,14 +78,17 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
                                 etPassword.setHint("Cuenta Google verificada ✓");
                                 etPassword.setEnabled(false);
                             }
-                            Toast.makeText(this, "Identidad de Google verificada. Ingresa el código enviado a tu correo.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this,
+                                    "Identidad de Google verificada. Ingresa el código enviado a tu correo.",
+                                    Toast.LENGTH_SHORT).show();
                         } catch (ApiException e) {
-                            Toast.makeText(this, "No se pudo verificar con Google (" + e.getStatusCode() + ")", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "No se pudo verificar con Google (" + e.getStatusCode() + ")",
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
 
-        wordViews = new TextView[]{
+        wordViews = new TextView[] {
                 binding.word1, binding.word2, binding.word3, binding.word4,
                 binding.word5, binding.word6, binding.word7, binding.word8,
                 binding.word9, binding.word10, binding.word11, binding.word12
@@ -122,7 +126,8 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
 
     private void observeViewModel() {
         viewModel.getOtpState().observe(this, resource -> {
-            if (resource == null) return;
+            if (resource == null)
+                return;
             switch (resource.status) {
                 case SUCCESS:
                     if (tvCodeStatus != null) {
@@ -139,7 +144,8 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
         });
 
         viewModel.getExportState().observe(this, resource -> {
-            if (resource == null) return;
+            if (resource == null)
+                return;
             switch (resource.status) {
                 case SUCCESS:
                     onExportSuccess(resource.data);
@@ -155,7 +161,10 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
 
     private void startRevealFlow() {
         if (!BiometricAuthManager.canAuthenticate(this)) {
-            Toast.makeText(this, BiometricAuthManager.unavailableReason(this), Toast.LENGTH_LONG).show();
+            // Device has no biometric sensor or enrolled biometric: proceed directly to the
+            // mandatory two-factor server check (Account Password / Google + single-use
+            // Email OTP).
+            showVerifyDialog();
             return;
         }
 
@@ -173,7 +182,8 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
                     @Override
                     public void onError(String message) {
                         Toast.makeText(RecoveryPhraseActivity.this,
-                                message != null ? message : getString(R.string.recovery_phrase_biometric_unavailable_generic),
+                                message != null ? message
+                                        : getString(R.string.recovery_phrase_biometric_unavailable_generic),
                                 Toast.LENGTH_LONG).show();
                     }
 
@@ -271,7 +281,29 @@ public class RecoveryPhraseActivity extends AppCompatActivity {
     }
 
     private String errorOrGeneric(String message) {
-        return message != null && !message.trim().isEmpty() ? message : getString(R.string.recovery_phrase_generic_error);
+        return message != null && !message.trim().isEmpty() ? message
+                : getString(R.string.recovery_phrase_generic_error);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Scrub any revealed mnemonic from memory & UI as soon as the screen leaves the
+        // foreground.
+        if (revealedPhrase != null) {
+            revealedPhrase = null;
+            if (wordViews != null) {
+                for (TextView wordView : wordViews) {
+                    if (wordView != null) {
+                        wordView.setText("••••");
+                    }
+                }
+            }
+            if (binding != null) {
+                binding.btnCopyPhrase.setVisibility(View.GONE);
+                binding.btnReveal.setVisibility(View.VISIBLE);
+            }
+        }
     }
 
     @Override

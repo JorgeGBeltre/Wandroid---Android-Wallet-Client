@@ -43,6 +43,13 @@ public class PayPalActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!tokenManager.isLoggedIn()) {
+            Intent loginIntent = new Intent(this, com.wallet.wandroid.ui.auth.LoginActivity.class);
+            loginIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(loginIntent);
+            finish();
+            return;
+        }
         binding = ActivityPaypalBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -104,19 +111,27 @@ public class PayPalActivity extends AppCompatActivity {
     }
 
     private void handleDeepLinkIntent(Intent intent) {
-        if (intent == null || intent.getData() == null) {
+        if (intent == null || intent.getData() == null || !tokenManager.isLoggedIn()) {
             return;
         }
         Uri data = intent.getData();
-        String uriStr = data.toString();
-        if (uriStr.startsWith(RETURN_URL)) {
+        if (!"wandroid".equalsIgnoreCase(data.getScheme()) || !"paypal".equalsIgnoreCase(data.getHost())) {
+            return;
+        }
+        String path = data.getPath() != null ? data.getPath() : "";
+        if ("/success".equals(path)) {
             String tokenParam = data.getQueryParameter("token");
-            String orderToCapture = (tokenParam != null && !tokenParam.isEmpty()) ? tokenParam : pendingOrderId;
-            if (orderToCapture != null && !orderToCapture.isEmpty()) {
-                pendingOrderId = null;
-                capturePayPalOrder(orderToCapture);
+            if (pendingOrderId == null || pendingOrderId.isEmpty()) {
+                return;
             }
-        } else if (uriStr.startsWith(CANCEL_URL)) {
+            if (tokenParam != null && !tokenParam.isEmpty() && !pendingOrderId.equals(tokenParam)) {
+                Toast.makeText(this, "La orden de PayPal no coincide con la solicitud activa.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String orderToCapture = pendingOrderId;
+            pendingOrderId = null;
+            capturePayPalOrder(orderToCapture);
+        } else if ("/cancel".equals(path)) {
             pendingOrderId = null;
             Toast.makeText(this, "Pago con PayPal cancelado", Toast.LENGTH_SHORT).show();
         }
@@ -148,9 +163,11 @@ public class PayPalActivity extends AppCompatActivity {
         req.returnUrl = RETURN_URL;
         req.cancelUrl = CANCEL_URL;
 
-        api.createPayPalOrder(req).enqueue(new Callback<ApiResponse<PayPalOrderResponse>>() {
+        String idemKey = java.util.UUID.randomUUID().toString();
+        api.createPayPalOrder(idemKey, req).enqueue(new Callback<ApiResponse<PayPalOrderResponse>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<PayPalOrderResponse>> call, @NonNull Response<ApiResponse<PayPalOrderResponse>> response) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 binding.progressBar.setVisibility(View.GONE);
                 binding.btnPayWithPaypal.setEnabled(true);
                 if (response.isSuccessful() && response.body() != null && response.body().success && response.body().data != null) {
@@ -163,6 +180,7 @@ public class PayPalActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<PayPalOrderResponse>> call, @NonNull Throwable t) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 binding.progressBar.setVisibility(View.GONE);
                 binding.btnPayWithPaypal.setEnabled(true);
                 Toast.makeText(PayPalActivity.this, "Error de red: " + t.getMessage(), Toast.LENGTH_SHORT).show();
@@ -194,11 +212,14 @@ public class PayPalActivity extends AppCompatActivity {
     }
 
     private void capturePayPalOrder(String orderId) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(View.VISIBLE);
-        api.capturePayPalOrder(new PayPalCaptureRequest(orderId))
+        String captureIdemKey = "paypal-capture-" + orderId;
+        api.capturePayPalOrder(captureIdemKey, new PayPalCaptureRequest(orderId))
                 .enqueue(new Callback<ApiResponse<PayPalCaptureResponse>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<PayPalCaptureResponse>> call, @NonNull Response<ApiResponse<PayPalCaptureResponse>> response) {
+                        if (binding == null || isFinishing() || isDestroyed()) return;
                         binding.progressBar.setVisibility(View.GONE);
                         if (response.isSuccessful() && response.body() != null && response.body().success) {
                             PayPalCaptureResponse capture = response.body().data;
@@ -217,9 +238,16 @@ public class PayPalActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<PayPalCaptureResponse>> call, @NonNull Throwable t) {
+                        if (binding == null || isFinishing() || isDestroyed()) return;
                         binding.progressBar.setVisibility(View.GONE);
                         Toast.makeText(PayPalActivity.this, "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
     }
 }

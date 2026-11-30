@@ -6,15 +6,20 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import android.widget.GridLayout;
 import com.wallet.wandroid.R;
+import com.wallet.wandroid.data.local.WalletDatabase;
 import com.wallet.wandroid.databinding.ActivityPasscodeBinding;
+import com.wallet.wandroid.ui.auth.LoginActivity;
 import com.wallet.wandroid.ui.main.MainActivity;
 import com.wallet.wandroid.util.AppLock;
+import com.wallet.wandroid.util.AppLockManager;
 import com.wallet.wandroid.util.BiometricAuthManager;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.concurrent.Executor;
 import javax.inject.Inject;
 
 /**
@@ -27,12 +32,25 @@ public class PasscodeActivity extends AppCompatActivity {
     private ActivityPasscodeBinding binding;
     private final StringBuilder pinBuilder = new StringBuilder();
 
+    private static final int MAX_VERIFY_ATTEMPTS = 5;
+    private static final int STEP_VERIFY_CURRENT = 0;
+    private static final int STEP_ENTER_NEW = 1;
+    private static final int STEP_CONFIRM_NEW = 2;
+
     @Inject
     TokenManager tokenManager;
+
+    @Inject
+    WalletDatabase walletDatabase;
+
+    @Inject
+    Executor executor;
 
     private boolean verifyMode;
     private boolean launchMain;
     private boolean promptShowing = false;
+    private int setupStep = STEP_ENTER_NEW;
+    private String candidateNewPin = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,9 +68,26 @@ public class PasscodeActivity extends AppCompatActivity {
                 binding.biometricTrigger.setOnClickListener(v -> promptBiometric());
             }
         } else {
-            binding.tvPinLabel.setText("Crea tu passcode");
+            if (tokenManager.hasPasscode()) {
+                setupStep = STEP_VERIFY_CURRENT;
+                binding.tvPinLabel.setText("Ingresa tu passcode actual");
+            } else {
+                setupStep = STEP_ENTER_NEW;
+                binding.tvPinLabel.setText("Crea tu passcode");
+            }
             binding.btnBack.setOnClickListener(v -> finish());
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (verifyMode) {
+                    finishAffinity(); // back must not bypass the lock
+                } else {
+                    finish();
+                }
+            }
+        });
 
         setupKeyboard();
     }
@@ -130,18 +165,67 @@ public class PasscodeActivity extends AppCompatActivity {
             if (tokenManager.verifyPasscode(pin)) {
                 unlock();
             } else {
-                Toast.makeText(this, "Código incorrecto", Toast.LENGTH_SHORT).show();
+                int failures = tokenManager.recordPasscodeFailure();
+                if (failures >= MAX_VERIFY_ATTEMPTS) {
+                    Toast.makeText(this, "Demasiados intentos fallidos. Inicia sesión nuevamente.", Toast.LENGTH_LONG).show();
+                    tokenManager.clearSession();
+                    executor.execute(walletDatabase::clearAllTables);
+                    Intent intent = new Intent(this, LoginActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                    return;
+                }
+                Toast.makeText(this, "Código incorrecto (" + failures + "/" + MAX_VERIFY_ATTEMPTS + ")", Toast.LENGTH_SHORT).show();
                 pinBuilder.setLength(0);
                 updateDots();
             }
+            return;
+        }
+
+        if (setupStep == STEP_VERIFY_CURRENT) {
+            if (tokenManager.verifyPasscode(pin)) {
+                setupStep = STEP_ENTER_NEW;
+                pinBuilder.setLength(0);
+                updateDots();
+                binding.tvPinLabel.setText("Crea tu nuevo passcode");
+            } else {
+                int failures = tokenManager.recordPasscodeFailure();
+                if (failures >= MAX_VERIFY_ATTEMPTS) {
+                    Toast.makeText(this, "Demasiados intentos fallidos.", Toast.LENGTH_LONG).show();
+                    finish();
+                    return;
+                }
+                Toast.makeText(this, "Passcode actual incorrecto", Toast.LENGTH_SHORT).show();
+                pinBuilder.setLength(0);
+                updateDots();
+            }
+        } else if (setupStep == STEP_ENTER_NEW) {
+            candidateNewPin = pin;
+            setupStep = STEP_CONFIRM_NEW;
+            pinBuilder.setLength(0);
+            updateDots();
+            binding.tvPinLabel.setText("Confirma tu passcode");
         } else {
-            tokenManager.setPasscode(pin);
-            Toast.makeText(this, "Passcode configurado", Toast.LENGTH_SHORT).show();
-            finish();
+            if (pin.equals(candidateNewPin)) {
+                tokenManager.setPasscode(pin);
+                AppLockManager.notifyUnlocked();
+                Toast.makeText(this, "Passcode configurado", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                candidateNewPin = null;
+                setupStep = STEP_ENTER_NEW;
+                pinBuilder.setLength(0);
+                updateDots();
+                binding.tvPinLabel.setText("Crea tu passcode");
+                Toast.makeText(this, "Los códigos no coinciden. Inténtalo de nuevo.", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
     private void unlock() {
+        tokenManager.resetPasscodeFailures();
+        AppLockManager.notifyUnlocked();
         if (launchMain) {
             startActivity(new Intent(this, MainActivity.class));
         }
@@ -158,15 +242,6 @@ public class PasscodeActivity extends AppCompatActivity {
             } else {
                 img.setImageResource(R.drawable.ic_onboarding_inactive_indicator);
             }
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (verifyMode) {
-            finishAffinity(); // back must not bypass the lock
-        } else {
-            super.onBackPressed();
         }
     }
 

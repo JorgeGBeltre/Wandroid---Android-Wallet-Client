@@ -42,6 +42,7 @@ public class SendViewModel extends ViewModel {
     private String resolvedAddress;
     private String recipientName;
     private BigDecimal pendingAmount;
+    private String pendingIdempotencyKey;
 
     @Inject
     public SendViewModel(
@@ -182,6 +183,7 @@ public class SendViewModel extends ViewModel {
 
         validationError.setValue(null);
         this.pendingAmount = amt;
+        this.pendingIdempotencyKey = java.util.UUID.randomUUID().toString();
 
         String r = recipient.trim();
 
@@ -241,7 +243,11 @@ public class SendViewModel extends ViewModel {
         SendCryptoRequest request =
                 new SendCryptoRequest(network, resolvedAddress, pendingAmount, otp.trim(), tokenSymbol);
 
-        observeOnce(retRemoteDataSource.sendCrypto(request), res -> {
+        String idemKey = pendingIdempotencyKey != null
+                ? pendingIdempotencyKey
+                : java.util.UUID.randomUUID().toString();
+
+        observeOnce(retRemoteDataSource.sendCrypto(idemKey, request), res -> {
             if (res.status == Resource.Status.SUCCESS) {
                 SendCryptoResponse data = res.data;
                 if (data != null && !data.success) {

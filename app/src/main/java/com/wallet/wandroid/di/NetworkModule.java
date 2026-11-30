@@ -28,6 +28,9 @@ public class NetworkModule {
     @Singleton
     public HttpLoggingInterceptor provideLoggingInterceptor() {
         HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+        logging.redactHeader("Authorization");
+        logging.redactHeader("Cookie");
+        logging.redactHeader("Set-Cookie");
         if (BuildConfig.DEBUG) {
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);
         } else {

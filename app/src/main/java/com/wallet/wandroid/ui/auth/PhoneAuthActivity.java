@@ -274,6 +274,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
         apiService.completeSignup(request).enqueue(new Callback<ApiResponse<AuthResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 if (response.isSuccessful() && response.body() != null && response.body().success && response.body().data != null) {
                     AuthResponse auth = response.body().data;
@@ -282,8 +283,10 @@ public class PhoneAuthActivity extends AppCompatActivity {
                             auth.refreshToken,
                             auth.userId,
                             auth.email,
-                            auth.fullName
+                            auth.fullName,
+                            auth.kycStatus
                     );
+                    com.wallet.wandroid.util.AppLockManager.notifyUnlocked();
                     Toast.makeText(PhoneAuthActivity.this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(PhoneAuthActivity.this, MainActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -298,6 +301,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 Toast.makeText(PhoneAuthActivity.this, "Fallo al completar inicio de sesión: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -319,6 +323,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
     }
 
     private void showOtpFields() {
+        if (binding == null) return;
         binding.tilPhone.setVisibility(View.GONE);
         binding.btnSendSms.setVisibility(View.GONE);
         binding.tilOtp.setVisibility(View.VISIBLE);
@@ -326,8 +331,15 @@ public class PhoneAuthActivity extends AppCompatActivity {
     }
 
     private void setLoading(boolean loading) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnSendSms.setEnabled(!loading);
         binding.btnVerifyOtp.setEnabled(!loading);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
     }
 }

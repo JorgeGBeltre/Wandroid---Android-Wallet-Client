@@ -162,6 +162,7 @@ public class SettingsFragment extends Fragment {
                 if (resource == null || resource.status == Resource.Status.LOADING) {
                     return;
                 }
+                clearWebViewState();
                 if (!isAdded()) {
                     return;
                 }
@@ -262,44 +263,82 @@ public class SettingsFragment extends Fragment {
                 .setTitle(R.string.delete_account_title)
                 .setMessage(R.string.delete_account_message)
                 .setView(container)
+                .setNeutralButton("Enviar código OTP", null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.delete_account_confirm, null)
                 .create();
 
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
-            String value = etInput.getText() != null ? etInput.getText().toString().trim() : "";
-            if (value.isEmpty()) {
-                tilInput.setError(getString(R.string.delete_account_required));
-                return;
-            }
-            tilInput.setError(null);
-            btn.setEnabled(false);
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(neutralBtn -> {
+                neutralBtn.setEnabled(false);
+                apiService.requestDeleteAccountOtp().enqueue(new Callback<ApiResponse<Void>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Void>> call, @NonNull Response<ApiResponse<Void>> response) {
+                        if (!isAdded()) return;
+                        neutralBtn.setEnabled(true);
+                        if (response.isSuccessful()) {
+                            tilInput.setError(null);
+                            Toast.makeText(requireContext(), "Código enviado a tu correo o teléfono verificado.", Toast.LENGTH_LONG).show();
+                        } else {
+                            tilInput.setError("No se pudo enviar el código de verificación.");
+                        }
+                    }
 
-            String confirmation = ("ELIMINAR".equalsIgnoreCase(value) || "DELETE".equalsIgnoreCase(value))
-                    ? value : null;
-
-            authRepository.deleteAccount(value, null, confirmation).observe(getViewLifecycleOwner(), resource -> {
-                if (resource == null || resource.status == Resource.Status.LOADING) {
-                    return;
-                }
-                if (!isAdded()) {
-                    return;
-                }
-                if (resource.status == Resource.Status.SUCCESS) {
-                    dialog.dismiss();
-                    Toast.makeText(requireContext(), R.string.delete_account_success, Toast.LENGTH_LONG).show();
-                    Intent intent = new Intent(requireContext(), LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                } else {
-                    btn.setEnabled(true);
-                    String err = resource.message != null ? resource.message : getString(R.string.state_error_message);
-                    tilInput.setError(err);
-                }
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Void>> call, @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        neutralBtn.setEnabled(true);
+                        tilInput.setError("Error de red al solicitar el código.");
+                    }
+                });
             });
-        }));
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
+                String value = etInput.getText() != null ? etInput.getText().toString().trim() : "";
+                if (value.isEmpty()) {
+                    tilInput.setError(getString(R.string.delete_account_required));
+                    return;
+                }
+                tilInput.setError(null);
+                btn.setEnabled(false);
+
+                String confirmation = ("ELIMINAR".equalsIgnoreCase(value) || "DELETE".equalsIgnoreCase(value))
+                        ? value : null;
+
+                authRepository.deleteAccount(value, null, confirmation).observe(getViewLifecycleOwner(), resource -> {
+                    if (resource == null || resource.status == Resource.Status.LOADING) {
+                        return;
+                    }
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (resource.status == Resource.Status.SUCCESS) {
+                        clearWebViewState();
+                        dialog.dismiss();
+                        Toast.makeText(requireContext(), R.string.delete_account_success, Toast.LENGTH_LONG).show();
+                        Intent intent = new Intent(requireContext(), LoginActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                    } else {
+                        btn.setEnabled(true);
+                        String err = resource.message != null ? resource.message : getString(R.string.state_error_message);
+                        tilInput.setError(err);
+                    }
+                });
+            });
+        });
 
         dialog.show();
+    }
+
+    private void clearWebViewState() {
+        try {
+            android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+            cm.removeAllCookies(null);
+            cm.flush();
+            android.webkit.WebStorage.getInstance().deleteAllData();
+        } catch (Exception ignored) {
+        }
     }
 
     /** Returns the active app language tag ("es" default, "en"). */

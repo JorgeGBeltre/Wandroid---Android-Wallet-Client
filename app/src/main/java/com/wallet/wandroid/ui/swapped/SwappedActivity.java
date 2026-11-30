@@ -182,6 +182,7 @@ public class SwappedActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> call,
                                        @NonNull Response<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> response) {
+                    if (binding == null || isFinishing() || isDestroyed()) return;
                     if (response.isSuccessful() && response.body() != null && response.body().data != null) {
                         String signedUrl = response.body().data.url;
                         if (isTrustedSwappedUrl(signedUrl)) {
@@ -196,6 +197,7 @@ public class SwappedActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> call, @NonNull Throwable t) {
+                    if (binding == null || isFinishing() || isDestroyed()) return;
                     showError("Error de conexión: " + t.getMessage());
                 }
             });
@@ -207,6 +209,7 @@ public class SwappedActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> call,
                                        @NonNull Response<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> response) {
+                    if (binding == null || isFinishing() || isDestroyed()) return;
                     if (response.isSuccessful() && response.body() != null && response.body().data != null) {
                         String signedUrl = response.body().data.url;
                         if (isTrustedSwappedUrl(signedUrl)) {
@@ -221,6 +224,7 @@ public class SwappedActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<SwappedModels.SwappedWidgetUrlResponse>> call, @NonNull Throwable t) {
+                    if (binding == null || isFinishing() || isDestroyed()) return;
                     showError("Error de conexión: " + t.getMessage());
                 }
             });

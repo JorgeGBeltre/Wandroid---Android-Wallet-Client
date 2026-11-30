@@ -22,4 +22,9 @@ public interface RetRemoteDataSource {
 
     /** Broadcast the transfer. */
     LiveData<Resource<SendCryptoResponse>> sendCrypto(SendCryptoRequest request);
+
+    /** Broadcast the transfer with an explicit idempotency key. */
+    default LiveData<Resource<SendCryptoResponse>> sendCrypto(String idempotencyKey, SendCryptoRequest request) {
+        return sendCrypto(request);
+    }
 }

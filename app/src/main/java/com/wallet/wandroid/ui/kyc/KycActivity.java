@@ -150,7 +150,7 @@ public class KycActivity extends AppCompatActivity {
         binding.progressBar.setVisibility(View.GONE);
         binding.btnStartKyc.setEnabled(true);
 
-        String sdkUrl = "https://sdk.sumsub.com/websdk/p/" + tokenData.sdkToken;
+        String sdkUrl = "https://sdk.sumsub.com/websdk/p/" + android.net.Uri.encode(tokenData.sdkToken);
         android.net.Uri uri = android.net.Uri.parse(sdkUrl);
         androidx.browser.customtabs.CustomTabsIntent intent = new androidx.browser.customtabs.CustomTabsIntent.Builder()
                 .setShowTitle(true)

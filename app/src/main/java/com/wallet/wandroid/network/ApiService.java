@@ -72,6 +72,10 @@ public interface ApiService {
     @POST("api/v1/auth/reset-password")
     Call<ApiResponse<Void>> resetPassword(@Body ResetPasswordRequest request);
 
+    /** Request a single-use OTP to authorize permanent account deletion (for Google/Phone accounts). */
+    @POST("api/v1/auth/account/request-delete-otp")
+    Call<ApiResponse<Void>> requestDeleteAccountOtp();
+
     /** Permanently delete the authenticated user's account and revoke all active sessions. */
     @POST("api/v1/auth/account/delete")
     Call<ApiResponse<Void>> deleteAccount(@Body DeleteAccountRequest request);
@@ -141,6 +145,11 @@ public interface ApiService {
     @POST("api/v1/wallet/send")
     Call<ApiResponse<SendCryptoResponse>> sendCrypto(@Body SendCryptoRequest request);
 
+    @POST("api/v1/wallet/send")
+    Call<ApiResponse<SendCryptoResponse>> sendCrypto(
+            @Header("Idempotency-Key") String idempotencyKey,
+            @Body SendCryptoRequest request);
+
     // ========== CARDS ==========
 
     /** Add a debit or credit card to the user's account */
@@ -169,9 +178,19 @@ public interface ApiService {
     @POST("api/v1/paypal/create-order")
     Call<ApiResponse<PayPalOrderResponse>> createPayPalOrder(@Body PayPalCreateOrderRequest request);
 
+    @POST("api/v1/paypal/create-order")
+    Call<ApiResponse<PayPalOrderResponse>> createPayPalOrder(
+            @Header("Idempotency-Key") String idempotencyKey,
+            @Body PayPalCreateOrderRequest request);
+
     /** Capture a PayPal order after the user has approved it */
     @POST("api/v1/paypal/capture-order")
     Call<ApiResponse<PayPalCaptureResponse>> capturePayPalOrder(@Body PayPalCaptureRequest request);
+
+    @POST("api/v1/paypal/capture-order")
+    Call<ApiResponse<PayPalCaptureResponse>> capturePayPalOrder(
+            @Header("Idempotency-Key") String idempotencyKey,
+            @Body PayPalCaptureRequest request);
 
     // ========== KYC ==========
 

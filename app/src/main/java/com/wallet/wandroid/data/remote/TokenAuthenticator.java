@@ -42,6 +42,9 @@ public class TokenAuthenticator implements Authenticator {
         if (responseCount(response) >= 3) {
             return null;
         }
+        if (AuthInterceptor.isPublicAuthPath(response.request().url().encodedPath())) {
+            return null;
+        }
 
         String expiredToken = tokenManager.getToken();
         String refreshToken = tokenManager.getRefreshToken();
@@ -105,7 +108,8 @@ public class TokenAuthenticator implements Authenticator {
                             newAuth.refreshToken,
                             newAuth.userId != null ? newAuth.userId : tokenManager.getUserId(),
                             newAuth.email != null ? newAuth.email : tokenManager.getUserEmail(),
-                            newAuth.fullName != null ? newAuth.fullName : tokenManager.getUserName()
+                            newAuth.fullName != null ? newAuth.fullName : tokenManager.getUserName(),
+                            newAuth.kycStatus != null ? newAuth.kycStatus : tokenManager.getKycStatus()
                     );
                     return newAuth.accessToken;
                 }

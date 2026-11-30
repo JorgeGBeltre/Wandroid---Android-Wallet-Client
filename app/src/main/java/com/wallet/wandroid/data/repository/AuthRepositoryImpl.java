@@ -33,6 +33,17 @@ public class AuthRepositoryImpl implements AuthRepository {
         this.executor = executor;
     }
 
+    private void persistAuthenticatedSession(String accessToken, String refreshToken, User user, String kycStatus) {
+        String previousUserId = tokenManager.getUserId();
+        if (previousUserId != null && user.getId() != null && !previousUserId.equals(user.getId())) {
+            tokenManager.clearPasscode();
+            tokenManager.setBiometricEnabled(false);
+            executor.execute(walletDatabase::clearAllTables);
+        }
+        tokenManager.saveSession(accessToken, refreshToken, user.getId(), user.getEmail(), user.getFullName(), kycStatus);
+        com.wallet.wandroid.util.AppLockManager.notifyUnlocked();
+    }
+
     @Override
     public LiveData<Resource<User>> login(String email, String password) {
         // Demo-mode login shortcut is a debug-only convenience (offline, no backend).
@@ -41,12 +52,10 @@ public class AuthRepositoryImpl implements AuthRepository {
         if (BuildConfig.DEBUG && "demo@wallet.com".equalsIgnoreCase(email) && "1234".equals(password)) {
             MutableLiveData<Resource<User>> liveData = new MutableLiveData<>();
             User demoUser = new User("demo-user-id", "demo@wallet.com", "Demo User", "APPROVED");
-            tokenManager.saveSession(
+            persistAuthenticatedSession(
                     DemoData.DEMO_TOKEN,
                     "demo-refresh-token",
-                    demoUser.getId(),
-                    demoUser.getEmail(),
-                    demoUser.getFullName(),
+                    demoUser,
                     demoUser.getKycStatus()
             );
             liveData.setValue(Resource.success(demoUser));
@@ -63,7 +72,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
                     // Normal login — save the session immediately.
-                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
+                    persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
                 }
                 // requiresTwoFactor == true: the backend returned no tokens, so we do NOT save a
                 // session here — LoginActivity routes to the 2FA code dialog and completes the
@@ -88,7 +97,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 // A valid password + TOTP code returns full tokens — save the session so the user is signed in.
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
+                persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
@@ -110,7 +119,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
                     // Existing / already-verified account — sign in immediately.
-                    tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
+                    persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
                 }
                 // First-time Google user: the backend emailed an OTP and returned no tokens, so
                 // we do NOT save a session here — LoginActivity routes to the confirmation screen.
@@ -134,7 +143,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
                 // Activation returns full tokens — save the session so the user is signed in.
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
+                persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
@@ -154,7 +163,7 @@ public class AuthRepositoryImpl implements AuthRepository {
                 AuthResponse auth = resource.data;
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, user.getId(), user.getEmail(), user.getFullName(), auth.kycStatus);
+                persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
