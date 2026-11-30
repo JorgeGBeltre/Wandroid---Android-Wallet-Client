@@ -110,6 +110,13 @@ public class PayPalActivity extends AppCompatActivity {
         handleDeepLinkIntent(intent);
     }
 
+    public static boolean isMatchingPayPalReturnToken(String pendingOrderId, String tokenParam) {
+        return pendingOrderId != null
+                && !pendingOrderId.isEmpty()
+                && tokenParam != null
+                && pendingOrderId.equals(tokenParam);
+    }
+
     private void handleDeepLinkIntent(Intent intent) {
         if (intent == null || intent.getData() == null || !tokenManager.isLoggedIn()) {
             return;
@@ -124,7 +131,7 @@ public class PayPalActivity extends AppCompatActivity {
             if (pendingOrderId == null || pendingOrderId.isEmpty()) {
                 return;
             }
-            if (tokenParam != null && !tokenParam.isEmpty() && !pendingOrderId.equals(tokenParam)) {
+            if (!isMatchingPayPalReturnToken(pendingOrderId, tokenParam)) {
                 Toast.makeText(this, "La orden de PayPal no coincide con la solicitud activa.", Toast.LENGTH_LONG).show();
                 return;
             }

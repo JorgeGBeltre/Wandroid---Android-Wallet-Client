@@ -103,6 +103,31 @@ public class SecurityHardeningTest {
         assertFalse(com.wallet.wandroid.ui.swapped.SwappedActivity.isTrustedSwappedUrl("javascript:alert(1)"));
     }
 
+    @Test
+    public void appLockManager_treatsPasscodeActivityAsLockGate_onlyInVerifyMode() {
+        com.wallet.wandroid.ui.settings.PasscodeActivity setMode =
+                mock(com.wallet.wandroid.ui.settings.PasscodeActivity.class);
+        when(setMode.isVerifyMode()).thenReturn(false);
+        assertFalse(com.wallet.wandroid.util.AppLockManager.isActiveLockGate(setMode));
+
+        com.wallet.wandroid.ui.settings.PasscodeActivity verifyMode =
+                mock(com.wallet.wandroid.ui.settings.PasscodeActivity.class);
+        when(verifyMode.isVerifyMode()).thenReturn(true);
+        assertTrue(com.wallet.wandroid.util.AppLockManager.isActiveLockGate(verifyMode));
+
+        com.wallet.wandroid.ui.auth.BiometricLockActivity bioLock =
+                mock(com.wallet.wandroid.ui.auth.BiometricLockActivity.class);
+        assertTrue(com.wallet.wandroid.util.AppLockManager.isActiveLockGate(bioLock));
+    }
+
+    @Test
+    public void payPalActivity_requiresNonNullMatchingReturnToken() {
+        assertFalse(com.wallet.wandroid.ui.paypal.PayPalActivity.isMatchingPayPalReturnToken("ORD-123", null));
+        assertFalse(com.wallet.wandroid.ui.paypal.PayPalActivity.isMatchingPayPalReturnToken("ORD-123", ""));
+        assertFalse(com.wallet.wandroid.ui.paypal.PayPalActivity.isMatchingPayPalReturnToken("ORD-123", "ORD-999"));
+        assertTrue(com.wallet.wandroid.ui.paypal.PayPalActivity.isMatchingPayPalReturnToken("ORD-123", "ORD-123"));
+    }
+
     private static Interceptor.Chain mockChain(Request request) throws Exception {
         Interceptor.Chain chain = mock(Interceptor.Chain.class);
         when(chain.request()).thenReturn(request);

@@ -32,7 +32,8 @@ public class NetworkModule {
         logging.redactHeader("Cookie");
         logging.redactHeader("Set-Cookie");
         if (BuildConfig.DEBUG) {
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+            // Security: never use Level.BODY even in debug so passwords, OTPs, 2FA secrets, and mnemonics never enter Logcat
+            logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
         } else {
             logging.setLevel(HttpLoggingInterceptor.Level.NONE);
         }

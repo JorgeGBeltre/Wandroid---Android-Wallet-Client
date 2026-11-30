@@ -46,11 +46,20 @@ public class AppLockManager implements Application.ActivityLifecycleCallbacks, D
         }
     }
 
+    public static boolean isActiveLockGate(@Nullable Activity activity) {
+        if (activity instanceof com.wallet.wandroid.ui.auth.BiometricLockActivity) {
+            return true;
+        }
+        if (activity instanceof com.wallet.wandroid.ui.settings.PasscodeActivity) {
+            return ((com.wallet.wandroid.ui.settings.PasscodeActivity) activity).isVerifyMode();
+        }
+        return false;
+    }
+
     private void maybeLock(@Nullable Activity activity) {
         if (activity == null) return;
         if (isLockOrAuthScreen(activity)) {
-            if (activity instanceof com.wallet.wandroid.ui.settings.PasscodeActivity
-                    || activity instanceof com.wallet.wandroid.ui.auth.BiometricLockActivity) {
+            if (isActiveLockGate(activity)) {
                 lockDispatched = true;
             }
             return;
@@ -74,8 +83,7 @@ public class AppLockManager implements Application.ActivityLifecycleCallbacks, D
     }
 
     private boolean isLockOrAuthScreen(Activity activity) {
-        if (activity instanceof com.wallet.wandroid.ui.settings.PasscodeActivity) return true;
-        if (activity instanceof com.wallet.wandroid.ui.auth.BiometricLockActivity) return true;
+        if (isActiveLockGate(activity)) return true;
         if (activity instanceof com.wallet.wandroid.ui.SplashActivity) return true;
         // Don't lock over the auth flow (login/register/onboarding/etc.).
         return activity.getClass().getName().startsWith("com.wallet.wandroid.ui.auth.");

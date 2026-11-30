@@ -41,6 +41,8 @@ public class SendViewModel extends ViewModel {
 
     private String resolvedAddress;
     private String recipientName;
+    private String lastResolvedRet;
+    private String lastResolvedNetwork;
     private BigDecimal pendingAmount;
     private String pendingIdempotencyKey;
 
@@ -195,11 +197,20 @@ public class SendViewModel extends ViewModel {
         sendState.setValue(Resource.loading());
 
         if (r.matches("^[0-9a-fA-F]{64}$")) {
+            if (r.equalsIgnoreCase(lastResolvedRet)
+                    && network.equalsIgnoreCase(lastResolvedNetwork)
+                    && resolvedAddress != null) {
+                requestOtp();
+                return;
+            }
             observeOnce(retRemoteDataSource.resolveRet(r, network), res -> {
                 if (res.status == Resource.Status.SUCCESS && res.data != null) {
                     ResolveRetResponse data = res.data;
+                    lastResolvedRet = r;
+                    lastResolvedNetwork = network;
                     resolvedAddress = data.toAddress;
                     recipientName = data.recipientName;
+                    recipientToken.setValue(data.toAddress);
                     requestOtp();
                 } else {
                     sendState.setValue(Resource.error(
@@ -251,12 +262,14 @@ public class SendViewModel extends ViewModel {
             if (res.status == Resource.Status.SUCCESS) {
                 SendCryptoResponse data = res.data;
                 if (data != null && !data.success) {
+                    pendingIdempotencyKey = java.util.UUID.randomUUID().toString();
                     sendState.setValue(Resource.error(
                             data.errorMessage != null ? data.errorMessage : "La transacción falló.", null));
                 } else {
                     sendState.setValue(Resource.success(null));
                 }
             } else {
+                pendingIdempotencyKey = java.util.UUID.randomUUID().toString();
                 sendState.setValue(Resource.error(
                         res.message != null ? res.message : "La transacción falló.", null));
             }

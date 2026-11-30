@@ -294,18 +294,23 @@ public class SettingsFragment extends Fragment {
             });
 
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
-                String value = etInput.getText() != null ? etInput.getText().toString().trim() : "";
-                if (value.isEmpty()) {
+                String rawInput = etInput.getText() != null ? etInput.getText().toString() : "";
+                String trimmed = rawInput.trim();
+                if (trimmed.isEmpty()) {
                     tilInput.setError(getString(R.string.delete_account_required));
                     return;
                 }
                 tilInput.setError(null);
                 btn.setEnabled(false);
 
-                String confirmation = ("ELIMINAR".equalsIgnoreCase(value) || "DELETE".equalsIgnoreCase(value))
-                        ? value : null;
+                boolean isKeywordOrOtp = "ELIMINAR".equalsIgnoreCase(trimmed)
+                        || "DELETE".equalsIgnoreCase(trimmed)
+                        || trimmed.matches("^\\d{6}$");
+                String secretOrCode = isKeywordOrOtp ? trimmed : rawInput;
+                String confirmation = ("ELIMINAR".equalsIgnoreCase(trimmed) || "DELETE".equalsIgnoreCase(trimmed))
+                        ? trimmed : null;
 
-                authRepository.deleteAccount(value, null, confirmation).observe(getViewLifecycleOwner(), resource -> {
+                authRepository.deleteAccount(secretOrCode, null, confirmation).observe(getViewLifecycleOwner(), resource -> {
                     if (resource == null || resource.status == Resource.Status.LOADING) {
                         return;
                     }

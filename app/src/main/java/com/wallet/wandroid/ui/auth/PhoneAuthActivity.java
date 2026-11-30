@@ -58,13 +58,36 @@ public class PhoneAuthActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         mAuth = FirebaseAuth.getInstance();
-        activeSessionToken = getIntent().getStringExtra("sessionToken");
-        activeEmail = getIntent().getStringExtra("email");
+        activeSessionToken = savedInstanceState != null
+                ? savedInstanceState.getString("activeSessionToken", getIntent().getStringExtra("sessionToken"))
+                : getIntent().getStringExtra("sessionToken");
+        activeEmail = savedInstanceState != null
+                ? savedInstanceState.getString("activeEmail", getIntent().getStringExtra("email"))
+                : getIntent().getStringExtra("email");
+        if (savedInstanceState != null) {
+            activePhone = savedInstanceState.getString("activePhone");
+            mVerificationId = savedInstanceState.getString("mVerificationId");
+            if (savedInstanceState.getBoolean("otpFieldsVisible", false)) {
+                showOtpFields();
+            }
+        }
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.tvBackToLogin.setOnClickListener(v -> finish());
         binding.btnSendSms.setOnClickListener(v -> sendVerificationCode());
         binding.btnVerifyOtp.setOnClickListener(v -> verifyOtpCode());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (activeSessionToken != null) outState.putString("activeSessionToken", activeSessionToken);
+        if (activeEmail != null) outState.putString("activeEmail", activeEmail);
+        if (activePhone != null) outState.putString("activePhone", activePhone);
+        if (mVerificationId != null) outState.putString("mVerificationId", mVerificationId);
+        if (binding != null) {
+            outState.putBoolean("otpFieldsVisible", binding.tilOtp.getVisibility() == View.VISIBLE);
+        }
     }
 
     private String normalizePhone(String raw) {
@@ -93,6 +116,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
                     .enqueue(new Callback<ApiResponse<SignupSessionResponse>>() {
                         @Override
                         public void onResponse(Call<ApiResponse<SignupSessionResponse>> call, Response<ApiResponse<SignupSessionResponse>> response) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             if (response.isSuccessful() && response.body() != null && response.body().data != null) {
                                 if (response.body().data.sessionToken != null) {
                                     activeSessionToken = response.body().data.sessionToken;
@@ -106,6 +130,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
                         @Override
                         public void onFailure(Call<ApiResponse<SignupSessionResponse>> call, Throwable t) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             setLoading(false);
                             Toast.makeText(PhoneAuthActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
                         }
@@ -115,6 +140,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
                     .enqueue(new Callback<ApiResponse<SignupSessionResponse>>() {
                         @Override
                         public void onResponse(Call<ApiResponse<SignupSessionResponse>> call, Response<ApiResponse<SignupSessionResponse>> response) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             if (response.isSuccessful() && response.body() != null && response.body().data != null) {
                                 activeSessionToken = response.body().data.sessionToken;
                                 startOptionalFirebaseVerification(phone);
@@ -126,6 +152,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
                         @Override
                         public void onFailure(Call<ApiResponse<SignupSessionResponse>> call, Throwable t) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             setLoading(false);
                             Toast.makeText(PhoneAuthActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
                         }
@@ -142,11 +169,13 @@ public class PhoneAuthActivity extends AppCompatActivity {
                     .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                         @Override
                         public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             signInWithFirebaseAndVerifyBackend(credential, null);
                         }
 
                         @Override
                         public void onVerificationFailed(@NonNull FirebaseException e) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             // Backend SMS OTP session is already active; fall back cleanly to manual backend OTP entry
                             Log.w(TAG, "Firebase PhoneAuth unavailable, using backend SMS OTP", e);
                             setLoading(false);
@@ -156,6 +185,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
                         @Override
                         public void onCodeSent(@NonNull String verificationId, @NonNull PhoneAuthProvider.ForceResendingToken token) {
+                            if (binding == null || isFinishing() || isDestroyed()) return;
                             setLoading(false);
                             mVerificationId = verificationId;
                             showOtpFields();
@@ -189,10 +219,12 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
     private void signInWithFirebaseAndVerifyBackend(PhoneAuthCredential credential, String typedOtpFallback) {
         mAuth.signInWithCredential(credential).addOnCompleteListener(this, task -> {
+            if (binding == null || isFinishing() || isDestroyed()) return;
             if (task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
                 if (firebaseUser != null) {
                     firebaseUser.getIdToken(false).addOnCompleteListener(tokenTask -> {
+                        if (binding == null || isFinishing() || isDestroyed()) return;
                         if (tokenTask.isSuccessful() && tokenTask.getResult() != null && tokenTask.getResult().getToken() != null) {
                             verifyWithBackendOtpOrToken(tokenTask.getResult().getToken());
                         } else if (typedOtpFallback != null && !typedOtpFallback.isEmpty()) {
@@ -222,6 +254,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
         apiService.verifyVerificationPhone(verifyReq).enqueue(new Callback<ApiResponse<SignupSessionResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<SignupSessionResponse>> call, Response<ApiResponse<SignupSessionResponse>> response) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 if (response.isSuccessful() && response.body() != null && response.body().success) {
                     SignupSessionResponse state = response.body().data;
                     if (state != null && state.sessionToken != null) {
@@ -242,6 +275,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<ApiResponse<SignupSessionResponse>> call, Throwable t) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 Toast.makeText(PhoneAuthActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -253,6 +287,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
         apiService.acceptTerms(termsReq).enqueue(new Callback<ApiResponse<SignupSessionResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<SignupSessionResponse>> call, Response<ApiResponse<SignupSessionResponse>> response) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 if (response.isSuccessful()) {
                     completeBackendSignup();
                 } else {
@@ -263,6 +298,7 @@ public class PhoneAuthActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<ApiResponse<SignupSessionResponse>> call, Throwable t) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 setLoading(false);
                 Toast.makeText(PhoneAuthActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }

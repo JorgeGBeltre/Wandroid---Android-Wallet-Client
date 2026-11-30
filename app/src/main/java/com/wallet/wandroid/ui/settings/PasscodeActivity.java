@@ -52,6 +52,10 @@ public class PasscodeActivity extends AppCompatActivity {
     private int setupStep = STEP_ENTER_NEW;
     private String candidateNewPin = null;
 
+    public boolean isVerifyMode() {
+        return verifyMode;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

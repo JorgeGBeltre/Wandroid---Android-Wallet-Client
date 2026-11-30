@@ -163,7 +163,9 @@ public class AuthRepositoryImpl implements AuthRepository {
                 AuthResponse auth = resource.data;
                 User user = new User(auth.userId, auth.email, auth.fullName, auth.kycStatus,
                         auth.requiresTwoFactor, auth.onboardingRequired, auth.nextStep, auth.signupSessionToken);
-                persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
+                if (auth.accessToken != null && !auth.accessToken.isEmpty()) {
+                    persistAuthenticatedSession(auth.accessToken, auth.refreshToken, user, auth.kycStatus);
+                }
                 mediator.setValue(Resource.success(user));
             } else if (resource.status == Resource.Status.ERROR) {
                 mediator.setValue(Resource.error(resource.message, null));
