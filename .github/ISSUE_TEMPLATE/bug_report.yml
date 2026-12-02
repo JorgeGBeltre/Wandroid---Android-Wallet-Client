@@ -1,0 +1,99 @@
+name: Bug report
+description: Report a reproducible crash, UI defect, or networking/cache bug in Wandroid.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues before submitting.
+        Do not include recovery phrases, private keys, passwords, JWTs, signing keystores, raw card numbers, heap dumps, or real personal/KYC data.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected screen or module
+      options:
+        - Onboarding, Login, Register, Google Sign-In, or Phone OTP
+        - Biometric unlock, Passcode, or AppLock
+        - Home balances, transactions, or Room offline cache
+        - Send crypto or Safetix rotating RET QR scan
+        - Cards, Contactless NFC/EMV scan, CameraX OCR, or Stripe tokenization
+        - PayPal Custom Tabs or Swapped WebView checkout
+        - Settings, 2FA TOTP, Recovery Phrase, KYC, or Account Deletion
+        - Networking, JWT refresh (`TokenAuthenticator`), or API parsing
+        - Release build (R8/ProGuard) or 16 KB page alignment
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App version or commit SHA
+      description: Release version name/code, branch, or commit SHA.
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android OS version / API level
+      placeholder: e.g. Android 15 (API 35)
+    validations:
+      required: true
+  - type: input
+    id: device_model
+    attributes:
+      label: Device model or emulator
+      placeholder: e.g. Samsung Galaxy A56, Pixel 8 Emulator (arm64-v8a)
+  - type: dropdown
+    id: build_variant
+    attributes:
+      label: Build variant
+      options:
+        - debug
+        - release (R8 minified)
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem summary
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce using synthetic data
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logcat stack trace or error output
+      description: Redact tokens, passwords, recovery phrases, card numbers, and personal identifiers.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I used synthetic or sandbox/testnet accounts only.
+          required: true
+        - label: I removed tokens, recovery phrases, card numbers, and personal data from logs/screenshots.
+          required: true
