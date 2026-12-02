@@ -30,7 +30,9 @@
             android:layout_height="wrap_content"
             android:textColor="@color/textPrimary"
             android:textSize="14.5sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvSubtitle"
@@ -38,7 +40,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textColor="@color/textSecondary"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
     </LinearLayout>
 
     <TextView
@@ -46,6 +50,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="14.5sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
 
 </LinearLayout>

@@ -6,23 +6,25 @@
     android:background="@drawable/bg_theme_window"
     android:fitsSystemWindows="true">
 
-    <!-- Skip (top-right) -->
+    <!-- Saltar (top-right) -->
     <TextView
         android:id="@+id/tvSkip"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="14dp"
         android:clickable="true"
         android:focusable="true"
+        android:maxLines="1"
         android:padding="8dp"
-        android:text="Skip"
+        android:text="@string/onboarding_skip"
         android:textColor="@color/textSecondary"
         android:textSize="15sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Slides pager (title / subtitle / graphic live in fragment_onboarding_slide) -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
         android:layout_width="match_parent"
@@ -42,18 +44,19 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Siguiente (accent CTA) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnNext"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="30dp"
-        android:layout_marginBottom="30dp"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="26dp"
+        android:layout_marginBottom="26dp"
         android:backgroundTint="@color/accent"
-        android:text="Next"
+        android:text="@string/onboarding_next"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:cornerRadius="18dp"
+        app:cornerRadius="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

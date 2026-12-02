@@ -1,0 +1,66 @@
+name: Feature request
+description: Propose a UI, wallet, payment, or architecture enhancement for Wandroid.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For substantial architectural, navigation, or backend API contract changes, consider opening a discussion first.
+        Do not include confidential user, card, KYC, or credential information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What workflow limitation or user experience gap would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: App area
+      multiple: true
+      options:
+        - Authentication, onboarding, or 2FA
+        - Biometric lock or passcode security
+        - Multi-chain wallets, tokens (ETH / BTC / SOL / USDC), or Safetix RET
+        - Contactless NFC/EMV or CameraX OCR card scanning
+        - Fiat checkouts (Stripe / PayPal / Swapped) or remittances
+        - Offline-first Room cache or background sync
+        - UI/UX, theming, or accessibility
+        - KYC or account lifecycle
+        - Build, R8, testing, or CI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: technical_reference
+    attributes:
+      label: Android, protocol, or backend API reference
+      description: If applicable, link Android developer docs, Play policy requirements, or matching `Wallet-Api` endpoints.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and impact
+      description: Could this affect minimum/target Android SDK levels, Room schemas, hardware requirements (NFC/Biometrics), or `Wallet-Api` DTOs?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: This request contains no secrets, recovery phrases, or real user/card data.
+          required: true

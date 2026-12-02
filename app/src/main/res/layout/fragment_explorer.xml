@@ -31,7 +31,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:text="Descubrir"
+                    android:text="@string/explorer_title"
                     android:textColor="@color/textPrimary"
                     android:textSize="26sp"
                     android:textStyle="bold"
@@ -44,6 +44,7 @@
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:background="@drawable/circle_icon_bg"
+                    android:contentDescription="@string/explorer_settings_cd"
                     android:padding="10dp"
                     android:src="@android:drawable/ic_menu_preferences"
                     app:tint="@color/white" />
@@ -65,19 +66,22 @@
                     android:id="@+id/ivSearchIcon"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
+                    android:contentDescription="@string/explorer_search_hint"
                     android:src="@android:drawable/ic_menu_search"
                     app:tint="@color/textMuted" />
 
                 <EditText
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:layout_marginStart="11dp"
                     android:background="@android:color/transparent"
-                    android:hint="Buscar dapps, tokens, ENS…"
+                    android:hint="@string/explorer_search_hint"
                     android:textColor="@color/white"
                     android:textColorHint="@color/textMuted"
                     android:textSize="15sp"
-                    android:inputType="text" />
+                    android:inputType="text"
+                    android:autofillHints="" />
             </LinearLayout>
 
             <!-- Featured Banner Card (ENS Name) -->
@@ -99,7 +103,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Registra tu\nnombre ENS"
+                        android:text="@string/explorer_ens_title"
                         android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold"
@@ -109,7 +113,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
-                        android:text="Un nombre legible para tu wallet"
+                        android:text="@string/explorer_ens_subtitle"
                         android:textColor="#CCFFFFFF"
                         android:textSize="13sp" />
 
@@ -123,7 +127,7 @@
                         android:insetBottom="0dp"
                         android:paddingHorizontal="16dp"
                         android:paddingVertical="9dp"
-                        android:text="Obtén tu nombre"
+                        android:text="@string/explorer_ens_cta"
                         android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -138,7 +142,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gana rendimiento con DeFi"
+                android:text="@string/explorer_yield_title"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -147,7 +151,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Pon a trabajar tus activos"
+                android:text="@string/explorer_yield_subtitle"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp"
                 android:layout_marginHorizontal="20dp"
@@ -169,6 +173,7 @@
 
                     <!-- Yield Item 1 -->
                     <LinearLayout
+                        android:id="@+id/yieldCard1"
                         android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
@@ -182,24 +187,27 @@
                             android:background="@drawable/circle_accent_translucent" />
 
                         <TextView
+                            android:id="@+id/tvYield1Token"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="WETH"
+                            android:text="@string/explorer_yield1_token"
                             android:textColor="@color/white"
                             android:textStyle="bold"
                             android:textSize="15sp"
                             android:layout_marginTop="12dp" />
                         <TextView
+                            android:id="@+id/tvYield1Provider"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Veda"
+                            android:text="@string/explorer_yield1_provider"
                             android:textColor="@color/textSecondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                         <TextView
+                            android:id="@+id/tvYield1Apy"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="3.79%"
+                            android:text="—"
                             android:textColor="@color/success"
                             android:textStyle="bold"
                             android:textSize="18sp"
@@ -207,13 +215,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="APY"
+                            android:text="@string/explorer_apy_label"
                             android:textColor="@color/textMuted"
                             android:textSize="11sp" />
                     </LinearLayout>
 
                     <!-- Yield Item 2 -->
                     <LinearLayout
+                        android:id="@+id/yieldCard2"
                         android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
@@ -227,24 +236,27 @@
                             android:background="@drawable/circle_accent_translucent" />
 
                         <TextView
+                            android:id="@+id/tvYield2Token"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="APX"
+                            android:text="@string/explorer_yield2_token"
                             android:textColor="@color/white"
                             android:textStyle="bold"
                             android:textSize="15sp"
                             android:layout_marginTop="12dp" />
                         <TextView
+                            android:id="@+id/tvYield2Provider"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Decentralized"
+                            android:text="@string/explorer_yield2_provider"
                             android:textColor="@color/textSecondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                         <TextView
+                            android:id="@+id/tvYield2Apy"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="14.88%"
+                            android:text="—"
                             android:textColor="@color/success"
                             android:textStyle="bold"
                             android:textSize="18sp"
@@ -252,13 +264,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="APY"
+                            android:text="@string/explorer_apy_label"
                             android:textColor="@color/textMuted"
                             android:textSize="11sp" />
                     </LinearLayout>
 
                     <!-- Yield Item 3 -->
                     <LinearLayout
+                        android:id="@+id/yieldCard3"
                         android:layout_width="152dp"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
@@ -271,24 +284,27 @@
                             android:background="@drawable/circle_accent_translucent" />
 
                         <TextView
+                            android:id="@+id/tvYield3Token"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="RLUSD"
+                            android:text="@string/explorer_yield3_token"
                             android:textColor="@color/white"
                             android:textStyle="bold"
                             android:textSize="15sp"
                             android:layout_marginTop="12dp" />
                         <TextView
+                            android:id="@+id/tvYield3Provider"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ripple Labs"
+                            android:text="@string/explorer_yield3_provider"
                             android:textColor="@color/textSecondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                         <TextView
+                            android:id="@+id/tvYield3Apy"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="4.89%"
+                            android:text="—"
                             android:textColor="@color/success"
                             android:textStyle="bold"
                             android:textSize="18sp"
@@ -296,7 +312,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="APY"
+                            android:text="@string/explorer_apy_label"
                             android:textColor="@color/textMuted"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -307,7 +323,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Apps de staking"
+                android:text="@string/explorer_staking_title"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -339,7 +355,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Apps de NFT"
+                android:text="@string/explorer_nft_title"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"

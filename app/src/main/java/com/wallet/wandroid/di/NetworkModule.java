@@ -20,13 +20,23 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class NetworkModule {
     // BASE_URL is supplied per build type via BuildConfig
     // (see app/build.gradle buildTypes { debug / release } buildConfigField "BASE_URL").
+    // The debug value resolves from the wallet.baseUrl Gradle property
+    // (local.properties override > gradle.properties team default > hardcoded fallback).
     private static final String BASE_URL = BuildConfig.BASE_URL;
 
     @Provides
     @Singleton
     public HttpLoggingInterceptor provideLoggingInterceptor() {
         HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-        logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+        logging.redactHeader("Authorization");
+        logging.redactHeader("Cookie");
+        logging.redactHeader("Set-Cookie");
+        if (BuildConfig.DEBUG) {
+            // Security: never use Level.BODY even in debug so passwords, OTPs, 2FA secrets, and mnemonics never enter Logcat
+            logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
+        } else {
+            logging.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
         return logging;
     }
 

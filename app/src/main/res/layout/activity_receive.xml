@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Receive"
+            android:text="Recibir"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -132,13 +132,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="11dp"
-                android:text="NFTs and crypto"
+                android:text="NFT y cripto"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
             <!-- Ethereum Address Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEth"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="11dp"
@@ -176,17 +177,18 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ethereum address"
+                            android:text="Dirección de Ethereum"
                             android:textColor="@color/textPrimary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvEthAddress"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="monospace"
-                            android:text="0x7f8...3f770"
+                            android:text="…"
                             android:textColor="@color/textMuted"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -227,6 +229,7 @@
 
             <!-- Solana Address Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSol"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
@@ -264,17 +267,18 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Solana address"
+                            android:text="Dirección de Solana"
                             android:textColor="@color/textPrimary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvSolAddress"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="monospace"
-                            android:text="GhXPV...Sup1z"
+                            android:text="…"
                             android:textColor="@color/textMuted"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -318,13 +322,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="11dp"
-                android:text="Crypto"
+                android:text="Cripto"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
             <!-- Bitcoin Address Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBtc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="11dp"
@@ -362,17 +367,18 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Bitcoin address"
+                            android:text="Dirección de Bitcoin"
                             android:textColor="@color/textPrimary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvBtcAddress"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="monospace"
-                            android:text="bc1qw...zq7ap"
+                            android:text="…"
                             android:textColor="@color/textMuted"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -413,6 +419,7 @@
 
             <!-- Dogecoin Address Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDoge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
@@ -450,17 +457,18 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Dogecoin address"
+                            android:text="Dirección de Dogecoin"
                             android:textColor="@color/textPrimary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvDogeAddress"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="monospace"
-                            android:text="D8Krv...W5j2"
+                            android:text="…"
                             android:textColor="@color/textMuted"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -498,6 +506,13 @@
                     </LinearLayout>
                 </RelativeLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Empty / error state for the address cards above -->
+            <include
+                android:id="@+id/stateContainer"
+                layout="@layout/view_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
             <!-- PayPal Connect Promo Card -->
             <com.google.android.material.card.MaterialCardView

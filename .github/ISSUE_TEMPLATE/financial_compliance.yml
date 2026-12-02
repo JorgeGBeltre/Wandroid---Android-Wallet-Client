@@ -1,0 +1,92 @@
+name: Wallet, payment, or Play compliance behavior
+description: Report a discrepancy involving balances, crypto transfers, NFC/checkout flows, KYC, or Google Play policy compliance.
+title: "[Wallet/Compliance]: "
+labels:
+  - financial-integrity
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Provide an official Android, Google Play, payment provider, or `Wallet-Api` contract reference when available. Use only synthetic sandbox/testnet accounts.
+        Never publish real recovery phrases, private keys, card numbers, or personal/KYC records.
+        **If this issue allows lock-screen bypass, credential theft, or unauthorized transfers, stop and report it privately per `SECURITY.md` instead.**
+  - type: dropdown
+    id: domain_area
+    attributes:
+      label: Affected wallet, payment, or compliance area
+      options:
+        - Balance display, decimal formatting, or Room cache synchronization
+        - Crypto send flow (`ETH` / `BTC` / `SOL` / `USDC`) or fee/OTP retry handling
+        - Safetix rotating RET generation or QR resolution
+        - Contactless NFC/EMV APDU parsing or Stripe card tokenization
+        - PayPal Custom Tabs return deep-link or capture state
+        - Swapped WebView widget origin or order status handling
+        - Staged onboarding (`ConfirmEmail` / `PhoneAuth`) or 2FA TOTP lifecycle
+        - KYC status/submission UI or mandatory Play Store account deletion
+        - Android 15+ (16 KB ELF page alignment / `targetSdk 35`) compliance
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App version or commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: environment_mode
+    attributes:
+      label: Backend and network mode
+      options:
+        - Sandbox / Testnet / Devnet backend
+        - Local unit test (`testDebugUnitTest`)
+        - Production / Mainnet configuration (synthetic description only)
+        - Demo / Offline cache state
+    validations:
+      required: true
+  - type: input
+    id: screen_or_class
+    attributes:
+      label: Affected Activity, Fragment, ViewModel, or Repository
+  - type: textarea
+    id: official_reference
+    attributes:
+      label: Official specification, Play policy, or API contract reference
+      description: Document Android/Play requirement, provider SDK docs, or `Wallet-Api` endpoint contract.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected wallet, payment, or compliance behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual client behavior
+    validations:
+      required: true
+  - type: textarea
+    id: synthetic_example
+    attributes:
+      label: Synthetic DTO JSON, deep-link URI, or reproduction values
+      description: Use fictional order IDs, testnet addresses, and synthetic amounts only.
+      render: json
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Data and security confirmation
+      options:
+        - label: This is not an exploitable security vulnerability (vulnerabilities are reported privately via SECURITY.md).
+          required: true
+        - label: All accounts, addresses, cards, and payloads are synthetic or from sandbox/testnet.
+          required: true
+        - label: No recovery phrases, keystores, API keys, tokens, card numbers, or personal data are included.
+          required: true

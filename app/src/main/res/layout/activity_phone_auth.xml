@@ -18,19 +18,20 @@
 
         <!-- Back button -->
         <ImageButton
+            android:id="@+id/btnBack"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="start"
             android:background="@drawable/circle_icon_bg"
             android:scaleType="centerInside"
             android:src="@drawable/ic_arrow_left_back"
-            android:contentDescription="Volver" />
+            android:contentDescription="@string/phone_auth_back" />
 
         <!-- Accent icon circle -->
         <FrameLayout
             android:layout_width="74dp"
             android:layout_height="74dp"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="24dp"
             android:layout_marginBottom="22dp"
             android:background="@drawable/circle_accent_translucent">
             <ImageView
@@ -45,8 +46,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ingresar con Teléfono"
-            android:textSize="27sp"
+            android:text="@string/phone_auth_title"
+            android:textSize="25sp"
             android:textStyle="bold"
             android:textColor="@color/textPrimary"
             android:letterSpacing="-0.02" />
@@ -54,13 +55,13 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Te enviaremos un código por SMS para verificar tu número."
+            android:text="@string/phone_auth_subtitle"
             android:textSize="15sp"
             android:lineSpacingMultiplier="1.4"
             android:textColor="@color/textSecondary"
             android:gravity="center"
             android:layout_marginTop="12dp"
-            android:layout_marginBottom="30dp" />
+            android:layout_marginBottom="28dp" />
 
         <!-- Phone Field -->
         <com.google.android.material.textfield.TextInputLayout
@@ -80,7 +81,7 @@
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
             app:boxCornerRadiusBottomEnd="16dp"
-            android:hint="Número de teléfono">
+            android:hint="@string/phone_auth_phone_hint">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPhone"
@@ -95,8 +96,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSendSms"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Enviar Código SMS"
+            android:layout_height="52dp"
+            android:text="@string/phone_auth_send_sms"
             android:textColor="@color/textPrimary"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -121,7 +122,7 @@
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
             app:boxCornerRadiusBottomEnd="16dp"
-            android:hint="Código de 6 dígitos">
+            android:hint="@string/phone_auth_otp_hint">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etOtp"
@@ -137,8 +138,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVerifyOtp"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Verificar y Continuar"
+            android:layout_height="52dp"
+            android:text="@string/phone_auth_verify"
             android:textColor="@color/textPrimary"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -163,9 +164,9 @@
             android:id="@+id/tvBackToLogin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Volver al inicio de sesión"
+            android:text="@string/phone_auth_back_to_login"
             android:textColor="@color/accent"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginTop="24dp"
             android:padding="4dp" />

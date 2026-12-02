@@ -23,6 +23,18 @@
     <color name="glass_border">#1D2D284F</color>
     <color name="success">#10B981</color>
     <color name="error">#EF4444</color>
+    <color name="danger">#EF4444</color>
     <color name="warning">#F59E0B</color>
+
+    <!-- Tabler-style bottom navigation — mapped to the app's dark + green theme -->
+    <color name="nav_bar_bg">@color/surface</color>
+    <color name="nav_accent">@color/accent</color>
+    <color name="nav_accent_dark">@color/accentDark</color>
+    <color name="nav_icon_inactive">@color/textSecondary</color>
+    <color name="nav_fab_icon">@color/white</color>
+
+    <!-- Screen alignment (index.html) â€” auto-added colors -->
+    <color name="paypal_blue">#0070BA</color>
+    <color name="recovery_phrase_warning_text">#F0D5DC</color>
 </resources>
 

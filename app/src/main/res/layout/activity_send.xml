@@ -23,6 +23,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/send_back"
             android:focusable="true"
             android:padding="9dp"
             android:src="@android:drawable/ic_menu_revert"
@@ -33,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Send to"
+            android:text="@string/send_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -45,7 +46,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
-        android:text="Send to"
+        android:text="@string/send_to_label"
         android:textColor="@color/textSecondary"
         android:textSize="13sp"
         android:textStyle="bold"
@@ -56,7 +57,7 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardAddress"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
+        android:layout_height="56dp"
         android:layout_marginTop="10dp"
         app:cardBackgroundColor="@color/surface"
         app:cardCornerRadius="16dp"
@@ -68,9 +69,9 @@
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingStart="16dp"
-            android:paddingEnd="8dp"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:paddingStart="15dp"
+            android:paddingEnd="8dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etAddress"
@@ -79,8 +80,10 @@
                 android:layout_centerVertical="true"
                 android:layout_toStartOf="@id/actionButtonsLayout"
                 android:background="@android:color/transparent"
+                android:ellipsize="middle"
                 android:fontFamily="monospace"
-                android:hint="Recipient address"
+                android:hint="@string/send_address_hint"
+                android:maxLines="1"
                 android:textColor="@color/textPrimary"
                 android:textColorHint="@color/textMuted"
                 android:textSize="15sp" />
@@ -99,6 +102,7 @@
                     android:layout_height="38dp"
                     android:background="@drawable/circle_icon_bg"
                     android:clickable="true"
+                    android:contentDescription="@string/send_paste"
                     android:focusable="true"
                     android:padding="10dp"
                     android:src="@android:drawable/ic_menu_save"
@@ -111,6 +115,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/circle_icon_bg"
                     android:clickable="true"
+                    android:contentDescription="@string/send_scan_qr"
                     android:focusable="true"
                     android:padding="10dp"
                     android:src="@android:drawable/ic_menu_camera"
@@ -119,125 +124,10 @@
         </RelativeLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- "Recent" label -->
-    <TextView
-        android:id="@+id/lblRecent"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Recent"
-        android:textColor="@color/textSecondary"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cardAddress" />
-
-    <!-- Recent contacts row -->
-    <LinearLayout
-        android:id="@+id/recentRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/lblRecent">
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/divider"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="12dp">
-
-                <View
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/circle_accent_translucent" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="coffee.eth"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:text="0x4a…b21"
-                        android:textColor="@color/textMuted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/divider"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="12dp">
-
-                <View
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/circle_accent_translucent" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="alice.eth"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:text="0x91…4de"
-                        android:textColor="@color/textMuted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
+    <!-- Recent contacts section removed: it displayed only static demo contact
+         identities/addresses (fake ENS names and wallet addresses) with no
+         runtime data source. No id was referenced by SendActivity, no adapter
+         populated it. Removed so no fake contact data ships. -->
 
     <!-- Amount and Note (Initially Hidden) -->
     <LinearLayout
@@ -247,14 +137,14 @@
         android:layout_marginTop="26dp"
         android:orientation="vertical"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/recentRow">
+        app:layout_constraintTop_toBottomOf="@id/cardAddress">
 
         <!-- Network selector -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
-            android:text="Red"
+            android:text="@string/send_network_label"
             android:textColor="@color/textSecondary"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -282,7 +172,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="6dp"
-            android:text="Amount to send"
+            android:text="@string/send_amount_label"
             android:textColor="@color/textSecondary"
             android:textSize="13sp" />
 
@@ -297,9 +187,10 @@
                 android:id="@+id/etAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:autofillHints="off"
                 android:background="@null"
                 android:gravity="center"
-                android:hint="0.00"
+                android:hint="@string/send_amount_hint"
                 android:inputType="numberDecimal"
                 android:minWidth="120dp"
                 android:textColor="@color/textPrimary"
@@ -312,11 +203,25 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_marginBottom="10dp"
-                android:text="USD"
+                android:text="@string/send_amount_unit"
                 android:textColor="@color/textSecondary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <!-- Fiat conversion estimate: amount * live price[selectedSymbol], wired
+             in SendActivity from GetPricesUseCase. Falls back to the zero string
+             when the amount is empty/zero or the price is unavailable — never a
+             fabricated number. -->
+        <TextView
+            android:id="@+id/tvFiatEstimate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="@string/send_amount_fiat_zero"
+            android:textColor="@color/textMuted"
+            android:textSize="12sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -332,7 +237,7 @@
                 android:id="@+id/tilNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Add a note (optional)"
+                android:hint="@string/send_note_hint"
                 app:boxBackgroundColor="@android:color/transparent"
                 app:boxStrokeWidth="0dp"
                 app:boxStrokeWidthFocused="0dp"
@@ -365,7 +270,7 @@
         android:id="@+id/btnAction"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="Continue"
+        android:text="@string/send_action_continue"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold"

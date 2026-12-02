@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!-- Debug-only override of app/src/main/res/xml/network_security_config.xml.
-         Allows cleartext HTTP to local dev hosts so BuildConfig.BASE_URL
-         (http://10.0.2.2:5001/) works against the emulator/host machine. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-        <domain includeSubdomains="false">10.0.0.182</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+         Permits cleartext HTTP to ANY host in debug builds so BuildConfig.BASE_URL
+         can point at a local dev backend over the emulator (10.0.2.2), localhost,
+         or the host's LAN IP (physical device on the same Wi-Fi) without having to
+         list each address (and surviving DHCP IP changes). Release builds remain
+         HTTPS-only via app/src/main/res/xml/network_security_config.xml. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

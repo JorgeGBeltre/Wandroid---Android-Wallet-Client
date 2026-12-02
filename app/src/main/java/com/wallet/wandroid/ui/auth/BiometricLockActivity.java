@@ -3,13 +3,17 @@ package com.wallet.wandroid.ui.auth;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import com.wallet.wandroid.data.local.WalletDatabase;
 import com.wallet.wandroid.databinding.ActivityBiometricLockBinding;
 import com.wallet.wandroid.ui.main.MainActivity;
 import com.wallet.wandroid.util.AppLock;
+import com.wallet.wandroid.util.AppLockManager;
 import com.wallet.wandroid.util.BiometricAuthManager;
 import com.wallet.wandroid.util.TokenManager;
 import dagger.hilt.android.AndroidEntryPoint;
+import java.util.concurrent.Executor;
 import javax.inject.Inject;
 
 /**
@@ -24,6 +28,12 @@ public class BiometricLockActivity extends AppCompatActivity {
     @Inject
     TokenManager tokenManager;
 
+    @Inject
+    WalletDatabase walletDatabase;
+
+    @Inject
+    Executor executor;
+
     private boolean launchMain;
 
     @Override
@@ -37,6 +47,14 @@ public class BiometricLockActivity extends AppCompatActivity {
 
         binding.btnUnlock.setOnClickListener(v -> promptBiometric());
         binding.btnUsePassword.setOnClickListener(v -> goToLogin());
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // Back must not bypass the lock — leave the app instead.
+                finishAffinity();
+            }
+        });
 
         promptBiometric();
     }
@@ -74,6 +92,7 @@ public class BiometricLockActivity extends AppCompatActivity {
     }
 
     private void unlock() {
+        AppLockManager.notifyUnlocked();
         if (launchMain) {
             startActivity(new Intent(this, MainActivity.class));
         }
@@ -81,18 +100,13 @@ public class BiometricLockActivity extends AppCompatActivity {
     }
 
     private void goToLogin() {
-        // Falling back to a password requires proving it: drop the session and re-login.
+        // Falling back to a password requires proving it: drop the session, purge Room cache, and re-login.
         tokenManager.clearSession();
+        executor.execute(walletDatabase::clearAllTables);
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
-    }
-
-    @Override
-    public void onBackPressed() {
-        // Back must not bypass the lock — leave the app instead.
-        finishAffinity();
     }
 
     @Override

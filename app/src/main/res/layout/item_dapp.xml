@@ -34,7 +34,9 @@
             android:text="Lido"
             android:textColor="@color/textPrimary"
             android:textSize="14.5sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvDappDesc"
@@ -61,7 +63,7 @@
         android:insetBottom="0dp"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:text="Open"
+        android:text="Abrir"
         android:textColor="@color/white"
         android:textAllCaps="false"
         app:backgroundTint="@color/surfaceLight"

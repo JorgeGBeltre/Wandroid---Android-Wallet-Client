@@ -23,6 +23,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/swap_back"
             android:focusable="true"
             android:padding="9dp"
             android:src="@android:drawable/ic_menu_revert"
@@ -32,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Swap"
+            android:text="@string/swap_title"
             android:textColor="@color/textPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -45,6 +46,7 @@
             android:layout_centerVertical="true"
             android:background="@drawable/circle_icon_bg"
             android:clickable="true"
+            android:contentDescription="@string/swap_settings"
             android:focusable="true"
             android:padding="10dp"
             android:src="@android:drawable/ic_menu_manage"
@@ -56,7 +58,7 @@
         android:id="@+id/cardFrom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
+        android:layout_marginTop="20dp"
         app:cardBackgroundColor="@color/surface"
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
@@ -79,7 +81,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
-                    android:text="You pay"
+                    android:text="@string/swap_you_pay"
                     android:textColor="@color/textSecondary"
                     android:textSize="13sp" />
 
@@ -88,7 +90,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:text="Balance 0 ETH"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/swap_balance_eth"
                     android:textColor="@color/textMuted"
                     android:textSize="12sp" />
             </RelativeLayout>
@@ -97,21 +101,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etAmountFrom"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_toStartOf="@id/btnSelectFrom"
-                    android:background="@android:color/transparent"
-                    android:hint="0"
-                    android:inputType="numberDecimal"
-                    android:maxLines="1"
-                    android:textColor="@color/textPrimary"
-                    android:textColorHint="@color/textMuted"
-                    android:textSize="32sp"
-                    android:textStyle="bold" />
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSelectFrom"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
@@ -119,13 +108,29 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:text="ETH"
+                    android:text="@string/swap_asset_eth"
                     android:textColor="@color/textPrimary"
+                    android:textStyle="bold"
                     app:backgroundTint="@color/surfaceLight"
                     app:cornerRadius="14dp"
                     app:icon="@android:drawable/arrow_down_float"
                     app:iconGravity="end"
                     app:iconTint="@color/textSecondary" />
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etAmountFrom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/btnSelectFrom"
+                    android:background="@android:color/transparent"
+                    android:hint="@string/swap_amount_hint"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:textColor="@color/textPrimary"
+                    android:textColorHint="@color/textMuted"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
             </RelativeLayout>
 
             <TextView
@@ -133,7 +138,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="$0.00"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/swap_usd_zero"
                 android:textColor="@color/textMuted"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -162,24 +169,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:text="You receive"
+                android:text="@string/swap_you_receive"
                 android:textColor="@color/textSecondary"
                 android:textSize="13sp" />
 
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
-
-                <TextView
-                    android:id="@+id/tvAmountTo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_toStartOf="@id/btnSelectTo"
-                    android:text="0"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="32sp"
-                    android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSelectTo"
@@ -188,13 +184,27 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:text="+ Select Asset"
+                    android:text="@string/swap_select_asset"
                     android:textColor="@color/textPrimary"
+                    android:textStyle="bold"
                     app:backgroundTint="@color/surfaceLight"
                     app:cornerRadius="14dp"
                     app:icon="@android:drawable/arrow_down_float"
                     app:iconGravity="end"
                     app:iconTint="@color/textSecondary" />
+
+                <TextView
+                    android:id="@+id/tvAmountTo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/btnSelectTo"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/swap_amount_zero"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
             </RelativeLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -206,6 +216,7 @@
         android:layout_height="44dp"
         android:background="@drawable/circle_icon_bg"
         android:clickable="true"
+        android:contentDescription="@string/swap_invert"
         android:focusable="true"
         android:padding="11dp"
         android:src="@drawable/ic_swap"
@@ -233,7 +244,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="13dp">
+            android:paddingVertical="14dp">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -243,7 +254,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
-                    android:text="Rate"
+                    android:text="@string/swap_rate_label"
                     android:textColor="@color/textSecondary"
                     android:textSize="13sp" />
 
@@ -251,7 +262,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:text="1 ETH = 3,200 USDC"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="—"
                     android:textColor="@color/textPrimary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -266,7 +279,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
-                    android:text="Network fee"
+                    android:text="@string/swap_network_fee_label"
                     android:textColor="@color/textSecondary"
                     android:textSize="13sp" />
 
@@ -274,7 +287,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:text="~ $2.40"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="—"
                     android:textColor="@color/textPrimary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -287,7 +302,7 @@
         android:id="@+id/btnSwapAction"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="Review swap"
+        android:text="@string/swap_review_button"
         android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold"

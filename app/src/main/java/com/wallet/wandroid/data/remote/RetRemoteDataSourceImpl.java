@@ -104,10 +104,19 @@ public class RetRemoteDataSourceImpl implements RetRemoteDataSource {
 
     @Override
     public LiveData<Resource<SendCryptoResponse>> sendCrypto(SendCryptoRequest request) {
+        return sendCrypto(java.util.UUID.randomUUID().toString(), request);
+    }
+
+    @Override
+    public LiveData<Resource<SendCryptoResponse>> sendCrypto(String idempotencyKey, SendCryptoRequest request) {
         MutableLiveData<Resource<SendCryptoResponse>> result = new MutableLiveData<>();
         result.setValue(Resource.loading());
 
-        apiService.sendCrypto(request).enqueue(new Callback<ApiResponse<SendCryptoResponse>>() {
+        Call<ApiResponse<SendCryptoResponse>> call = (idempotencyKey != null && !idempotencyKey.trim().isEmpty())
+                ? apiService.sendCrypto(idempotencyKey.trim(), request)
+                : apiService.sendCrypto(request);
+
+        call.enqueue(new Callback<ApiResponse<SendCryptoResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<SendCryptoResponse>> call,
                                    Response<ApiResponse<SendCryptoResponse>> response) {

@@ -39,9 +39,9 @@ public class OnboardingActivity extends AppCompatActivity {
                 super.onPageSelected(position);
                 setCurrentIndicator(position);
                 if (position == adapter.getItemCount() - 1) {
-                    binding.btnNext.setText("Get Started");
+                    binding.btnNext.setText("Comenzar");
                 } else {
-                    binding.btnNext.setText("Next");
+                    binding.btnNext.setText(R.string.onboarding_next);
                 }
             }
         });
@@ -137,18 +137,18 @@ public class OnboardingActivity extends AppCompatActivity {
             int position = getArguments() != null ? getArguments().getInt("position") : 0;
             switch (position) {
                 case 0:
-                    binding.tvTitle.setText("Your keys, your crypto");
-                    binding.tvSubtitle.setText("Self-custodial storage secured by hardware-grade encryption. Only you ever hold the keys.");
+                    binding.tvTitle.setText("Seguridad de grado bancario");
+                    binding.tvSubtitle.setText("Tus billeteras están protegidas con cifrado envolvente AES-256-GCM y puedes exportar tu frase de recuperación con verificación 2FA.");
                     binding.ivGraphic.setImageResource(R.drawable.ic_onboarding_safe);
                     break;
                 case 1:
-                    binding.tvTitle.setText("Send & receive in seconds");
-                    binding.tvSubtitle.setText("Move crypto and fiat across chains instantly — with addresses you can actually read.");
+                    binding.tvTitle.setText("Envía y recibe en segundos");
+                    binding.tvSubtitle.setText("Transfiere SOL, ETH, BTC y USDC al instante mediante códigos rotativos Safetix o direcciones en cadena.");
                     binding.ivGraphic.setImageResource(R.drawable.ic_onboarding_transfer);
                     break;
                 case 2:
-                    binding.tvTitle.setText("Put your assets to work");
-                    binding.tvSubtitle.setText("Earn yield with vetted DeFi protocols. Staking, lending and more, all in one place.");
+                    binding.tvTitle.setText("Todo tu portafolio en un lugar");
+                    binding.tvSubtitle.setText("Consulta cotizaciones en tiempo real, métricas de rendimiento DeFi y administra tus tarjetas y recargas de forma segura.");
                     binding.ivGraphic.setImageResource(R.drawable.ic_onboarding_grow);
                     break;
             }

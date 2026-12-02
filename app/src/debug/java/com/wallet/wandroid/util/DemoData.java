@@ -5,8 +5,10 @@ import com.wallet.wandroid.network.CardResponse;
 import com.wallet.wandroid.network.WalletDto;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * In-memory fake data for DEMO MODE (offline, no backend).
@@ -46,6 +48,22 @@ public final class DemoData {
         return list;
     }
 
+    // ===== Prices (fallback for demo mode — no live price oracle) =====
+    public static Map<String, Double> prices() {
+        Map<String, Double> prices = new HashMap<>();
+        prices.put("ETH", 3120.50);
+        prices.put("BTC", 92450.0);
+        prices.put("SOL", 145.50);
+        prices.put("USDC", 1.00);
+        prices.put("USDT", 1.00);
+        return prices;
+    }
+
+    // ===== DeFi yields (demo mode has no live feed — show the honest empty state, never a fabricated APY) =====
+    public static List<com.wallet.wandroid.domain.model.Yield> yields() {
+        return new ArrayList<>();
+    }
+
     // ===== Cards (mutable for the session) =====
     private static List<CardResponse> cards;
 
@@ -81,8 +99,8 @@ public final class DemoData {
 
     /** Adds a card built from the add-card form. Returns the created card. */
     public static CardResponse addCard(AddCardRequest req) {
-        String last4 = req.cardNumber != null && req.cardNumber.length() >= 4
-                ? req.cardNumber.substring(req.cardNumber.length() - 4)
+        String last4 = req.last4Digits != null && !req.last4Digits.isEmpty()
+                ? req.last4Digits
                 : "0000";
         CardResponse c = card(
                 "demo-card-" + (cards().size() + 1),

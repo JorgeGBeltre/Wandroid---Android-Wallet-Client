@@ -82,11 +82,12 @@ public class CardRepositoryImpl implements CardRepository {
     }
 
     @Override
-    public LiveData<Resource<Card>> addCard(String cardholderName, String cardNumber, String expirationMonth,
+    public LiveData<Resource<Card>> addCard(String cardholderName, String cardToken, String last4Digits, String expirationMonth,
                                            String expirationYear, String cardType, String cardCategory, String cardSkin) {
         AddCardRequest request = new AddCardRequest();
         request.cardholderName = cardholderName;
-        request.cardNumber = cardNumber;
+        request.cardToken = cardToken;
+        request.last4Digits = last4Digits;
         request.expirationMonth = expirationMonth;
         request.expirationYear = expirationYear;
         request.cardType = cardType;

@@ -15,7 +15,7 @@
         android:padding="8dp"
         android:src="@android:drawable/ic_menu_help" />
 
-    <!-- Left Label Info: Name & Change -->
+    <!-- Left Label Info: Name -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -31,17 +31,9 @@
             android:text="Solana"
             android:textColor="@color/textPrimary"
             android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvAssetChange"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="+6.08%"
-            android:textColor="@color/success"
-            android:textSize="12.5sp"
             android:textStyle="bold"
-            android:layout_marginTop="2dp" />
+            android:maxLines="1"
+            android:ellipsize="end" />
     </LinearLayout>
 
     <!-- Right Label Info: Balances -->
@@ -60,7 +52,9 @@
             android:text="$0.00"
             android:textColor="@color/textPrimary"
             android:textSize="14.5sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvAssetBalanceTokens"
@@ -69,7 +63,9 @@
             android:text="0 SOL"
             android:textColor="@color/textSecondary"
             android:textSize="12sp"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
     </LinearLayout>
 
 </RelativeLayout>
