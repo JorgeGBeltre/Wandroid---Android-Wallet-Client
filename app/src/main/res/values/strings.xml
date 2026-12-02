@@ -2,10 +2,9 @@
 <resources>
     <string name="app_name">WalletApp</string>
     <!--
-        IMPORTANT: Replace this with your real Web Client ID from the Firebase Console.
-        Go to: Firebase Console → Project Settings → General → Your Apps → Web App → OAuth 2.0 Client ID
+        Configured via env WANDROID_GOOGLE_WEB_CLIENT_ID or local.properties `google.webClientId` (never commit real IDs).
     -->
-    <string name="web_client_id">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+    <string name="web_client_id" translatable="false">@string/generated_web_client_id</string>
 
     <!-- Transactions: direction -->
     <string name="transaction_received">Recibido</string>

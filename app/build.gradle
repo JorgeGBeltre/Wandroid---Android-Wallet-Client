@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'
     id 'com.google.dagger.hilt.android'
 }
 
@@ -8,6 +7,7 @@ plugins {
 //   - Debug BASE_URL: local.properties `wallet.baseUrl` -> gradle.properties -> `http://10.0.2.2:18080/`
 //   - Release BASE_URL: env `WANDROID_PROD_BASE_URL` -> local.properties `wallet.prodBaseUrl` -> gradle `-PWANDROID_PROD_BASE_URL=...`
 //   - Stripe Publishable Key: env `WANDROID_STRIPE_PUBLISHABLE_KEY` -> local.properties `stripe.publishableKey` -> gradle `-PWANDROID_STRIPE_PUBLISHABLE_KEY=...`
+//   - Google Web Client ID: env `WANDROID_GOOGLE_WEB_CLIENT_ID` -> local.properties `google.webClientId` -> gradle `-PWANDROID_GOOGLE_WEB_CLIENT_ID=...`
 def localProps = new Properties()
 def localPropsFile = rootProject.file('local.properties')
 if (localPropsFile.exists()) {
@@ -23,6 +23,9 @@ if (!resolvedProdBaseUrl.endsWith('/')) {
 def resolvedStripePublishableKey = System.getenv('WANDROID_STRIPE_PUBLISHABLE_KEY')
         ?: (localProps.getProperty('stripe.publishableKey')
         ?: (project.findProperty('WANDROID_STRIPE_PUBLISHABLE_KEY') ?: ''))
+def resolvedGoogleWebClientId = System.getenv('WANDROID_GOOGLE_WEB_CLIENT_ID')
+        ?: (localProps.getProperty('google.webClientId')
+        ?: (project.findProperty('WANDROID_GOOGLE_WEB_CLIENT_ID') ?: 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com'))
 
 android {
     namespace 'com.wallet.wandroid'
@@ -36,6 +39,7 @@ android {
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "STRIPE_PUBLISHABLE_KEY", "\"${resolvedStripePublishableKey}\""
+        resValue "string", "generated_web_client_id", "${resolvedGoogleWebClientId}"
     }
 
     signingConfigs {
@@ -73,7 +77,12 @@ android {
     buildFeatures {
         buildConfig true
         viewBinding true
+        resValues true
     }
+}
+
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
 }
 
 dependencies {
